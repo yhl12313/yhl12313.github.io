@@ -1,0 +1,14 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="590" height="84" viewBox="0 0 590 84" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Frame 5" clip-path="url(#clip0_0_4)">
+<path id="Line 1" d="M-140 41L-140.5 41L-140.5 42L-140 42L-140 41.5L-140 41ZM-140 41.5L-140 42L729 42L729 41.5L729 41L-140 41L-140 41.5Z" fill="url(#paint0_linear_0_4)"/>
+</g>
+<defs>
+<linearGradient id="paint0_linear_0_4" x1="-140" y1="41.5278" x2="-139.991" y2="44.898" gradientUnits="userSpaceOnUse">
+<stop stop-color="#509CFF"/>
+<stop offset="1" stop-color="#286BFE"/>
+</linearGradient>
+<clipPath id="clip0_0_4">
+<rect width="590" height="84" fill="white"/>
+</clipPath>
+</defs>
+</svg>
