@@ -1,0 +1,78 @@
+.bb-persona-stage, .bb-persona-viewport { width: 100%; }
+.bb-persona-viewport { position: relative; }
+.bb-persona-viewport:has(.bb-persona-track[data-view]) { overflow: clip; }
+[data-sec="581:1074"] { height: auto; min-height: 0; }
+.bb-persona-track > [data-persona] {
+  width: 100%;
+  overflow: clip;
+  border-radius: 0.857125rem;
+}
+.bb-persona-track > [data-persona] + [data-persona] { margin-top: 1rem; }
+.bb-persona-track[data-view] { display: flex; gap: 13.333333%; }
+.bb-persona-track[data-view] > [data-persona] { flex: 0 0 100%; margin-top: 0; }
+.bb-persona-track[data-view="lee"] { transform: translateX(-113.333333%); }
+.bb-persona-track[data-animate] { transition: transform 1s cubic-bezier(0.42, 0, 0.35, 1); }
+.bb-persona-controls:not([hidden]) {
+  display: flex;
+  gap: 0.5rem;
+  position: absolute;
+  z-index: 2;
+  top: 1.8rem;
+  right: 1.8rem;
+}
+.bb-persona-controls button {
+  width: max(20px, 1.25rem);
+  height: max(20px, 1.25rem);
+  border: 1px solid #fcfbff;
+  border-radius: 4px;
+  background: transparent;
+  cursor: pointer;
+}
+.bb-persona-controls button[aria-pressed="true"] { background: #fcfbff; }
+.bb-persona-controls button:focus-visible { outline: 2px solid #286bfe; outline-offset: 3px; }
+.bb-persona-track [data-node-id="581:1022"], .bb-persona-track [data-node-id="581:1022"] > div,
+.bb-persona-track [data-node-id="581:1022"] img { border-radius: inherit; }
+.bb-persona-track [data-node-id="581:1022"] img {
+  object-fit: cover;
+  object-position: center;
+}
+@media (min-width: 1024px) {
+  .bb-persona-track [data-node-id="581:1022"] {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 2 / 1;
+  }
+  .bb-persona-track > [data-persona] { grid-template-columns: minmax(0, 1fr); }
+  .bb-persona-track [data-node-id="581:1094"] { margin-left: 5.125rem; }
+  .bb-persona-track :is([data-node-id="581:1094"], [data-node-id="581:1098"]) { margin-top: 23.5025rem; }
+  .bb-persona-track :is([data-node-id="581:1084"], [data-node-id="581:1087"]) { width: 9.85rem; }
+  .bb-persona-track [data-persona="lee"] [data-node-id="581:1087"] { width: 10.3125rem; }
+  .bb-persona-track [data-node-id="581:1092"] { width: 18.357rem; }
+  .bb-persona-track :is([data-node-id="581:1085"], [data-node-id="581:1088"], [data-node-id="581:1091"]) { font-size: var(--detail-ko); }
+}
+@media (max-width: 1023px) {
+  .bb-persona-track > [data-persona] {
+    grid-template-rows: auto auto 1fr;
+    align-items: start;
+    background: #293f59;
+  }
+  .bb-persona-track [data-node-id="581:1022"] {
+    height: auto !important;
+    aspect-ratio: 2 / 1;
+    border-radius: 0;
+  }
+  .bb-persona-track [data-node-id="581:1094"] {
+    grid-row: 2;
+    padding-bottom: 0;
+  }
+  .bb-persona-track [data-node-id="581:1098"] {
+    grid-row: 3;
+    align-self: start;
+    background: none;
+  }
+  .bb-persona-controls:not([hidden]) { top: 12px; right: 12px; gap: 8px; }
+  .bb-persona-controls button { background: #293f59; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bb-persona-track[data-animate] { transition: none; }
+}
