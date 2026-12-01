@@ -1,0 +1,31 @@
+.bb-canvas:has(.bb-persona-ready) { overflow: clip; }
+.bb-persona-stage { width: 100%; }
+.bb-persona-track > [data-node-id="581:1075"] { width: 100%; }
+.bb-persona-track > [data-node-id="581:1075"] + [data-node-id="581:1075"] { margin-top: 1rem; }
+
+[data-sec="581:1074"] { height: auto; min-height: 0; }
+.bb-persona-ready { padding-bottom: var(--persona-distance); }
+.bb-persona-ready > .bb-persona-stage {
+  position: sticky;
+  top: var(--persona-top);
+}
+.bb-persona-ready .bb-persona-viewport { width: 100%; overflow: clip; }
+.bb-persona-ready .bb-persona-track {
+  display: flex;
+  column-gap: 13.333333%;
+}
+.bb-persona-ready .bb-persona-track[data-view="lee"] { transform: translateX(-113.333333%); }
+.bb-persona-ready .bb-persona-track[data-view="kim"] { transform: translateX(0); }
+.bb-persona-ready .bb-persona-track[data-animate] {
+  transition: transform 650ms cubic-bezier(0.42, 0, 0.35, 1);
+}
+.bb-persona-ready .bb-persona-track > [data-node-id="581:1075"] {
+  flex: 0 0 100%;
+  margin-top: 0;
+  border-radius: 1rem;
+  overflow: clip;
+}
+.bb-persona-track [data-persona="lee"] img { object-position: center bottom; }
+@media (max-width: 1023px) {
+  .bb-persona-track [data-persona="lee"] img { object-position: 50% bottom; }
+}
