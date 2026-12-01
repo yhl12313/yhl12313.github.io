@@ -1,0 +1,18 @@
+.bb-canvas:has(.bb-persona-ready) { overflow: clip; }
+.bb-persona-stage { width: 100%; }
+.bb-persona-track > [data-node-id="581:1075"] { width: 100%; }
+.bb-persona-track > [data-node-id="581:1075"] + [data-node-id="581:1075"] { margin-top: 1rem; }
+
+[data-sec="581:1074"] { height: auto; min-height: 0; }
+.bb-persona-ready { padding-bottom: var(--persona-distance); }
+.bb-persona-ready > .bb-persona-stage {
+  position: sticky;
+  top: var(--persona-top);
+}
+.bb-persona-ready .bb-persona-viewport { width: 100%; overflow: clip; border-radius: 1rem; }
+.bb-persona-ready .bb-persona-track { display: flex; transform: translateX(var(--persona-offset, 0%)); }
+.bb-persona-ready .bb-persona-track > [data-node-id="581:1075"] { flex: 0 0 100%; margin-top: 0; }
+.bb-persona-track [data-persona="lee"] img { object-position: center bottom; }
+@media (max-width: 1023px) {
+  .bb-persona-track [data-persona="lee"] img { object-position: 50% bottom; }
+}
