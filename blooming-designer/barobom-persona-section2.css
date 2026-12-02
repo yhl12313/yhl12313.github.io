@@ -45,3 +45,9 @@
 .bb-persona-card.bb-reveal-ready .bb-reveal{transition:opacity 500ms ease,transform 500ms cubic-bezier(.22,1,.36,1);transition-delay:var(--reveal-delay,0ms)}
 .bb-persona-card .bb-reveal.is-visible{opacity:1;transform:none}
 @media (prefers-reduced-motion:reduce){.bb-persona-card .bb-reveal{opacity:1;transform:none;transition:none}}
+
+/* All page text: hidden until scrolled into view, then rises 18px (uses translate, so existing transforms stay intact) */
+.bb-text-reveal{opacity:0;translate:0 18px}
+.bb-text-reveal-ready .bb-text-reveal{transition:opacity 500ms ease,translate 500ms cubic-bezier(.22,1,.36,1);transition-delay:var(--reveal-delay,0ms)}
+.bb-text-reveal.is-visible{opacity:1;translate:0 0}
+@media (prefers-reduced-motion:reduce){.bb-text-reveal{opacity:1;translate:none;transition:none}}
