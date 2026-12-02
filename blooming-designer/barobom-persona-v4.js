@@ -85,7 +85,7 @@ controls.hidden = false;
 /* Statistic numbers: count up from 0 when they come into view (once) */
 (()=>{
   const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const ease=t=>1-Math.pow(1-t,3), DUR=1600;
+  const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2, DUR=2000; /* ease-in-out (slow in, slow out) */
   const setups=[];
   for (const id of ['579:3871','579:3885']) { const el=document.querySelector('[data-node-id="'+id+'"]'); if(!el) continue; const target=parseFloat(el.textContent); setups.push({el, render:v=>{el.textContent=v.toFixed(1);}, target}); }
   const p3=document.querySelector('[data-node-id="580:926"]');
