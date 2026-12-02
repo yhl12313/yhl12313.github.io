@@ -31,3 +31,22 @@ controls.hidden = false;
   new IntersectionObserver(es=>{for(const e of es){inView=e.isIntersecting; if(inView) show(current()); else cards.forEach(hide);}},{threshold:.35,rootMargin:'0px 0px -10% 0px'}).observe(document.querySelector('.bb-persona-viewport'));
   new MutationObserver(()=>{const c=current(); cards.filter(x=>x!==c).forEach(hide); hide(c); if(inView) setTimeout(()=>{if(current()===c) show(c);},450);}).observe(track,{attributes:true,attributeFilter:['data-view']});
 })();
+
+/* Reveal every text block on the page by scroll position (persona cards handled above) */
+(()=>{
+  const root=document.querySelector('main.bb-canvas')||document.querySelector('main'); if(!root) return;
+  const cands=[...root.querySelectorAll('p,h1,h2,h3,h4,h5,h6,li,dt,dd,figcaption,blockquote')].filter(e=>e.textContent.trim()&&!e.closest('.bb-persona-card,svg'));
+  const items=cands.filter(e=>!cands.some(o=>o!==e&&o.contains(e)));
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches||!('IntersectionObserver' in window)) return;
+  items.forEach(el=>el.classList.add('bb-text-reveal'));
+  requestAnimationFrame(()=>requestAnimationFrame(()=>root.classList.add('bb-text-reveal-ready')));
+  const io=new IntersectionObserver(es=>{
+    let n=0;
+    es.sort((a,b)=>a.boundingClientRect.top-b.boundingClientRect.top||a.boundingClientRect.left-b.boundingClientRect.left);
+    for(const e of es){const el=e.target;
+      if(e.isIntersecting){el.style.setProperty('--reveal-delay',Math.min(n++*80,400)+'ms');el.classList.add('is-visible');}
+      else{el.style.setProperty('--reveal-delay','0ms');el.classList.remove('is-visible');}
+    }
+  },{threshold:0,rootMargin:'0px 0px -8% 0px'});
+  items.forEach(el=>io.observe(el));
+})();
