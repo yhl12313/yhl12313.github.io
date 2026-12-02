@@ -73,3 +73,11 @@
 .bb-logo-motion.is-playing .bb-lm-sq{animation:bb-lm-scale .6s cubic-bezier(.5,0,.5,1) both,bb-lm-split .8s cubic-bezier(.78,0,.267,1) .8s both}
 .bb-logo-motion.is-playing .bb-lm-glow{animation:bb-lm-scale .6s cubic-bezier(.5,0,.5,1) .2s both}
 @media (prefers-reduced-motion:reduce){.bb-lm-glow,.bb-lm-sq{scale:1}.bb-lm-sq{translate:0 0}.bb-logo-motion.is-playing *{animation:none}}
+
+/* icon_motion (Figma 586:2059): each icon is revealed by a stroke drawing along its path (trim path), once on arrival */
+.bb-im-icon{position:absolute;inset:0;width:100%;height:100%;display:block;color:#000;overflow:visible}
+.bb-im-draw{stroke-dasharray:1;stroke-dashoffset:1;opacity:0}
+.bb-im-play .bb-im-draw{animation:bb-im-draw var(--t) cubic-bezier(0,0,.095,1) var(--d) both,bb-im-show .025s linear var(--d) both}
+@keyframes bb-im-draw{to{stroke-dashoffset:0}}
+@keyframes bb-im-show{to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.bb-im-draw{stroke-dashoffset:0;opacity:1}.bb-im-play .bb-im-draw{animation:none}}
