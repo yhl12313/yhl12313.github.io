@@ -86,14 +86,14 @@ controls.hidden = false;
 (()=>{
   const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
   const LS={"0":"0.0067em","1":"-0.1267em","2":"0.0067em","3":"0.0011em","4":"0.0178em","5":"0.0011em","6":"-0.01em","8":"0.0122em","9":"-0.0044em"};
-  const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2, DUR=900; /* ease-in-out (slow in, slow out) */
+  const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2, DUR=2000; /* ease-in-out (slow in, slow out) */
   const setups=[];
   for (const id of ['579:3871','579:3885']) { const el=document.querySelector('[data-node-id="'+id+'"]'); if(!el) continue; const target=parseFloat(el.textContent); setups.push({el, render:v=>{el.textContent=v.toFixed(1);}, target}); }
   const p3=document.querySelector('[data-node-id="580:926"]');
   if(p3){ const [a,b]=p3.querySelectorAll('span'); const target=parseFloat(a.textContent+b.textContent); setups.push({el:p3, render:v=>{const s=v.toFixed(1).split('.'); a.textContent=s[0]+'.'; b.textContent=s[1]; /* Figma's tight tracking suits only the open 7; other digits get per-digit tracking that keeps ~10px clear of % */ b.style.letterSpacing=s[1]==='7'?'':LS[s[1]];}, target}); }
   if(reduce||!setups.length) return;
-  const run=s=>{ const t0=performance.now(); const step=now=>{ const k=Math.min(1,(now-t0)/DUR); const from=s.target*.7; s.render(from+(s.target-from)*ease(k)); if(k<1) requestAnimationFrame(step); else s.render(s.target); }; requestAnimationFrame(step); };
-  setups.forEach(s=>s.render(s.target*.7)); /* start from 70% of the value */
+  const run=s=>{ const t0=performance.now(); const step=now=>{ const k=Math.min(1,(now-t0)/DUR); const from=s.target/2; s.render(from+(s.target-from)*ease(k)); if(k<1) requestAnimationFrame(step); else s.render(s.target); }; requestAnimationFrame(step); };
+  setups.forEach(s=>s.render(s.target/2)); /* start from the midpoint, not 0 */
   const io=new IntersectionObserver(es=>{ for (const e of es) if(e.isIntersecting){ const s=setups.find(x=>x.el===e.target); io.unobserve(e.target); run(s); } },{threshold:0,rootMargin:'0px 0px -8% 0px'});
   setups.forEach(s=>io.observe(s.el));
 })();
