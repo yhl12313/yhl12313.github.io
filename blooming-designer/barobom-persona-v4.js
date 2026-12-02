@@ -86,7 +86,7 @@ controls.hidden = false;
 (()=>{
   const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
   const LS={"0":"0.0067em","1":"-0.1267em","2":"0.0067em","3":"0.0011em","4":"0.0178em","5":"0.0011em","6":"-0.01em","8":"0.0122em","9":"-0.0044em"};
-  const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2, DUR=2000; /* ease-in-out (slow in, slow out) */
+  const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2, DUR=900; /* ease-in-out (slow in, slow out) */
   const setups=[];
   for (const id of ['579:3871','579:3885']) { const el=document.querySelector('[data-node-id="'+id+'"]'); if(!el) continue; const target=parseFloat(el.textContent); setups.push({el, render:v=>{el.textContent=v.toFixed(1);}, target}); }
   const p3=document.querySelector('[data-node-id="580:926"]');
