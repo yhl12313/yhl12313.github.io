@@ -16,37 +16,39 @@ for (const button of buttons) button.addEventListener('click', () => showPersona
 showPersona('kim');
 controls.hidden = false;
 
-/* Persona text reveal on scroll position (and again for the newly selected persona) */
+/* Persona text reveal: rises in once the card is in view, stays visible; replays only when switching persona */
 (()=>{
   const cards=[...document.querySelectorAll('.bb-persona-card')]; if(!cards.length) return;
-  const reduce=matchMedia('(prefers-reduced-motion: reduce)');
   const itemsOf=c=>[...c.querySelectorAll('.bb-persona-title,.bb-persona-meta,.bb-persona-detail>div')];
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches||!('IntersectionObserver' in window)) return;
   cards.forEach(c=>itemsOf(c).forEach((el,i)=>{el.classList.add('bb-reveal');el.style.setProperty('--reveal-delay',(i*80)+'ms');}));
   requestAnimationFrame(()=>requestAnimationFrame(()=>cards.forEach(c=>c.classList.add('bb-reveal-ready'))));
   const show=c=>itemsOf(c).forEach(el=>el.classList.add('is-visible'));
-  const hide=c=>itemsOf(c).forEach(el=>el.classList.remove('is-visible'));
-  if(reduce.matches||!('IntersectionObserver' in window)){cards.forEach(show);return;}
-  const track=document.querySelector('.bb-persona-track'); let inView=false;
+  const track=document.querySelector('.bb-persona-track'); let seen=false;
   const current=()=>cards.find(c=>c.dataset.persona===(track.dataset.view||'kim'))||cards[0];
-  new IntersectionObserver(es=>{for(const e of es){inView=e.isIntersecting; if(inView) show(current()); else cards.forEach(hide);}},{threshold:.35,rootMargin:'0px 0px -10% 0px'}).observe(document.querySelector('.bb-persona-viewport'));
-  new MutationObserver(()=>{const c=current(); cards.filter(x=>x!==c).forEach(hide); hide(c); if(inView) setTimeout(()=>{if(current()===c) show(c);},450);}).observe(track,{attributes:true,attributeFilter:['data-view']});
+  const vp=document.querySelector('.bb-persona-viewport');
+  const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){seen=true;show(current());io.disconnect();}},{threshold:.35,rootMargin:'0px 0px -10% 0px'}); io.observe(vp);
+  new MutationObserver(()=>{if(!seen) return; const c=current(); if(c.dataset.shown) return; c.dataset.shown='1'; setTimeout(()=>show(c),450);}).observe(track,{attributes:true,attributeFilter:['data-view']});
+  const first=current(); first.dataset.shown='1';
 })();
 
-/* Reveal every text block on the page by scroll position (persona cards handled above) */
+/* Text on open background only (not inside cards / UI mockups): rises in once, then stays */
 (()=>{
   const root=document.querySelector('main.bb-canvas')||document.querySelector('main'); if(!root) return;
-  const cands=[...root.querySelectorAll('p,h1,h2,h3,h4,h5,h6,li,dt,dd,figcaption,blockquote')].filter(e=>e.textContent.trim()&&!e.closest('.bb-persona-card,svg'));
-  const items=cands.filter(e=>!cands.some(o=>o!==e&&o.contains(e)));
   if(matchMedia('(prefers-reduced-motion: reduce)').matches||!('IntersectionObserver' in window)) return;
+  const boxed=el=>{ for(let p=el; p&&p!==root; p=p.parentElement){ if(p.classList&&p.classList.contains('bb-sec')) break; const cs=getComputedStyle(p);
+    if((cs.backgroundColor&&cs.backgroundColor!=='rgba(0, 0, 0, 0)'&&cs.backgroundColor!=='transparent'&&!/text/.test(cs.backgroundClip||cs.webkitBackgroundClip||''))||(cs.backgroundImage!=='none'&&!/text/.test(cs.backgroundClip||cs.webkitBackgroundClip||''))||parseFloat(cs.borderTopWidth)>0||cs.boxShadow!=='none'||cs.backdropFilter!=='none') return true;
+    for(const s of [...p.parentElement?.children||[]]){ if(s!==p&&s.getAttribute('aria-hidden')==='true'&&/backdrop|bg-/.test(s.className)) return true; } }
+    return false; };
+  /* screen mockups and the graphic keyword band are excluded */
+  const skip='.bb-persona-card,svg,[data-node-id="599:7430"],[data-sec="604:8312"]';
+  const cands=[...root.querySelectorAll('p,h1,h2,h3,h4,h5,h6,li,dt,dd,figcaption,blockquote')].filter(e=>e.textContent.trim()&&!e.closest(skip));
+  const items=cands.filter(e=>!cands.some(o=>o!==e&&o.contains(e))).filter(e=>!boxed(e));
   items.forEach(el=>el.classList.add('bb-text-reveal'));
   requestAnimationFrame(()=>requestAnimationFrame(()=>root.classList.add('bb-text-reveal-ready')));
-  const io=new IntersectionObserver(es=>{
-    let n=0;
-    es.sort((a,b)=>a.boundingClientRect.top-b.boundingClientRect.top||a.boundingClientRect.left-b.boundingClientRect.left);
-    for(const e of es){const el=e.target;
-      if(e.isIntersecting){el.style.setProperty('--reveal-delay',Math.min(n++*80,400)+'ms');el.classList.add('is-visible');}
-      else{el.style.setProperty('--reveal-delay','0ms');el.classList.remove('is-visible');}
-    }
+  const io=new IntersectionObserver(es=>{ let n=0;
+    es.filter(e=>e.isIntersecting).sort((a,b)=>a.boundingClientRect.top-b.boundingClientRect.top||a.boundingClientRect.left-b.boundingClientRect.left)
+      .forEach(e=>{const el=e.target; el.style.setProperty('--reveal-delay',Math.min(n++*80,400)+'ms'); el.classList.add('is-visible'); io.unobserve(el);});
   },{threshold:0,rootMargin:'0px 0px -8% 0px'});
   items.forEach(el=>io.observe(el));
 })();
