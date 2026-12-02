@@ -68,3 +68,10 @@ controls.hidden = false;
   if(!('IntersectionObserver' in window)){m.classList.add('is-playing');return;}
   const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){m.classList.add('is-playing');io.disconnect();}},{threshold:.4}); io.observe(m);
 })();
+
+/* icon_motion: draw the icons when the user reaches the section (once) */
+(()=>{
+  const sec=document.querySelector('[data-sec="586:982"]'); if(!sec||!sec.querySelector('.bb-im-icon')) return;
+  if(!('IntersectionObserver' in window)){sec.classList.add('bb-im-play');return;}
+  const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){sec.classList.add('bb-im-play');io.disconnect();}},{threshold:.5}); io.observe(sec);
+})();
