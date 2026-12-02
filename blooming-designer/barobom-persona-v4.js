@@ -61,3 +61,10 @@ controls.hidden = false;
   a.classList.add('bb-seq-a'); b.classList.add('bb-seq-b'); c.classList.add('bb-seq-c');
   const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){sec.classList.add('bb-seq-in');io.disconnect();}},{threshold:.5}); io.observe(a);
 })();
+
+/* logo_motion: play once when the panel comes into view */
+(()=>{
+  const m=document.querySelector('.bb-logo-motion'); if(!m) return;
+  if(!('IntersectionObserver' in window)){m.classList.add('is-playing');return;}
+  const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){m.classList.add('is-playing');io.disconnect();}},{threshold:.4}); io.observe(m);
+})();
