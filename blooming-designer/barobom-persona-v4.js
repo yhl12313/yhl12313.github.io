@@ -41,7 +41,7 @@ controls.hidden = false;
     for(const s of [...p.parentElement?.children||[]]){ if(s!==p&&s.getAttribute('aria-hidden')==='true'&&/backdrop|bg-/.test(s.className)) return true; } }
     return false; };
   /* screen mockups and the graphic keyword band are excluded */
-  const skip='.bb-persona-card,svg,[data-node-id="599:7430"],[data-sec="604:8312"]';
+  const skip='.bb-persona-card,svg,[data-node-id="599:7430"],[data-sec="604:8312"],[data-sec="581:944"]';
   const cands=[...root.querySelectorAll('p,h1,h2,h3,h4,h5,h6,li,dt,dd,figcaption,blockquote')].filter(e=>e.textContent.trim()&&!e.closest(skip));
   const items=cands.filter(e=>!cands.some(o=>o!==e&&o.contains(e))).filter(e=>!boxed(e));
   items.forEach(el=>el.classList.add('bb-text-reveal'));
@@ -51,4 +51,13 @@ controls.hidden = false;
       .forEach(e=>{const el=e.target; el.style.setProperty('--reveal-delay',Math.min(n++*80,400)+'ms'); el.classList.add('is-visible'); io.unobserve(el);});
   },{threshold:0,rootMargin:'0px 0px -8% 0px'});
   items.forEach(el=>io.observe(el));
+})();
+
+/* Sequence for 상태는 한눈에 / 조작을 손쉽게 */
+(()=>{
+  const sec=document.querySelector('[data-sec="581:944"]'); if(!sec) return;
+  const a=sec.querySelector('[data-node-id="581:929"]'), b=sec.querySelector('[data-node-id="581:930"]'), c=sec.querySelector('[data-node-id="581:932"]'); if(!a||!b||!c) return;
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches||!('IntersectionObserver' in window)) return;
+  a.classList.add('bb-seq-a'); b.classList.add('bb-seq-b'); c.classList.add('bb-seq-c');
+  const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){sec.classList.add('bb-seq-in');io.disconnect();}},{threshold:.5}); io.observe(a);
 })();
