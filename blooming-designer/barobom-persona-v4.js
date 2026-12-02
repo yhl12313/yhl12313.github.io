@@ -75,3 +75,9 @@ controls.hidden = false;
   if(!('IntersectionObserver' in window)){sec.classList.add('bb-im-play');return;}
   const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){sec.classList.add('bb-im-play');io.disconnect();}},{threshold:.5}); io.observe(sec);
 })();
+
+/* Top button (same behaviour as SUIT) */
+(()=>{const b=document.querySelector('.back-to-top'); if(!b) return; b.hidden=false; const reduce=matchMedia('(prefers-reduced-motion: reduce)'); let q=false;
+ const up=()=>{q=false; const v=scrollY>Math.min(innerHeight*.5,320); b.classList.toggle('is-visible',v); b.tabIndex=v?0:-1;};
+ addEventListener('scroll',()=>{if(!q){q=true;requestAnimationFrame(up);}},{passive:true});
+ b.addEventListener('click',()=>scrollTo({top:0,behavior:reduce.matches?'instant':'smooth'})); up();})();
