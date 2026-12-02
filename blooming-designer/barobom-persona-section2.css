@@ -51,3 +51,11 @@
 .bb-text-reveal-ready .bb-text-reveal{transition:opacity 500ms ease,translate 500ms cubic-bezier(.22,1,.36,1);transition-delay:var(--reveal-delay,0ms)}
 .bb-text-reveal.is-visible{opacity:1;translate:0 0}
 @media (prefers-reduced-motion:reduce){.bb-text-reveal{opacity:1;translate:none;transition:none}}
+
+/* "상태는 한눈에 — 조작을 손쉽게": left text rises, line draws left→right, right text rises (once) */
+[data-sec="581:944"] .bb-seq-a,[data-sec="581:944"] .bb-seq-c{opacity:0;translate:0 24px;transition:opacity 600ms ease,translate 700ms cubic-bezier(.22,1,.36,1)}
+[data-sec="581:944"] .bb-seq-b{clip-path:inset(0 100% 0 0);transition:clip-path 800ms cubic-bezier(.65,0,.35,1) 550ms}
+[data-sec="581:944"] .bb-seq-c{transition-delay:1250ms}
+[data-sec="581:944"].bb-seq-in .bb-seq-a,[data-sec="581:944"].bb-seq-in .bb-seq-c{opacity:1;translate:0 0}
+[data-sec="581:944"].bb-seq-in .bb-seq-b{clip-path:inset(0 0 0 0)}
+@media (prefers-reduced-motion:reduce){[data-sec="581:944"] :is(.bb-seq-a,.bb-seq-b,.bb-seq-c){opacity:1;translate:none;clip-path:none;transition:none}}
