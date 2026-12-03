@@ -11,3 +11,7 @@
 .back-to-top.is-visible{opacity:1!important;visibility:visible!important;pointer-events:auto!important}
 .back-to-top:focus-visible{outline:1px solid currentColor;outline-offset:4px}
 @media (max-width:1024px){.back-to-top,.back-to-top[hidden]{right:max(20px, env(safe-area-inset-right))!important}}
+
+/* Give the page a real white backdrop so the difference-blended Back link and top button turn black over white areas
+   (a background that only lives on the canvas can't be blended against, which left them white-on-white) */
+html,body{background-color:#fff}
