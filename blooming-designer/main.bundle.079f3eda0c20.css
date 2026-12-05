@@ -438,3 +438,6 @@ body [data-english-only]{letter-spacing:-.01em!important}
 
 /* Space between the project list and the footer */
 .projects{padding-bottom:80px}
+
+/* full2 (Figma 178:36): uniform 27px row rhythm, no year prefix on desktop */
+@media(min-width:1025px) and (orientation:landscape),(min-width:1367px){html body .resume{row-gap:.6875rem!important}html body .resume dd{row-gap:.6875rem!important}html body .resume .activity-year{display:none!important}}
