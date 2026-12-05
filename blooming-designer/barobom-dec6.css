@@ -1,0 +1,56 @@
+.barobom-detail .bb-canvas {
+  padding-bottom: 0;
+}
+.bb-cover img,
+.bb-closing img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.bb-washer-comparison {
+  display: grid;
+  grid-template-columns: 36.875rem minmax(0, 1fr);
+  align-items: center;
+  gap: 7.875rem;
+}
+.bb-washer-comparison img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 1rem;
+}
+.bb-washer-copy {
+  display: grid;
+  gap: .75rem;
+}
+.bb-washer-copy p {
+  line-height: 1.6;
+  word-break: keep-all;
+}
+@media (max-width: 1023px) {
+  .bb-cover.bb-sec,
+  .bb-closing.bb-sec {
+    width: 100%;
+    height: auto;
+    margin-inline: 0;
+  }
+  .bb-washer-comparison.bb-sec,
+  .bb-washer-description.bb-sec {
+    width: calc(100% - 40px);
+    height: auto;
+    margin-inline: 20px;
+  }
+  .bb-washer-comparison {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+  .bb-washer-frame img {
+    height: auto;
+  }
+  .bb-washer-frame.bb-sec {
+    aspect-ratio: auto;
+  }
+  .bb-washer-label + .bb-washer-hero.bb-sec {
+    margin-top: 16px;
+  }
+}
