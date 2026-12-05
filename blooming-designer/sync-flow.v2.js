@@ -10,7 +10,7 @@ if ('IntersectionObserver' in window) {
   }, { threshold: 0.08 });
 
   if (!reduce.matches) {
-    for (const target of scope.querySelectorAll('p, img[loading="lazy"], video')) {
+    for (const target of scope.querySelectorAll('p, img[loading="lazy"]')) {
       if (target.closest('[data-node-id="512:230"]')) continue;
       target.classList.add('sync-reveal', 'is-pending');
       reveal.observe(target);
