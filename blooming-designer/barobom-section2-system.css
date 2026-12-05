@@ -1,0 +1,66 @@
+@font-face {
+  font-family: Pretendard;
+  src: url(barobom-pretendard-medium.woff2) format('woff2');
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+}
+.bb-type-system {
+  --height: 10.87675rem !important;
+}
+.bb-type-heading {
+  font-size: .875rem;
+  letter-spacing: -.04em;
+}
+.bb-type-row {
+  align-items: center;
+  grid-template-columns: 5.90625rem 17.48958rem minmax(0, 1fr);
+}
+.bb-type-label {
+  font-size: 1.25rem;
+}
+.bb-type-row > :first-child {
+  font-family: 'Asta Sans', sans-serif;
+  font-weight: 600;
+}
+.bb-type-row [data-node-id="586:964"],
+.bb-type-grid .bb-type-ko {
+  font-family: Pretendard, 'Noto Sans KR', sans-serif;
+}
+.bb-type-grid .bb-type-ko,
+.bb-type-grid .bb-type-en {
+  font-size: 2rem;
+}
+.bb-persona-detail dd {
+  overflow-wrap: break-word;
+}
+.bb-persona-meta > :first-child {
+  width: 2.5rem;
+}
+.bb-design-components img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.bb-im-play .bb-im-artwork {
+  animation: bb-im-finish 0s var(--draw-end) both;
+}
+@keyframes bb-im-finish {
+  to { mask: none; opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bb-im-artwork { mask: none; opacity: 1; }
+  .bb-im-play .bb-im-artwork { animation: none; }
+}
+@media (max-width: 1023px) {
+  .bb-type-system { --height: auto !important; }
+  .bb-type-heading { font-size: 14px; }
+  .bb-type-label { font-size: clamp(14px, 1.5625vw, 20px); }
+  .bb-type-grid .bb-type-ko,
+  .bb-type-grid .bb-type-en { font-size: clamp(16px, 2.5vw, 32px); }
+  .bb-design-components.bb-sec { width: 100%; height: auto; }
+  .bb-persona-meta > :first-child { width: auto; }
+}
+@media (max-width: 599px) {
+  .bb-type-row { grid-template-columns: 48px minmax(0, 1fr); }
+}
