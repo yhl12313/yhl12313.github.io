@@ -216,7 +216,13 @@ img { display: block; }
 .s2-space .house-3d { left: -40px; }
 .hl { position: absolute; pointer-events: none; transition: opacity var(--m-dur) var(--m-ease); }
 .hl-3d { left: 3.15px; top: 130.16px; }
-.space.no-hl .hl { opacity: 0; }
+/* 선택한 방만 영역 강조 (거실: Figma 원본 / 침실·주방: 3D 이미지·평면도 벽선에 맞춰 그린 같은 스타일의 영역). 방을 바꾸면 0.7초 동안 교차 */
+.hl-room { left: 0; top: 0; overflow: visible; }
+.space .hl[data-room] { opacity: 0; }
+.space:not([data-room]) .hl[data-room="living"],
+.space[data-room="living"] .hl[data-room="living"],
+.space[data-room="kitchen"] .hl[data-room="kitchen"],
+.space[data-room="bed"] .hl[data-room="bed"] { opacity: 1; }
 .s3-space { width: 100%; }
 
 /* floor plan (Figma 평면도 / 선과 면) */

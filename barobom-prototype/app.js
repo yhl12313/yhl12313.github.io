@@ -16,7 +16,7 @@
     const node = tpl.content.firstElementChild.cloneNode(true);
     // carry slot data-* to the node
     for (const [k, v] of Object.entries(slot.dataset)) if (k !== "tpl") node.dataset[k] = v;
-    if (slot.dataset.tpl === "plan" && !slot.dataset.hl) node.querySelector(".hl")?.remove();
+    if (slot.dataset.tpl === "plan" && !slot.dataset.hl) node.querySelectorAll(".hl").forEach((h) => h.remove());
     if (slot.classList.length) node.classList.add(...slot.classList);
     slot.replaceWith(node);
   });
@@ -199,8 +199,8 @@
       A(rc, SLIDE_OUT(rc, 1));
       const panel = $(".panel", to);
       A(panel, SLIDE_IN(panel, 1));
-      const hl = $(".hl", space);
-      if (hl && !space.classList.contains("no-hl")) A(hl, EARLY_IN, { delay: 150 });
+      const hl = $(`.hl[data-room="${space.dataset.room || "living"}"]`, space);
+      if (hl) A(hl, EARLY_IN, { delay: 150 });
     },
     // 방 제어 → 메인: 역방향
     toMain(from, to, A) {
@@ -491,7 +491,7 @@
       const scr = $(id);
       $$(".room-chip", scr).forEach((c) => c.classList.toggle("is-on", c.dataset.room === r));
       $("[data-room-title]", scr).textContent = ROOM_NAMES[r];
-      $(".space", scr).classList.toggle("no-hl", r !== "living");
+      $(".space", scr).dataset.room = r; // 선택한 방의 영역 강조 (거실·침실·주방 모두)
     });
   }
 

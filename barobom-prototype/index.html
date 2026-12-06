@@ -9,7 +9,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400&family=Noto+Sans+KR:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="style.css?v=20261207e">
+<link rel="stylesheet" href="style.css?v=20261207f">
 </head>
 <body>
 
@@ -121,7 +121,9 @@
           <div data-tpl="home-info"></div>
           <div class="s2-space space">
             <img class="house-3d" src="assets/house-3d.png" alt="3D 주거 공간">
-            <img class="hl hl-3d" src="assets/hl-living-3d.svg" width="398.143" height="294.845" alt="">
+            <img class="hl hl-3d" data-room="living" src="assets/hl-living-3d.svg" width="398.143" height="294.845" alt="">
+        <svg class="hl hl-room" data-room="kitchen" width="778" height="472" viewBox="0 0 778 472" aria-hidden="true"><defs><linearGradient id="hlg-k3" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#509CFF"/><stop offset="1" stop-color="#286BFE"/></linearGradient></defs><polygon points="123.3,130.2 278,11 452,69 409,120 372,175 372,242.7" fill="url(#hlg-k3)" fill-opacity="0.4"/></svg>
+        <svg class="hl hl-room" data-room="bed" width="778" height="472" viewBox="0 0 778 472" aria-hidden="true"><defs><linearGradient id="hlg-b3" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#509CFF"/><stop offset="1" stop-color="#286BFE"/></linearGradient></defs><polygon points="475,46 686,119 668,186 565,250 440,205 410,123" fill="url(#hlg-b3)" fill-opacity="0.4"/></svg>
             <button class="room-chip is-on" data-room="living" style="left:163.5px;top:248px">거실</button>
             <button class="room-chip" data-room="bed" style="left:521.5px;top:146px">침실</button>
             <button class="room-chip" data-room="kitchen" style="left:258.5px;top:98px">주방</button>
@@ -434,7 +436,9 @@
     <div class="p-living"><img src="assets/plan-living.svg" alt=""></div>
     <div class="p-bedroom"><img src="assets/plan-bedroom.svg" alt=""></div>
     <div class="p-bath"><img src="assets/plan-bath.svg" alt=""></div>
-    <img class="hl hl-plan" src="assets/hl-living-plan.svg" width="353.865" height="211.527" alt="">
+    <img class="hl hl-plan" data-room="living" src="assets/hl-living-plan.svg" width="353.865" height="211.527" alt="">
+    <svg class="hl hl-room" data-room="kitchen" width="722" height="457" viewBox="0 0 722 457" aria-hidden="true"><defs><linearGradient id="hlg-kp" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#509CFF"/><stop offset="1" stop-color="#286BFE"/></linearGradient></defs><polygon points="100,48 369,48 369,236 100,236" fill="url(#hlg-kp)" fill-opacity="0.4"/></svg>
+    <svg class="hl hl-room" data-room="bed" width="722" height="457" viewBox="0 0 722 457" aria-hidden="true"><defs><linearGradient id="hlg-bp" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#509CFF"/><stop offset="1" stop-color="#286BFE"/></linearGradient></defs><polygon points="371,26 594,26 594,108 624,108 624,244 371,244" fill="url(#hlg-bp)" fill-opacity="0.4"/></svg>
     <div class="p-walls"><img src="assets/plan-walls.svg" alt=""></div>
   </div>
 </template>
@@ -496,6 +500,6 @@
   </nav>
 </template>
 
-<script src="app.js?v=20261207e"></script>
+<script src="app.js?v=20261207f"></script>
 </body>
 </html>
