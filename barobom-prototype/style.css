@@ -342,7 +342,7 @@ img { display: block; }
 .toast.is-show { opacity: 1; transform: translate(-50%, 0); }
 
 /* ───────────── Screens 4–6 (바라봄) ───────────── */
-.topbar--wide { width: 1248px; }
+.topbar--wide { width: 1240px; } /* 바라봄 헤더도 바로봄 기준(1240)으로 고정 → 모드 전환 때 메뉴 버튼이 움직이지 않음 */
 .bb-guide {
   position: absolute; left: 20px; top: 156px; width: 1240px;
   display: flex; flex-direction: column; gap: 8px; align-items: center;

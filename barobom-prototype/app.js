@@ -246,10 +246,13 @@
      170ms 가운데 두 카드가 좌·우에서, 370ms 바깥 두 카드가 들어옴 (앞쪽에 몰린 ease-out)
      집과 호수 정보는 그 사이 천천히 사라짐, 약 1초에 정착 */
   const SIDE_OUT = "cubic-bezier(0.4, 0, 0.2, 1)";
+  const MODE_DUR = 440; // 바로봄↔바라봄 전환은 터치 후 0.5초 안에 완료 (화면 전환 시작 지연 ~40ms 포함, 알약 이동 포함)
   function slidePill(to, fromMode) {
     const seg = $('[data-seg="mode"]', to);
     if (!seg) return;
     syncPill(seg, true, $(`.seg-item[data-val="${fromMode}"]`, seg));
+    const ms = RM.matches ? 0 : MODE_DUR;
+    seg.firstElementChild.style.transition = `transform ${ms}ms ${EASE}, width ${ms}ms ${EASE}, opacity 150ms`;
     requestAnimationFrame(() => requestAnimationFrame(() => syncPill(seg)));
   }
   function bodyOf(scr) { return [...scr.children].filter((c) => !c.matches(".wp-bg, .topbar, [data-tpl], .toast")); }
@@ -297,6 +300,8 @@
     A(rc, IN("160px"), { duration: 750, delay: 230 });
   };
 
+  SPECS.toBarabom.dur = SPECS.toBarobom.dur = MODE_DUR;
+
   function pickSpec(a, b) {
     if (a <= 3 && b === 4) return SPECS.toBarabom;
     if (a >= 4 && a <= 6 && b === 1) return SPECS.toBarobom;
@@ -339,7 +344,8 @@
       el.classList.add("m-anim");
       // 이동은 모두 ease-in-out 0.8초 안에 끝나게: 순차 지연은 짧게 줄이고(최대 ~115ms) 그만큼 길이를 줄여 끝나는 시점을 맞춤
       let t = { duration: DUR, easing: EASE, fill: "both", ...o };
-      if (!RM.matches) { const d = Math.round((o.delay || 0) * 0.35); t = { ...t, delay: d, duration: DUR - d, easing: EASE }; }
+      const total = spec.dur || DUR; // 바로봄↔바라봄은 0.5초, 나머지는 0.8초
+      if (!RM.matches) { const d = Math.round((o.delay || 0) * 0.35 * total / DUR); t = { ...t, delay: d, duration: total - d, easing: EASE }; }
       anims.push([el, el.animate(kf, t)]);
     };
     if (RM.matches) A(to, [{ opacity: 0 }, { opacity: 1 }], { duration: 150, easing: "linear" });
@@ -899,3 +905,4 @@
   fromHash();
   document.fonts?.ready.then(() => { fit(); syncPills(screens[current - 1], true); });
 })();
+
