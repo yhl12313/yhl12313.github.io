@@ -18,7 +18,7 @@
   display: flex;
   flex-direction: column;
   height: auto;
-  padding-bottom: 756px;
+  padding-bottom: 0;
 }
 .sync-canvas > .sync-stage {
   position: relative;
@@ -29,7 +29,23 @@
 }
 .sync-detail .site-footer { height: 200px; min-height: 200px; }
 .sync-canvas > .sync-overview { min-height: 187px; }
-.sync-canvas > .sync-type-motion { align-self: flex-end; margin-inline-end: 40px; }
+.sync-canvas > .sync-type-motion {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  display: grid;
+  place-items: center;
+  background: #fafafa;
+}
+.sync-type-player {
+  width: 100%;
+  height: 72.341%;
+  min-height: 0;
+  overflow: hidden;
+}
+.sync-canvas .sync-type-player video { background: #fafafa; }
+.sync-canvas > .sync-closing-motion { width: 100%; aspect-ratio: 1920 / 360; }
+.sync-canvas > .sync-closing-poster { width: 100%; aspect-ratio: 1283.648 / 816.343; overflow: hidden; }
+.sync-closing-poster img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center bottom; }
 .sync-canvas > .sync-poster { transform: none; }
 .sync-canvas :is([data-node-id="621:9366"], [data-node-id="633:9375"], [data-node-id="751:1032"]) { min-height: 17px; }
 .sync-canvas [data-node-id="751:1050"] { min-height: 187px; }
@@ -41,7 +57,7 @@
     --sync-section-gap: clamp(56px, 12vw, 92px);
     --sync-media-gap: clamp(32px, 7vw, 56px);
     width: 100%;
-    padding-bottom: var(--sync-section-gap);
+    padding-bottom: 0;
     zoom: 1;
   }
   .sync-canvas > .sync-stage {
@@ -51,8 +67,8 @@
     height: auto;
     margin: var(--sync-section-gap) 0 0;
   }
-  .sync-canvas > :is(.sync-intro, .sync-identity, .sync-poster, .sync-story) { width: 100%; }
-  .sync-canvas > .sync-intro { margin-top: 0; }
+  .sync-canvas > :is(.sync-intro, .sync-identity, .sync-poster, .sync-story, .sync-type-motion, .sync-closing-motion, .sync-closing-poster) { width: 100%; }
+  .sync-canvas > :is(.sync-intro, .sync-poster) { margin-top: 0; }
   .sync-canvas > :is(.sync-main-motion, .sync-story) { margin-top: var(--sync-media-gap); }
   .sync-canvas > :is(.sync-main-motion, .sync-type-motion, .sync-poster) { aspect-ratio: 16 / 9; }
   .sync-canvas [data-node-id="512:230"] { height: auto; padding: 32px var(--sync-edge) 0; }
@@ -75,7 +91,7 @@
   .sync-canvas [data-node-id="573:234"] { width: 100%; }
   .sync-canvas [data-node-id="642:11794"] { width: calc(100% - 2 * var(--sync-edge)); min-height: 0; gap: 20px; }
   .sync-canvas :is([data-node-id="642:11793"], .sync-overview, .sync-content, [data-node-id="751:1050"], .sync-application) { min-height: 0; gap: 28px; }
-  .sync-canvas > .sync-identity { gap: var(--sync-section-gap); }
+  
   .sync-canvas :is([data-node-id="640:10856"], [data-node-id="640:10857"], [data-node-id="754:1627"], [data-node-id="754:1629"]) {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -207,7 +223,7 @@
         </div>
       </div>
       <div class="sync-stage sync-main-motion absolute border-4 border-black border-solid h-[675px] left-[40px] rounded-[8px] top-[1407px] w-[1200px]" data-node-id="760:1026" data-name="let's sync 1" style="--sync-before:80px"><video muted loop playsinline preload="metadata" style="display:block;width:100%;height:100%;object-fit:cover" poster="assets/sync-motion-1-poster.webp" aria-label="LET’S SYNC! 모션그래픽" src="sync-motion-1.webm"></video></div>
-      <div class="sync-stage sync-identity absolute content-stretch flex flex-col gap-[280px] items-center left-[-1.82px] top-[2328.06px] w-[1283.648px]" data-node-id="642:11795" style="--sync-before:246.06px">
+      <div class="sync-stage sync-identity absolute content-stretch flex flex-col gap-[280px] items-center left-[-1.82px] top-[2328.06px] w-[1283.648px]" data-node-id="642:11795" style="--sync-before:280px">
         <div class="content-stretch flex flex-col gap-[120px] items-end relative shrink-0 w-[1200px]" data-node-id="642:11794">
           <div class="content-stretch flex flex-col gap-[80px] items-start relative shrink-0 w-full" data-node-id="642:11793">
             <div class="[word-break:break-word] content-stretch flex font-['Asta_Sans'] font-medium items-start justify-between relative shrink-0 w-full" data-node-id="633:10819">
@@ -273,10 +289,9 @@
             </div>
           </div>
         </div>
-        <div class="aspect-[1920/360] relative shrink-0 w-full" data-node-id="640:11716" data-name="2026_1101_sync-opate 1"><video muted loop playsinline preload="metadata" style="display:block;width:100%;height:100%;object-fit:cover" poster="assets/sync-motion-3-poster.webp" aria-label="SYNC-OPATE" src="sync-motion-3.webm"></video></div>
       </div>
-      <div class="sync-stage sync-type-motion absolute border-4 border-black border-solid h-[446.625px] left-[calc(33.33%+19.58px)] rounded-[8px] top-[4314.74px] w-[794px]" data-node-id="760:1028" data-name="let's sync_typo 1" style="--sync-before:280px"><video muted loop playsinline preload="metadata" style="display:block;width:100%;height:100%;object-fit:cover" poster="assets/sync-motion-2-poster.webp" aria-label="LET’S SYNC! 타이포그래피 모션" src="sync-motion-2.webm"></video></div>
-      <div class="sync-stage sync-poster -translate-x-1/2 absolute h-[720px] left-1/2 top-[4987.84px] w-[1283.648px]" data-node-id="640:11735" data-name="Poster Mockup_27-4 1" style="--sync-before:226.475px">
+      <div class="sync-stage sync-type-motion" data-node-id="789:1077" style="--sync-before:200px"><div class="sync-type-player" data-node-id="760:1028"><video muted loop playsinline preload="metadata" style="display:block;width:100%;height:100%;object-fit:contain" poster="assets/sync-motion-2-poster.webp" aria-label="LET’S SYNC! 타이포그래피 모션" src="sync-motion-2.webm"></video></div></div>
+      <div class="sync-stage sync-poster -translate-x-1/2 absolute h-[720px] left-1/2 top-[4987.84px] w-[1283.648px]" data-node-id="640:11735" data-name="Poster Mockup_27-4 1" style="--sync-before:0px">
         <div class="absolute inset-0 overflow-hidden pointer-events-none">
           <img loading="lazy" decoding="async" alt="" class="absolute h-full left-[0.02%] max-w-none top-0 w-[99.95%]" src="sync-cc7f4.webp" />
         </div>
@@ -372,8 +387,9 @@
           </div>
         </div>
       </div>
+      <div class="sync-stage sync-closing-motion" style="--sync-before:200px" data-node-id="640:11716" data-name="2026_1101_sync-opate 1"><video muted loop playsinline preload="metadata" style="display:block;width:100%;height:100%;object-fit:cover" poster="assets/sync-motion-3-poster.webp" aria-label="SYNC-OPATE" src="sync-motion-3.webm"></video></div>
+      <div class="sync-stage sync-closing-poster" data-node-id="789:1068" style="--sync-before:200px"><img src="sync-closing-poster-1280.webp" srcset="sync-closing-poster-768.webp 768w, sync-closing-poster-1280.webp 1280w, sync-closing-poster-1920.webp 1920w, sync-closing-poster-3000.webp 3000w" sizes="100vw" width="3000" height="2000" loading="lazy" decoding="async" alt="전시장에 나란히 걸린 LET’S SYNC! 졸업전시 포스터 두 장"></div>
     </div>
-
 </main>
 <footer class="site-footer" data-source-node="778:1142" data-mobile-source-node="778:1141" lang="en">
   <p class="site-footer-contact">Contact</p>
