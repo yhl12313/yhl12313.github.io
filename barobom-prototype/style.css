@@ -485,10 +485,10 @@ img { display: block; }
 .s7-time { display: flex; align-items: flex-end; gap: 8px; white-space: nowrap; }
 .s7-time b { font-size: 20px; font-weight: 600; line-height: 1.2; letter-spacing: -0.8px; }
 .s7-time span { font-size: 12px; font-weight: 500; line-height: 1.4; letter-spacing: -0.24px; }
-/* 항목 폭을 내용에 맞추고(space-between) 양끝 여백을 같게: 첫 아이콘·마지막 글자가 바 가장자리에서 똑같이 24px(16 + 버튼 8) */
-.w-courses { display: flex; justify-content: space-between; gap: 8px; padding: 0 16px; border-radius: 14px; }
+/* Figma 원본: 같은 폭(110) 칸 5개를 고르게 배치, 각 칸 안에서 아이콘+글자 묶음을 가로·세로 중앙 정렬 */
+.w-courses { display: flex; justify-content: space-between; align-items: center; padding: 0 8px; border-radius: 14px; }
 .w-course {
-  flex: 0 0 auto; height: 38px; padding: 8px; border-radius: 8px;
+  flex: 0 0 110px; width: 110px; height: 38px; padding: 8px; border-radius: 8px;
   display: flex; align-items: center; justify-content: center; gap: 4px;
 }
 .w-course span { font-size: 12px; font-weight: 500; line-height: 1.4; letter-spacing: -0.24px; white-space: nowrap; color: var(--gray-200); }
