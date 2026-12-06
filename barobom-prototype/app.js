@@ -156,7 +156,7 @@
 
   /* ───────── 3. Routing (#s1..#s9) + screen transitions ───────── */
   const RM = window.matchMedia("(prefers-reduced-motion: reduce)");
-  const EASE = "cubic-bezier(0.16, 1, 0.3, 1)", DUR = 800; // 참고 영상: 앞 250ms 에 대부분 이동, 800~900ms 에 정착
+  const EASE = "cubic-bezier(0.42, 0, 0.58, 1)", DUR = 800; // 모든 이동: ease-in-out 0.8초 (CSS --m-ease / --m-dur 와 같음)
   let booted = false, tr = null;
   const stageK = () => stage.getBoundingClientRect().width / stage.offsetWidth;
   function rectIn(el) {
@@ -250,10 +250,11 @@
     const seg = $('[data-seg="mode"]', to);
     if (!seg) return;
     syncPill(seg, true, $(`.seg-item[data-val="${fromMode}"]`, seg));
-    setTimeout(() => syncPill(seg), 170);
+    requestAnimationFrame(() => requestAnimationFrame(() => syncPill(seg)));
   }
   function bodyOf(scr) { return [...scr.children].filter((c) => !c.matches(".wp-bg, .topbar, [data-tpl], .toast")); }
   SPECS.toBarabom = (from, to, A) => {
+    to.classList.add("is-mode"); // 들어오는 화면의 상단 바를 처음부터 보이게 → 헤더가 사라지지 않음
     A($(".topbar", from), HIDE);
     slidePill(to, "barobom");
     if (from.id === "s1") {
@@ -275,6 +276,7 @@
   };
   // 바라봄 → 바로봄: 같은 흐름의 역방향 (바깥 카드부터 빠지고, 집이 나타난 뒤 양쪽 열이 들어옴)
   SPECS.toBarobom = (from, to, A) => {
+    to.classList.add("is-mode");
     A($(".topbar", from), HIDE);
     slidePill(to, "barabom");
     if (from.id === "s4") {
@@ -335,7 +337,10 @@
     const A = (el, kf, o = {}) => {
       if (!el) return;
       el.classList.add("m-anim");
-      anims.push([el, el.animate(kf, { duration: DUR, easing: EASE, fill: "both", ...o })]);
+      // 이동은 모두 ease-in-out 0.8초 안에 끝나게: 순차 지연은 짧게 줄이고(최대 ~115ms) 그만큼 길이를 줄여 끝나는 시점을 맞춤
+      let t = { duration: DUR, easing: EASE, fill: "both", ...o };
+      if (!RM.matches) { const d = Math.round((o.delay || 0) * 0.35); t = { ...t, delay: d, duration: DUR - d, easing: EASE }; }
+      anims.push([el, el.animate(kf, t)]);
     };
     if (RM.matches) A(to, [{ opacity: 0 }, { opacity: 1 }], { duration: 150, easing: "linear" });
     else spec(from, to, A);
@@ -345,7 +350,7 @@
       ended = true;
       anims.forEach(([el, a]) => { a.cancel(); el.classList.remove("m-anim"); });
       from.classList.remove("is-active", "is-leaving");
-      to.classList.remove("is-entering", "is-xfade");
+      to.classList.remove("is-entering", "is-xfade", "is-mode");
       if (tr && tr.end === end) tr = null;
       syncPills(to, true);
       bgVideo.sync();
@@ -682,16 +687,16 @@
     el.dataset.rt = text;
     if (!wReady || RM.matches || !dir) { el.getAnimations().forEach((a) => a.cancel()); el.textContent = text; return; }
     el.getAnimations().forEach((a) => a.cancel());
-    const out = el.animate([{ transform: "none", opacity: 1 }, { transform: `translateY(${-7 * dir}px)`, opacity: 0 }], { duration: 110, easing: "cubic-bezier(0.4, 0, 1, 1)", fill: "forwards" });
+    const out = el.animate([{ transform: "none", opacity: 1 }, { transform: `translateY(${-7 * dir}px)`, opacity: 0 }], { duration: 300, easing: "cubic-bezier(0.42, 0, 1, 1)", fill: "forwards" });
     out.onfinish = () => {
       el.textContent = el.dataset.rt;
       out.cancel();
-      el.animate([{ transform: `translateY(${9 * dir}px)`, opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 380, easing: EASE });
+      el.animate([{ transform: `translateY(${9 * dir}px)`, opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 500, easing: "cubic-bezier(0, 0, 0.58, 1)" });
     };
   }
   function fadeOn(el) {
     if (!wReady || RM.matches || !el) return;
-    el.animate([{ opacity: 0.25 }, { opacity: 1 }], { duration: 320, easing: "ease-out" });
+    el.animate([{ opacity: 0.25 }, { opacity: 1 }], { duration: DUR, easing: EASE });
   }
   let prev7 = null;
   function wRender7() {
@@ -706,7 +711,7 @@
     if (p && p.rinse !== W.rinse) fadeOn($(`.w-rinse button[data-rinse="${W.rinse}"]`, s7));
     $$(".w-spin i", s7).forEach((i, k) => {
       let d = 0;
-      if (p && wReady && !RM.matches) d = W.spin > p.spin ? (k - p.spin) * 35 : (p.spin - 1 - k) * 35;
+      if (p && wReady && !RM.matches) d = W.spin > p.spin ? (k - p.spin) * 60 : (p.spin - 1 - k) * 60;
       i.style.transitionDelay = d > 0 ? `${d}ms` : "0ms";
     });
     prev7 = { course: W.course, total, temp: W.temp, rinse: W.rinse, spin: W.spin };
