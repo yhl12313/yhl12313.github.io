@@ -1,0 +1,499 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>바로봄 · 바라봄 월패드 프로토타입</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400&family=Noto+Sans+KR:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ───────────── 화면 전환기 (스테이지 바깥) ───────────── -->
+<nav class="switcher" id="switcher" aria-label="화면 목록">
+  <button class="switcher-toggle" id="switcherToggle" aria-expanded="true" title="화면 목록 접기/펼치기">
+    <span class="switcher-cur" id="switcherCur">1 / 9</span>
+    <span class="switcher-caret" aria-hidden="true"></span>
+  </button>
+  <div class="switcher-body">
+    <p class="switcher-group">월패드 바로봄</p>
+    <a href="#s1" data-s="1"><b>1</b>메인 (고도화)</a>
+    <a href="#s2" data-s="2"><b>2</b>거실 제어 · 3D</a>
+    <a href="#s3" data-s="3"><b>3</b>거실 제어 · 평면</a>
+    <p class="switcher-group">월패드 바라봄</p>
+    <a href="#s4" data-s="4"><b>4</b>바라봄 메인</a>
+    <a href="#s5" data-s="5"><b>5</b>조명 밝기</a>
+    <a href="#s6" data-s="6"><b>6</b>냉·난방 (꺼짐)</a>
+    <p class="switcher-group">세탁기</p>
+    <a href="#s7" data-s="7"><b>7</b>코스 선택 1</a>
+    <a href="#s8" data-s="8"><b>8</b>코스 선택 2</a>
+    <a href="#s9" data-s="9"><b>9</b>코스 선택 3</a>
+    <p class="switcher-hint">← → 키로 이동</p>
+  </div>
+</nav>
+
+<main class="viewport" id="viewport">
+  <div class="stage" id="stage">
+
+    <!-- ═════════ 1. 바로봄_시안_메인_고도화 ═════════ -->
+    <section class="screen wp" id="s1" data-w="1280" data-h="800" data-view="3d">
+      <div class="wp-bg"></div>
+      <div data-tpl="topbar"></div>
+
+      <div class="s1-body">
+        <div data-tpl="home-info"></div>
+        <div class="s1-row">
+          <!-- 왼쪽: 집 안 상태 -->
+          <div class="col-220">
+            <div class="card">
+              <div class="card-head card-head--air">
+                <p class="t-subtitle">실내 공기</p>
+                <img src="assets/ic-air.svg" width="24" height="24" alt="">
+              </div>
+              <p class="t-body-r c-gray200">초미세먼지 8 μg/m³</p>
+            </div>
+            <div class="card card--gap20">
+              <div class="card-head">
+                <p class="t-subtitle">오늘 전기</p>
+                <img src="assets/ic-bolt.svg" width="24" height="24" alt="">
+              </div>
+              <div class="kwh">
+                <p class="kwh-num"><span class="num-32">4.8</span><span class="kwh-unit">kWh</span></p>
+                <p class="t-body-r c-gray200">어제 이 시각 5.4 kWh</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- 가운데: 실내 공간 -->
+          <div class="s1-space space">
+            <img class="house-3d view-3d" src="assets/house-3d.png" alt="3D 주거 공간">
+            <div class="view-plan"><div data-tpl="plan"></div></div>
+            <button class="room-chip" data-room="living" style="--x3:204px;--y3:248px;--xp:222px;--yp:291px">거실</button>
+            <button class="room-chip" data-room="bed" style="--x3:562px;--y3:146px;--xp:478px;--yp:79px">침실</button>
+            <button class="room-chip" data-room="kitchen" style="--x3:299px;--y3:98px;--xp:216px;--yp:103px">주방</button>
+          </div>
+
+          <!-- 오른쪽: 단지 생활 -->
+          <div class="col-220">
+            <div class="seg seg--compact glass" data-seg="view">
+              <button class="seg-item is-on" data-val="3d">3D</button>
+              <button class="seg-item" data-val="plan">평면</button>
+            </div>
+            <div class="card">
+              <div class="card-head">
+                <p class="t-subtitle">공지사항</p>
+                <img src="assets/ic-bell.svg" width="20" height="20" alt="">
+              </div>
+              <div class="notices">
+                <button class="notice">
+                  <span class="t-body-14m">승강기 정기 점검</span>
+                  <span class="notice-date"><span>2026. 10. 19 월</span><span>14:00~16:00</span></span>
+                </button>
+                <img class="divider" src="assets/divider.svg" alt="">
+                <button class="notice">
+                  <span class="t-body-14m">소방시설 점검 안내</span>
+                  <span class="notice-date"><span>2026. 10. 19 월</span><span>14:00</span></span>
+                </button>
+              </div>
+            </div>
+            <div class="card card--gap20">
+              <div class="card-head card-head--24"><p class="t-subtitle">도착한 택배</p></div>
+              <p class="parcel"><span class="num-32">1</span><span class="t-body-r">건</span></p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div data-tpl="utility"></div>
+      <div class="toast" role="status"></div>
+    </section>
+
+    <!-- ═════════ 2. 바로봄_시안 (거실 · 3D) ═════════ -->
+    <section class="screen wp" id="s2" data-w="1280" data-h="800">
+      <div class="wp-bg wp-bg--30"></div>
+      <div data-tpl="topbar"></div>
+      <div class="ctl">
+        <div class="ctl-room">
+          <div data-tpl="home-info"></div>
+          <div class="s2-space space">
+            <img class="house-3d" src="assets/house-3d.png" alt="3D 주거 공간">
+            <img class="hl hl-3d" src="assets/hl-living-3d.svg" width="398.143" height="294.845" alt="">
+            <button class="room-chip is-on" data-room="living" style="left:163.5px;top:248px">거실</button>
+            <button class="room-chip" data-room="bed" style="left:521.5px;top:146px">침실</button>
+            <button class="room-chip" data-room="kitchen" style="left:258.5px;top:98px">주방</button>
+          </div>
+        </div>
+        <div data-tpl="panel" data-view="3d" data-heat="off" data-title="lg"></div>
+      </div>
+      <div data-tpl="utility"></div>
+      <div class="toast" role="status"></div>
+    </section>
+
+    <!-- ═════════ 3. 바로봄_시안 (거실 · 평면) ═════════ -->
+    <section class="screen wp" id="s3" data-w="1280" data-h="800">
+      <div class="wp-bg wp-bg--30"></div>
+      <div data-tpl="topbar"></div>
+      <div class="ctl">
+        <div class="ctl-room ctl-room--44">
+          <div data-tpl="home-info" data-trim="1"></div>
+          <div class="s3-space space">
+            <div data-tpl="plan" data-hl="1"></div>
+            <button class="room-chip is-on" data-room="living" style="left:199.87px;top:291.2px">거실</button>
+            <button class="room-chip" data-room="bed" style="left:456.51px;top:79.39px">침실</button>
+            <button class="room-chip" data-room="kitchen" style="left:194.08px;top:103.39px">주방</button>
+          </div>
+        </div>
+        <div data-tpl="panel" data-view="plan" data-heat="on" data-title="md"></div>
+      </div>
+      <div data-tpl="utility"></div>
+      <div class="toast" role="status"></div>
+    </section>
+
+    <!-- ═════════ 4. 바라봄_시안 (메인) ═════════ -->
+    <section class="screen wp bb" id="s4" data-w="1280" data-h="800">
+      <div class="wp-bg"></div>
+      <div data-tpl="topbar" data-mode="barabom" class="topbar--wide"></div>
+      <div class="bb-guide">
+        <p class="bb-guide-title">무엇을 하고 싶으세요?</p>
+        <p class="bb-guide-sub">아래 버튼을 누르면 하나씩 알려드려요</p>
+      </div>
+      <div class="bb-cards">
+        <button class="bb-card" data-go="5">
+          <span class="bb-card-text"><span class="bb-card-title">조명<br>밝기 조절</span><span class="bb-card-desc">현재 밝기 <span data-bb-bright>80</span>%</span></span>
+          <span class="bb-card-art"><img class="art-light" src="assets/bb-light.png" alt=""></span>
+        </button>
+        <button class="bb-card" data-go="6">
+          <span class="bb-card-text"><span class="bb-card-title">냉·난방<br>설정</span><span class="bb-card-desc">현재 온도 19°C</span></span>
+          <span class="bb-card-art"><img class="art-aircon" src="assets/bb-aircon.png" alt=""></span>
+        </button>
+        <button class="bb-card" data-toast="공기 상태가 좋아요 · 초미세먼지 8 μg/m³">
+          <span class="bb-card-text"><span class="bb-card-title">공기<br>청정</span><span class="bb-card-desc">공기 상태가 좋아요</span></span>
+          <span class="bb-card-art"><img class="art-purifier" src="assets/bb-purifier.png" alt=""></span>
+        </button>
+        <button class="bb-card" data-toast="승강기 정기 점검 · 10. 19 월 14:00~16:00">
+          <span class="bb-card-text"><span class="bb-card-title">공지<br>사항</span><span class="bb-card-desc">새로운 공지가 있어요</span></span>
+          <span class="bb-card-art"><img class="art-megaphone" src="assets/bb-megaphone.png" alt=""></span>
+        </button>
+      </div>
+      <div class="toast" role="status"></div>
+    </section>
+
+    <!-- ═════════ 5. 바라봄_조명_개선 (밝기) ═════════ -->
+    <section class="screen wp bb" id="s5" data-w="1280" data-h="800">
+      <div class="wp-bg"></div>
+      <div data-tpl="topbar" data-mode="barabom" class="topbar--wide"></div>
+      <div class="bb-guide">
+        <p class="bb-guide-title">조명의 밝기를 조절하세요</p>
+        <p class="bb-guide-sub">방을 고르고, 막대를 밀거나 버튼을 눌러보세요</p>
+      </div>
+      <div class="bb-panel glass" data-kind="light">
+        <div class="bb-panel-head">
+          <div class="bb-rooms glass" data-seg="bbroom">
+            <button class="bb-room is-on" data-val="living">거실</button>
+            <button class="bb-room" data-val="kitchen">주방</button>
+            <button class="bb-room" data-val="bed">침실</button>
+          </div>
+          <button class="bb-close" data-go="4" aria-label="닫기"><img src="assets/ic-close.svg" width="24" height="24" alt=""></button>
+        </div>
+        <div class="bb-body">
+          <div class="bb-row">
+            <div class="bb-readout">
+              <p class="bb-big"><span class="bb-big-num" data-bb-val>80</span><span class="bb-big-unit">%</span></p>
+              <div class="bb-info">
+                <p class="bb-info-label">현재 조명 밝기</p>
+                <p class="bb-info-text" data-bb-info>지금 거실 밝기는 80%예요</p>
+              </div>
+            </div>
+            <div class="bb-presets">
+              <button class="bb-preset" data-preset="0">끄기</button>
+              <button class="bb-preset" data-preset="30">은은하게</button>
+              <button class="bb-preset" data-preset="60">보통</button>
+              <button class="bb-preset" data-preset="100">밝게</button>
+            </div>
+          </div>
+          <div class="bb-control">
+            <div class="bb-slider" role="slider" aria-label="밝기" aria-valuemin="0" aria-valuemax="100" aria-valuenow="80" tabindex="0" style="--p:.8">
+              <span class="bb-track"></span><span class="bb-fill"></span><span class="bb-knob"><img src="assets/knob.svg" width="96" height="96" alt=""></span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="toast" role="status"></div>
+    </section>
+
+    <!-- ═════════ 6. 바라봄_조명_개선 (냉·난방 · 꺼짐 상태) ═════════ -->
+    <section class="screen wp bb" id="s6" data-w="1280" data-h="800">
+      <div class="wp-bg"></div>
+      <div data-tpl="topbar" data-mode="barabom" class="topbar--wide"></div>
+      <div class="bb-guide">
+        <p class="bb-guide-title">방 온도를 조절하세요</p>
+        <p class="bb-guide-sub">방을 고르고, 막대를 밀거나 버튼을 눌러보세요</p>
+      </div>
+      <div class="bb-panel glass is-off" data-kind="temp">
+        <div class="bb-panel-head">
+          <div class="bb-rooms glass" data-seg="bbroom">
+            <button class="bb-room is-on" data-val="living">거실</button>
+            <button class="bb-room" data-val="kitchen">주방</button>
+            <button class="bb-room" data-val="bed">침실</button>
+          </div>
+          <button class="bb-close" data-go="4" aria-label="닫기"><img src="assets/ic-close.svg" width="24" height="24" alt=""></button>
+        </div>
+        <div class="bb-body">
+          <div class="bb-row">
+            <div class="bb-readout">
+              <p class="bb-big"><span class="bb-big-num" data-bb-val>27</span><span class="bb-big-unit">°C</span></p>
+              <div class="bb-info">
+                <p class="bb-info-label" data-bb-label>난방 설정 온도</p>
+                <p class="bb-info-text" data-bb-info>지금 방은 19°C예요</p>
+              </div>
+            </div>
+            <div class="bb-presets">
+              <button class="bb-preset" data-mode="off">끄기</button>
+              <button class="bb-preset" data-mode="heat">난방</button>
+              <button class="bb-preset" data-mode="cool">냉방</button>
+            </div>
+          </div>
+          <div class="bb-control">
+            <div class="bb-slider" role="slider" aria-label="설정 온도" aria-valuemin="18" aria-valuemax="28" aria-valuenow="27" tabindex="0" style="--p:.9">
+              <span class="bb-track"></span><span class="bb-fill"></span><span class="bb-knob"><img src="assets/knob.svg" width="96" height="96" alt=""></span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="toast" role="status"></div>
+    </section>
+
+    <!-- ═════════ 7. 세탁기_바로봄_코스 선택_아이콘 (코스·옵션 설정) ═════════ -->
+    <section class="screen ws" id="s7" data-w="800" data-h="320">
+      <div class="ws-bg"></div>
+      <div data-tpl="wside"></div>
+      <div class="ws-main s7-main">
+        <div class="s7-head">
+          <div class="ws-row">
+            <p class="s7-time"><b data-w-total>2시간 19분</b><span>소요 시간</span></p>
+            <div class="w-seg glass" data-w-mode="barobom">
+              <button class="w-seg-item is-on" data-val="barobom">바로봄</button>
+              <button class="w-seg-item" data-val="barabom">바라봄</button>
+            </div>
+          </div>
+          <div class="w-courses glass" role="radiogroup" aria-label="세탁 코스">
+            <button class="w-course is-on" data-course="robot" role="radio"><i class="wi" style="--i:var(--ic-w-c-robot-on)"></i><span>바로봇 추천</span></button>
+            <button class="w-course" data-course="standard" role="radio"><i class="wi" style="--i:var(--ic-w-c-standard)"></i><span>표준</span></button>
+            <button class="w-course" data-course="towel" role="radio"><i class="wi" style="--i:var(--ic-w-c-towel)"></i><span>타월</span></button>
+            <button class="w-course" data-course="wool" role="radio"><i class="wi" style="--i:var(--ic-w-c-wool)"></i><span>울·섬세</span></button>
+            <button class="w-course" data-course="bedding" role="radio"><i class="wi" style="--i:var(--ic-w-c-bedding)"></i><span>이불</span></button>
+          </div>
+        </div>
+        <div class="s7-opts">
+          <div class="s7-cards">
+            <div class="w-opt w-opt--temp glass">
+              <p class="w-opt-head"><img src="assets/w-o-temp.svg" width="24" height="24" alt="">수온</p>
+              <div class="w-temp">
+                <button class="w-step" data-w-temp="-1" aria-label="수온 낮추기">−</button>
+                <p class="w-temp-val"><span class="g-text" data-w-tempval>40°C</span></p>
+                <button class="w-step" data-w-temp="1" aria-label="수온 높이기">+</button>
+              </div>
+            </div>
+            <div class="w-opt w-opt--rinse glass">
+              <p class="w-opt-head"><img src="assets/w-o-rinse.svg" width="24" height="24" alt="">헹굼</p>
+              <div class="w-rinse" role="radiogroup" aria-label="헹굼 횟수">
+                <button data-rinse="1" role="radio">1</button>
+                <button data-rinse="2" role="radio">2</button>
+                <button data-rinse="3" role="radio" class="is-on">3</button>
+              </div>
+            </div>
+            <div class="w-opt w-opt--spin glass">
+              <p class="w-opt-head"><img src="assets/w-o-spin.svg" width="24" height="24" alt="">탈수</p>
+              <div class="w-spin" role="slider" aria-label="탈수 세기" aria-valuemin="1" aria-valuemax="10" aria-valuenow="5" tabindex="0">
+                <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+              </div>
+            </div>
+          </div>
+          <button class="w-start glass" data-w-start><span class="g-text" data-w-startlabel>세탁&amp;건조 시작</span></button>
+        </div>
+      </div>
+      <div class="toast" role="status"></div>
+    </section>
+
+    <!-- ═════════ 8. 세탁기_바로봄 (진행 중) ═════════ -->
+    <section class="screen ws" id="s8" data-w="800" data-h="320">
+      <div class="ws-bg"></div>
+      <div data-tpl="wside"></div>
+      <div class="ws-main ws-row">
+        <p class="ws-title" data-w-runtitle>바로봇 추천 세탁</p>
+        <div class="w-seg glass" data-w-mode="barobom">
+          <button class="w-seg-item is-on" data-val="barobom">바로봄</button>
+          <button class="w-seg-item" data-val="barabom">바라봄</button>
+        </div>
+      </div>
+      <div class="w-run glass">
+        <div class="w-run-top">
+          <div class="ws-row">
+            <p class="w-run-left" data-w-left>1시간 27분 남음</p>
+            <p class="w-run-phase"><i class="wi wi--24" data-w-phaseicon style="--i:var(--ic-w-o-rinse)"></i><span data-w-phase>헹굼 중</span></p>
+          </div>
+          <div class="w-bars">
+            <span class="w-bar w-bar--wash"><span class="w-bar-fill" data-w-bar="0" style="--f:.769"></span></span>
+            <span class="w-bar w-bar--dry"><span class="w-bar-fill" data-w-bar="1" style="--f:0"></span></span>
+          </div>
+        </div>
+        <div class="w-run-btns">
+          <button class="w-btn w-btn--icon glass" data-w-lock aria-pressed="true" aria-label="문 잠금"><img src="assets/w-lock.svg" width="24" height="24" alt=""></button>
+          <button class="w-btn glass" data-w-pause><i class="wi wi--24" data-w-pauseicon style="--i:var(--ic-w-pause)"></i><span data-w-pauselabel>일시정지</span></button>
+          <button class="w-btn glass" data-w-options><img src="assets/w-settings.svg" width="24" height="24" alt="">옵션 변경</button>
+        </div>
+      </div>
+      <div class="toast" role="status"></div>
+    </section>
+
+    <!-- ═════════ 9. 세탁기_바라봄 (코스 카드) ═════════ -->
+    <section class="screen ws" id="s9" data-w="800" data-h="320">
+      <div class="ws-bg"></div>
+      <div class="w-cards" data-w-cards>
+        <button class="w-card glass" data-course="robot">
+          <span class="w-card-txt"><b>바로봇 추천</b><span data-w-ctime="robot">2시간 19분</span></span>
+          <span class="w-card-art"><span class="w-art w-art--robot"><span class="w-robot"><i></i><i></i></span></span></span>
+        </button>
+        <button class="w-card glass" data-course="standard">
+          <span class="w-card-txt"><b>기본</b><span data-w-ctime="standard">2시간 30분</span></span>
+          <span class="w-card-art"><span class="w-art w-art--robot"><img class="w-art-washer" src="assets/w-3d-washer.png" alt=""></span></span>
+        </button>
+        <button class="w-card glass" data-course="bedding">
+          <span class="w-card-txt"><b>이불</b><span data-w-ctime="bedding">1시간 45분</span></span>
+          <span class="w-card-art"><span class="w-art w-art--obj"><img src="assets/w-3d-bedding.png" style="--s:106.334px" alt=""></span></span>
+        </button>
+        <button class="w-card glass" data-course="towel">
+          <span class="w-card-txt"><b>수건</b><span data-w-ctime="towel">1시간 30분</span></span>
+          <span class="w-card-art"><span class="w-art w-art--obj"><img src="assets/w-3d-towel.png" style="--s:101.546px" alt=""></span></span>
+        </button>
+        <button class="w-card glass" data-course="wool">
+          <span class="w-card-txt"><b>털 옷</b><span data-w-ctime="wool">55분</span></span>
+          <span class="w-card-art"><span class="w-art w-art--obj"><img src="assets/w-3d-wool.png" style="--s:109.6px" alt=""></span></span>
+        </button>
+      </div>
+      <div data-tpl="wside"></div>
+      <div class="ws-main ws-row">
+        <p class="ws-title">원하는 세탁 방법을 선택하세요</p>
+        <div class="w-seg glass" data-w-mode="barabom">
+          <button class="w-seg-item" data-val="barobom">바로봄</button>
+          <button class="w-seg-item is-on" data-val="barabom">바라봄</button>
+        </div>
+      </div>
+      <div class="toast" role="status"></div>
+    </section>
+
+  </div>
+</main>
+
+<!-- ───────────── 공용 템플릿 ───────────── -->
+<template id="tpl-wside">
+  <aside class="w-side">
+    <p class="w-clock" data-clock>09:41</p>
+    <nav class="w-nav" aria-label="세탁기 메뉴">
+      <button class="w-nav-item is-on" data-wnav="washdry"><i class="wi" style="--i:var(--ic-w-nav-washdry-on)"></i><span>세탁&amp;건조</span></button>
+      <button class="w-nav-item" data-wnav="wash"><i class="wi" style="--i:var(--ic-w-nav-wash)"></i><span>세탁</span></button>
+      <button class="w-nav-item" data-wnav="dry"><i class="wi" style="--i:var(--ic-w-nav-dry)"></i><span>건조</span></button>
+      <button class="w-nav-item" data-wnav="timer"><i class="wi" style="--i:var(--ic-w-nav-timer)"></i><span>예약</span></button>
+      <button class="w-nav-item" data-wnav="hygiene"><i class="wi" style="--i:var(--ic-w-nav-hygiene)"></i><span>위생 관리</span></button>
+    </nav>
+  </aside>
+</template>
+
+<template id="tpl-topbar">
+  <header class="topbar">
+    <div class="topbar-left">
+      <p class="clock" data-clock>09:41</p>
+      <div class="seg seg--service glass" data-seg="mode">
+        <button class="seg-item is-on" data-val="barobom">바로봄</button>
+        <button class="seg-item" data-val="barabom">바라봄</button>
+      </div>
+    </div>
+    <button class="icon-btn glass" data-toast="전체 메뉴" aria-label="전체 메뉴"><img src="assets/ic-grid.svg" width="24" height="24" alt=""></button>
+  </header>
+</template>
+
+<template id="tpl-home-info">
+  <div class="home-info">
+    <p class="unit"><span class="unit-no">1203</span><span class="unit-ho">호</span></p>
+    <div class="climate">
+      <p><b>현재</b><span>19°C</span></p>
+      <p><b>습도</b><span>42%</span></p>
+    </div>
+  </div>
+</template>
+
+<template id="tpl-plan">
+  <div class="plan">
+    <img class="p-floor" src="assets/plan-floor.svg" alt="">
+    <div class="p-kitchen"><img src="assets/plan-kitchen.svg" alt=""></div>
+    <div class="p-dining"><img src="assets/plan-dining.svg" alt=""></div>
+    <div class="p-living"><img src="assets/plan-living.svg" alt=""></div>
+    <div class="p-bedroom"><img src="assets/plan-bedroom.svg" alt=""></div>
+    <div class="p-bath"><img src="assets/plan-bath.svg" alt=""></div>
+    <img class="hl hl-plan" src="assets/hl-living-plan.svg" width="353.865" height="211.527" alt="">
+    <div class="p-walls"><img src="assets/plan-walls.svg" alt=""></div>
+  </div>
+</template>
+
+<template id="tpl-panel">
+  <div class="panel glass">
+    <div class="panel-head">
+      <p class="panel-title" data-room-title>거실</p>
+      <div class="seg seg--compact seg--solid" data-seg="view">
+        <button class="seg-item" data-val="3d">3D</button>
+        <button class="seg-item" data-val="plan">평면</button>
+      </div>
+    </div>
+
+    <div class="ctrl" data-ctrl="light">
+      <div class="ctrl-head">
+        <p class="ctrl-label"><img src="assets/ic-bulb.svg" width="36" height="36" alt="">조명</p>
+        <button class="switch is-on" role="switch" aria-checked="true" aria-label="조명"><span class="switch-track"><span class="switch-thumb"></span></span></button>
+      </div>
+      <div class="bright">
+        <div class="slider" role="slider" aria-label="밝기" aria-valuemin="0" aria-valuemax="100" aria-valuenow="80" tabindex="0" style="--v:80">
+          <span class="slider-rail"></span><span class="slider-fill"></span><span class="slider-thumb"></span>
+        </div>
+        <p class="bright-val"><span data-bright>80</span>%</p>
+      </div>
+    </div>
+
+    <div class="ctrl" data-ctrl="heat">
+      <div class="ctrl-head">
+        <p class="ctrl-label"><img src="assets/ic-thermo.svg" width="36" height="36" alt="">난방</p>
+        <button class="switch" role="switch" aria-checked="false" aria-label="난방"><span class="switch-track"><span class="switch-thumb"></span></span></button>
+      </div>
+      <div class="temp">
+        <button class="step" data-step="-1" aria-label="온도 낮추기">−</button>
+        <p class="temp-val"><span data-temp>27</span>°C</p>
+        <button class="step" data-step="1" aria-label="온도 높이기">+</button>
+      </div>
+    </div>
+
+    <div class="ctrl" data-ctrl="air">
+      <div class="ctrl-head">
+        <p class="ctrl-label"><img src="assets/ic-fan.svg" width="36" height="36" alt="">공기 청정기</p>
+        <button class="switch is-on" role="switch" aria-checked="true" aria-label="공기 청정기"><span class="switch-track"><span class="switch-thumb"></span></span></button>
+      </div>
+      <div class="modes" data-seg="airmode">
+        <button class="sel is-on" data-val="auto">자동</button>
+        <button class="sel" data-val="sleep">취침</button>
+      </div>
+    </div>
+  </div>
+</template>
+
+<template id="tpl-utility">
+  <nav class="utility glass">
+    <button class="util-btn" data-toast="현관 카메라를 불러옵니다"><img src="assets/ic-door.svg" width="24" height="24" alt="">현관 보기</button>
+    <button class="util-btn" data-toast="엘리베이터를 호출했습니다"><img src="assets/ic-elevator.svg" width="24" height="24" alt="">엘리베이터 호출</button>
+    <button class="util-btn" data-toast="외출 모드를 설정했습니다"><img src="assets/ic-out.svg" width="24" height="24" alt="">외출</button>
+    <button class="util-btn" data-toast="바로봇을 부르는 중이에요"><img src="assets/ic-robot.svg" width="24" height="24" alt="">바로봇</button>
+  </nav>
+</template>
+
+<script src="app.js"></script>
+</body>
+</html>
