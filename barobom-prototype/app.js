@@ -68,7 +68,43 @@
     $$(".switcher a").forEach((a) => a.classList.toggle("is-on", +a.dataset.s === n));
     $("#switcherCur").textContent = `${n} / ${TOTAL}`;
     fit();
+    bgVideo.sync();
   }
+
+  /* ───────── 3-1. Background video (배경 / 기하학적 3D 유리 자리) ─────────
+     영상 파일이 실제로 있을 때만(HEAD 확인) src를 붙임 → 없거나 실패하면 poster(첫 프레임)만 깔끔하게 보임.
+     활성 화면의 영상만 재생, 나머지는 일시정지. prefers-reduced-motion 이면 재생하지 않고 poster 표시. */
+  const bgVideo = (() => {
+    const SRC = "assets/bg-video.mp4";
+    const vids = $$(".bg-video");
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let ready = false;
+    vids.forEach((v) => { v.autoplay = false; v.muted = true; }); // 재생은 sync()가 결정
+    function sync() {
+      if (!ready) return;
+      vids.forEach((v) => {
+        const on = !reduce.matches && v.closest(".screen")?.classList.contains("is-active");
+        if (on) v.play().catch(() => {});
+        else if (!v.paused) { v.pause(); if (reduce.matches) v.load(); } // load() → 다시 poster 표시
+      });
+    }
+    function enable() {
+      vids.forEach((v) => {
+        v.addEventListener("error", () => { v.removeAttribute("src"); v.load(); }, { once: true }); // 디코드 실패 → poster 유지
+        v.src = SRC;
+      });
+      ready = true;
+      sync();
+    }
+    // file:// 에서는 fetch 자체가 콘솔 오류를 내므로 확인하지 않고 poster만 사용
+    if (/^https?:$/.test(location.protocol)) {
+      fetch(SRC, { method: "HEAD", cache: "no-cache" })
+        .then((r) => { if (r.ok && /video|octet-stream/.test(r.headers.get("content-type") || "video")) enable(); })
+        .catch(() => {});
+    }
+    reduce.addEventListener?.("change", sync);
+    return { sync };
+  })();
   function go(n) {
     if (location.hash !== "#s" + n) location.hash = "s" + n;
     else show(n);
