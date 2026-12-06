@@ -689,3 +689,14 @@ img { display: block; }
 #stage, #stage * { cursor: default; -webkit-tap-highlight-color: transparent; }
 #stage button, #stage [role="button"] { -webkit-user-select: none; user-select: none; touch-action: manipulation; }
 #stage button:focus { outline: none; }
+
+/* ───────── 세탁기 아이콘·글자 광학 중앙 정렬 ─────────
+   박스 중심은 이미 맞지만, Pretendard 한글은 줄 상자 안에서 글자 잉크가 위쪽에 놓여
+   아이콘보다 약 0.6~0.8px 떠 보인다(렌더 픽셀 측정). 라벨을 살짝 내려 잉크 중심을 맞춘다.
+   예약·위생 관리 아이콘은 그림 자체가 상자 아래쪽에 치우쳐 있어 그만큼 올린다. */
+.ws .w-nav-item span { position: relative; top: 0.065em; }
+.ws .w-btn span { position: relative; top: 0.07em; }
+.ws .w-course span { position: relative; top: 0.09em; }
+.ws .w-opt-head > img, .ws .w-run-phase > img, .ws .w-run-phase > .wi { transform: translateY(-0.05em); }
+
+.ws .w-nav-item .wi[style*="nav-washdry"] { transform: translateY(0.7px); } .ws .w-nav-item .wi[style*="nav-wash)"] { transform: translateY(0.4px); }
