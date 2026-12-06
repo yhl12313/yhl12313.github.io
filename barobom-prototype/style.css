@@ -15,9 +15,8 @@
   --gl-shadow: 0 0 20px rgba(191, 212, 255, 0.1); /* DROP_SHADOW 0 0 r20 #BFD4FF 10% */
   /* GLASS lightAngle -45°, intensity 1 → 방향성 가장자리 하이라이트 (빛 쪽 강하게, 반대쪽 약하게) */
   --gl-light: inset 1px 1px 0.5px rgba(255, 255, 255, 0.95), inset -1px -1px 0.5px rgba(255, 255, 255, 0.5), inset 6px 6px 10px -8px rgba(255, 255, 255, 0.7);
-  --m-ease: cubic-bezier(0.42, 0, 0.58, 1);       /* 이동 모션 공통: ease-in-out, 0.8초 (--m-dur) */
-  --m-dur: 800ms;
-  --m-dur: 800ms;
+  --m-ease: cubic-bezier(0.42, 0, 0.58, 1);       /* 모든 인터랙션: ease-in-out, 0.7초 (--m-dur) */
+  --m-dur: 700ms;
   --soft-shadow: 0 0 10px rgba(191, 212, 255, 0.1);
   --r12: 12px;
   --r16: 16px;
@@ -703,3 +702,19 @@ img { display: block; }
 .ws .w-opt-head > img, .ws .w-run-phase > img, .ws .w-run-phase > .wi { transform: translateY(-0.05em); }
 
 .ws .w-nav-item .wi[style*="nav-washdry"] { transform: translateY(0.7px); } .ws .w-nav-item .wi[style*="nav-wash)"] { transform: translateY(0.4px); }
+
+/* ───────── 겹침이 보이는 글래스 (사용자 요청: 유리 너머로 뒤 요소가 비쳐 보이게) ─────────
+   Figma 원본은 fill 70~80%·블러 0이라 거의 불투명해 보였음 → 채움을 낮추고 뒤 배경을 살짝 흐리게(frost) 해서,
+   카드·패널이 집이나 다른 카드 위를 지나갈 때 아래가 비쳐 보이도록. 글자가 있는 면은 가독성을 위해 조금 더 채움. */
+:root {
+  --gl-fill: rgba(252, 251, 255, 0.42);
+  --gl-fill-text: rgba(252, 251, 255, 0.5);
+  --gl-frost: blur(12px) saturate(1.5);
+}
+.glass, .card, .bb-card, .seg--solid, .w-side, .bb-panel, .panel {
+  -webkit-backdrop-filter: var(--gl-frost); backdrop-filter: var(--gl-frost);
+}
+.card, .panel, .bb-panel, .w-opt, .w-run { background: var(--gl-fill-text); }
+.bb-card { background: var(--gl-fill-text); }
+.w-side { background: var(--gl-fill); }
+.stage .screen { --gl-stroke: rgba(235, 238, 244, 0.75); }

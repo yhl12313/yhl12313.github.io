@@ -147,7 +147,7 @@
         const cs = getComputedStyle(el);
         const rr = ["borderTopLeftRadius", "borderTopRightRadius", "borderBottomRightRadius", "borderBottomLeftRadius"].map((k2) => parseFloat(cs[k2]) || 0);
         const id = filterFor(w, h, rr, el.matches(".w-step") ? 75 : 100);
-        el.style.backdropFilter = `url(#${id})`;
+        el.style.backdropFilter = `url(#${id}) blur(12px) saturate(1.5)`; // 굴절 + 살짝 흐린 유리(겹침이 비쳐 보이게)
         el.dataset.lens = id;
       });
     }
@@ -156,7 +156,7 @@
 
   /* ───────── 3. Routing (#s1..#s9) + screen transitions ───────── */
   const RM = window.matchMedia("(prefers-reduced-motion: reduce)");
-  const EASE = "cubic-bezier(0.42, 0, 0.58, 1)", DUR = 800; // 모든 이동: ease-in-out 0.8초 (CSS --m-ease / --m-dur 와 같음)
+  const EASE = "cubic-bezier(0.42, 0, 0.58, 1)", DUR = 700; // 모든 인터랙션: ease-in-out 0.7초 (CSS --m-ease / --m-dur 와 같음)
   let booted = false, tr = null;
   const stageK = () => stage.getBoundingClientRect().width / stage.offsetWidth;
   function rectIn(el) {
@@ -164,9 +164,23 @@
     return { x: (r.left - sr.left) / k, y: (r.top - sr.top) / k, w: r.width / k, h: r.height / k };
   }
   const houseOf = (scr) => scr.id === "s1" ? $(scr.dataset.view === "plan" ? ".plan" : ".house-3d", scr) : $(".space .house-3d, .space .plan", scr);
-  const OUT = (x) => [{ transform: "none", opacity: 1 }, { transform: `translateX(${x})`, opacity: 0 }];
-  const IN = (x) => [{ transform: `translateX(${x})`, opacity: 0 }, { transform: "none", opacity: 1 }];
+  /* 이동 키프레임: 페이드는 최소화 — 요소는 불투명한 채 화면(스테이지) 밖까지 미끄러져 나가고/들어옴.
+     밖까지의 거리는 요소 위치로 계산(왼쪽: 오른쪽 끝이 0 너머로, 오른쪽: 왼쪽 끝이 화면 폭 너머로). */
+  const GAP = 24;
+  function offX(el, side) {
+    const scr = el.closest(".screen"), r = rectIn(el), sx = rectIn(scr).x, w = scr.offsetWidth;
+    return side < 0 ? -(r.x - sx + r.w + GAP) : (w - (r.x - sx) + GAP);
+  }
+  const SLIDE_OUT = (el, side) => [{ transform: "none" }, { transform: `translateX(${offX(el, side)}px)` }];
+  const SLIDE_IN = (el, side) => [{ transform: `translateX(${offX(el, side)}px)` }, { transform: "none" }];
+  const DROP_OUT = (y) => [{ transform: "none" }, { transform: `translateY(${y}px)` }];
+  const DROP_IN = (y) => [{ transform: `translateY(${y}px)` }, { transform: "none" }];
   const HIDE = [{ opacity: 0 }, { opacity: 0 }];
+  // 꼭 필요한 곳(제자리에서 바뀌는 글자·집)만 짧게 겹쳐 바꿈
+  const LATE_OUT = [{ opacity: 1 }, { opacity: 1, offset: 0.55 }, { opacity: 0 }];
+  const EARLY_IN = [{ opacity: 0 }, { opacity: 1, offset: 0.45 }, { opacity: 1 }];
+  const sideOf = (el) => { const r = rectIn(el), s = rectIn(el.closest(".screen")); return r.x - s.x + r.w / 2 < el.closest(".screen").offsetWidth / 2 ? -1 : 1; };
+  const slideAway = (A, els) => els.forEach((el) => el && A(el, SLIDE_OUT(el, sideOf(el))));
 
   // FLIP: 들어오는 화면의 공간(집+태그)을 나가는 화면의 집 위치·크기에서 제자리로
   function flip(A, space, src, dst) {
@@ -175,85 +189,83 @@
     A(space, [{ transformOrigin: origin, transform: `translate(${a.x - b.x}px, ${a.y - b.y}px) scale(${a.w / b.w})` }, { transformOrigin: origin, transform: "none" }]);
   }
   const SPECS = {
-    // A. 메인 → 방 제어: 왼쪽 카드 ←, 오른쪽 열 →, 패널은 오른쪽 밖에서, 집은 FLIP
+    // 메인 → 방 제어: 왼쪽 열 ←, 오른쪽 열 → 밖으로, 패널은 오른쪽 밖에서 들어옴, 집은 FLIP
     toRoom(from, to, A) {
       const [lc, rc] = $$(".s1-row > .col-220", from);
       const src = houseOf(from), dst = houseOf(to), space = $(".space", to);
       flip(A, space, src, dst);
       A($(".s1-space", from), HIDE);
-      A(lc, OUT("-280px"));
-      A(rc, OUT("280px"));
-      A($(".panel", to), IN("540px"));
+      A(lc, SLIDE_OUT(lc, -1));
+      A(rc, SLIDE_OUT(rc, 1));
+      const panel = $(".panel", to);
+      A(panel, SLIDE_IN(panel, 1));
       const hl = $(".hl", space);
-      if (hl && !space.classList.contains("no-hl")) A(hl, [{ opacity: 0 }, { opacity: 1 }], { delay: 250, duration: 500 });
+      if (hl && !space.classList.contains("no-hl")) A(hl, EARLY_IN, { delay: 150 });
     },
-    // D. 방 제어 → 메인: A 의 역방향
+    // 방 제어 → 메인: 역방향
     toMain(from, to, A) {
       const [lc, rc] = $$(".s1-row > .col-220", to);
       flip(A, $(".s1-space", to), houseOf(from), houseOf(to));
       A($(".space", from), HIDE);
-      A($(".panel", from), OUT("540px"));
-      A(lc, IN("-280px"));
-      A(rc, IN("280px"));
+      const panel = $(".panel", from);
+      A(panel, SLIDE_OUT(panel, 1));
+      A(lc, SLIDE_IN(lc, -1));
+      A(rc, SLIDE_IN(rc, 1));
     },
-    // B/C. 3D ↔ 평면: 나가는 쪽 ← (300ms ease-in), 들어오는 쪽도 왼쪽에서 (600ms, 100ms 뒤). 패널은 고정, 알약만 미끄러짐
+    // 3D ↔ 평면: 나가는 집은 왼쪽 밖으로, 들어오는 쪽도 왼쪽 밖에서 (패널 고정, 알약만 이동)
     swapView(from, to, A) {
-      // 참고 영상(5.93~6.9s): 나가는 집은 불투명한 채 스테이지 왼쪽 밖까지 밀려나가고(~320ms),
-      // 170ms 무렵 들어오는 쪽이 왼쪽 가장자리에서 나타나 제자리로 미끄러져 들어옴(~750ms, 앞쪽에 몰린 ease-out)
-      A($(".space", from), [
-        { transform: "none", opacity: 1 },
-        { transform: "translateX(-560px)", opacity: 1, offset: 0.7 },
-        { transform: "translateX(-800px)", opacity: 0 }
-      ], { duration: 320, easing: "cubic-bezier(0.4, 0, 1, 1)" });
-      A($(".space", to), [
-        { transform: "translateX(-420px)", opacity: 0 },
-        { transform: "translateX(-300px)", opacity: 1, offset: 0.12 },
-        { transform: "none", opacity: 1 }
-      ], { duration: 750, delay: 170 });
+      const a = $(".space", from), b = $(".space", to);
+      A(a, SLIDE_OUT(a, -1));
+      A(b, SLIDE_IN(b, -1), { delay: 120 });
       A($(".panel", from), HIDE);
       const seg = $('.panel [data-seg="view"]', to);
       syncPill(seg, true, $(`.seg-item[data-val="${from.id === "s2" ? "3d" : "plan"}"]`, seg));
       requestAnimationFrame(() => requestAnimationFrame(() => syncPill(seg)));
     },
-    // 바라봄 4 → 5/6: 카드 ←, 상세 패널 오른쪽에서
+    // 바라봄 카드 → 상세: 카드 묶음은 왼쪽 밖으로, 상세 패널은 오른쪽 밖에서 (패널이 카드 위를 지나가며 유리 겹침이 보임)
     toDetail(from, to, A) {
-      A($(".bb-cards", from), OUT("-640px"));
-      A($(".bb-guide", from), [{ opacity: 1 }, { opacity: 0 }], { duration: 300 });
-      A($(".bb-panel", to), IN("640px"));
-      A($(".bb-guide", to), [{ opacity: 0 }, { opacity: 1 }], { duration: 500, delay: 150 });
+      const cards = $(".bb-cards", from), panel = $(".bb-panel", to);
+      A(cards, SLIDE_OUT(cards, -1));
+      A(panel, SLIDE_IN(panel, 1));
+      A($(".bb-guide", from), LATE_OUT);
+      A($(".bb-guide", to), EARLY_IN);
     },
     toCards(from, to, A) {
-      A($(".bb-panel", from), OUT("640px"));
-      A($(".bb-guide", from), [{ opacity: 1 }, { opacity: 0 }], { duration: 300 });
-      A($(".bb-cards", to), IN("-640px"));
-      A($(".bb-guide", to), [{ opacity: 0 }, { opacity: 1 }], { duration: 500, delay: 150 });
+      const cards = $(".bb-cards", to), panel = $(".bb-panel", from);
+      A(panel, SLIDE_OUT(panel, 1));
+      A(cards, SLIDE_IN(cards, -1));
+      A($(".bb-guide", from), LATE_OUT);
+      A($(".bb-guide", to), EARLY_IN);
     },
-    // 세탁기 7 ↔ 8: 오른쪽 콘텐츠만 미끄러짐 (사이드 내비 고정)
+    // 세탁기 설정 ↔ 진행: 오른쪽 콘텐츠만 화면 밖까지 밀려나고 들어옴 (사이드 내비 고정)
     toRun(from, to, A) {
-      A($(".s7-main", from), OUT("-160px"));
-      A($(".ws-main", to), IN("160px"));
-      A($(".w-run", to), IN("160px"), { delay: 60 });
+      const a = $(".s7-main", from), b = $(".ws-main", to), run = $(".w-run", to);
+      A(a, SLIDE_OUT(a, -1));
+      A(b, SLIDE_IN(b, 1));
+      if (run) A(run, SLIDE_IN(run, 1), { delay: 40 });
     },
     toSetup(from, to, A) {
-      A($(".ws-main", from), OUT("160px"));
-      A($(".w-run", from), OUT("160px"));
-      A($(".s7-main", to), IN("-160px"));
+      const a = $(".ws-main", from), run = $(".w-run", from), b = $(".s7-main", to);
+      A(a, SLIDE_OUT(a, 1));
+      if (run) A(run, SLIDE_OUT(run, 1));
+      A(b, SLIDE_IN(b, -1));
     },
   };
-  /* 바로봄 ↔ 바라봄 (참고 영상 Frame 1707486122: 1.03~2.1s, 30fps 프레임 분석)
-     0ms   안내 제목 페이드 시작, 양쪽 열이 좌우 바깥으로 빠짐
-     ~200ms 모드 토글 알약이 미끄러짐
-     170ms 가운데 두 카드가 좌·우에서, 370ms 바깥 두 카드가 들어옴 (앞쪽에 몰린 ease-out)
-     집과 호수 정보는 그 사이 천천히 사라짐, 약 1초에 정착 */
-  const SIDE_OUT = "cubic-bezier(0.4, 0, 0.2, 1)";
-  const MODE_DUR = 440; // 바로봄↔바라봄 전환은 터치 후 0.5초 안에 완료 (화면 전환 시작 지연 ~40ms 포함, 알약 이동 포함)
+  /* 바로봄 ↔ 바라봄 (참고 영상 Frame 1707486122 의 흐름, 0.7초 ease-in-out)
+     양쪽 열은 좌우 밖으로 밀려나고, 카드 4장은 좌·우 밖에서 미끄러져 들어와 집 위를 지나감(유리 너머로 집이 비침).
+     집은 카드가 덮은 뒤에야 사라지고, 안내 제목은 위에서 살짝 내려오며 나타남. 헤더는 고정. */
+  const MODE_DUR = 700;
   function slidePill(to, fromMode) {
     const seg = $('[data-seg="mode"]', to);
     if (!seg) return;
-    syncPill(seg, true, $(`.seg-item[data-val="${fromMode}"]`, seg));
+    const items = $$(".seg-item", seg), target = items.find((b) => b.classList.contains("is-on")), origin = $(`.seg-item[data-val="${fromMode}"]`, seg);
+    // 글자 색(흰색/회색)은 알약을 따라감: 처음엔 이전 모드가 선택된 모양, 알약이 절반쯤 왔을 때 글자 색을 바꿈
+    items.forEach((b) => b.classList.toggle("is-on", b === origin));
+    syncPill(seg, true, origin);
     const ms = RM.matches ? 0 : MODE_DUR;
     seg.firstElementChild.style.transition = `transform ${ms}ms ${EASE}, width ${ms}ms ${EASE}, opacity 150ms`;
-    requestAnimationFrame(() => requestAnimationFrame(() => syncPill(seg)));
+    requestAnimationFrame(() => requestAnimationFrame(() => syncPill(seg, false, target)));
+    setTimeout(() => items.forEach((b) => b.classList.toggle("is-on", b === target)), ms / 2);
   }
   function bodyOf(scr) { return [...scr.children].filter((c) => !c.matches(".wp-bg, .topbar, [data-tpl], .toast")); }
   SPECS.toBarabom = (from, to, A) => {
@@ -261,43 +273,48 @@
     A($(".topbar", from), HIDE);
     slidePill(to, "barobom");
     if (from.id === "s1") {
-      const [lc, rc] = $$(".s1-row > .col-220", from);
-      A(lc, OUT("-160px"), { duration: 420, easing: SIDE_OUT });
-      A(rc, OUT("160px"), { duration: 420, easing: SIDE_OUT });
-      A($(".s1-space", from), [{ opacity: 1, transform: "none" }, { opacity: 0, transform: "scale(.97)" }], { duration: 700, delay: 150, easing: "ease-out" });
-      A($(".home-info", from), [{ opacity: 1 }, { opacity: 0.35, offset: 0.4 }, { opacity: 0 }], { duration: 650, easing: "linear" });
-      A($(".utility", from), [{ opacity: 1 }, { opacity: 0 }], { duration: 300, easing: "linear" });
+      const [lc, rc] = $$(".s1-row > .col-220", from), info = $(".home-info", from);
+      A(lc, SLIDE_OUT(lc, -1));
+      A(rc, SLIDE_OUT(rc, 1));
+      A(info, SLIDE_OUT(info, -1));
+      A($(".utility", from), DROP_OUT(120));
+      A($(".s1-space", from), LATE_OUT);
     } else {
-      bodyOf(from).forEach((el) => A(el, [{ opacity: 1 }, { opacity: 0 }], { duration: 350, easing: "linear" }));
+      // 방 제어·평면 화면: 패널·공간을 가까운 쪽 밖으로
+      slideAway(A, [...$$(".s1-row > *", from), $(".panel", from), $(".space", from), $(".home-info", from)].filter(Boolean));
+      const u = $(".utility", from); if (u) A(u, DROP_OUT(120));
     }
-    A($(".bb-guide", to), [{ opacity: 0 }, { opacity: 1 }], { duration: 420, delay: 30, easing: "ease-out" });
+    A($(".bb-guide", to), [{ transform: "translateY(-24px)", opacity: 0 }, { transform: "translateY(-8px)", opacity: 1, offset: 0.45 }, { transform: "none", opacity: 1 }]);
     const c = $$(".bb-card", to);
-    A(c[1], IN("-220px"), { duration: 750, delay: 170 });
-    A(c[2], IN("220px"), { duration: 750, delay: 170 });
-    A(c[0], IN("-300px"), { duration: 700, delay: 330 });
-    A(c[3], IN("300px"), { duration: 700, delay: 330 });
+    A(c[1], SLIDE_IN(c[1], -1));
+    A(c[2], SLIDE_IN(c[2], 1));
+    A(c[0], SLIDE_IN(c[0], -1), { delay: 50 });
+    A(c[3], SLIDE_IN(c[3], 1), { delay: 50 });
   };
-  // 바라봄 → 바로봄: 같은 흐름의 역방향 (바깥 카드부터 빠지고, 집이 나타난 뒤 양쪽 열이 들어옴)
+  // 바라봄 → 바로봄: 역방향 (카드가 좌우 밖으로 빠지며 아래의 집이 드러나고, 양쪽 열이 들어옴)
   SPECS.toBarobom = (from, to, A) => {
     to.classList.add("is-mode");
     A($(".topbar", from), HIDE);
     slidePill(to, "barabom");
     if (from.id === "s4") {
       const c = $$(".bb-card", from);
-      A(c[0], OUT("-300px"), { duration: 380, easing: SIDE_OUT });
-      A(c[3], OUT("300px"), { duration: 380, easing: SIDE_OUT });
-      A(c[1], OUT("-220px"), { duration: 380, delay: 70, easing: SIDE_OUT });
-      A(c[2], OUT("220px"), { duration: 380, delay: 70, easing: SIDE_OUT });
-      A($(".bb-guide", from), [{ opacity: 1 }, { opacity: 0 }], { duration: 300, easing: "linear" });
+      A(c[0], SLIDE_OUT(c[0], -1));
+      A(c[3], SLIDE_OUT(c[3], 1));
+      A(c[1], SLIDE_OUT(c[1], -1), { delay: 50 });
+      A(c[2], SLIDE_OUT(c[2], 1), { delay: 50 });
+      A($(".bb-guide", from), [{ transform: "none", opacity: 1 }, { transform: "translateY(-8px)", opacity: 1, offset: 0.4 }, { transform: "translateY(-24px)", opacity: 0 }]);
     } else {
-      bodyOf(from).forEach((el) => A(el, [{ opacity: 1 }, { opacity: 0 }], { duration: 350, easing: "linear" }));
+      const cards = $(".bb-cards", from), panel = $(".bb-panel", from);
+      if (cards) A(cards, SLIDE_OUT(cards, -1));
+      if (panel) A(panel, SLIDE_OUT(panel, 1));
+      A($(".bb-guide", from), LATE_OUT);
     }
-    const [lc, rc] = $$(".s1-row > .col-220", to);
-    A($(".s1-space", to), [{ opacity: 0, transform: "scale(.97)" }, { opacity: 1, transform: "none" }], { duration: 750, delay: 120, easing: "ease-out" });
-    A($(".home-info", to), [{ opacity: 0 }, { opacity: 1 }], { duration: 500, delay: 200, easing: "ease-out" });
-    A($(".utility", to), [{ opacity: 0 }, { opacity: 1 }], { duration: 450, delay: 200, easing: "ease-out" });
-    A(lc, IN("-160px"), { duration: 750, delay: 230 });
-    A(rc, IN("160px"), { duration: 750, delay: 230 });
+    const [lc, rc] = $$(".s1-row > .col-220", to), info = $(".home-info", to);
+    A($(".s1-space", to), EARLY_IN);
+    A(info, SLIDE_IN(info, -1));
+    A($(".utility", to), DROP_IN(120));
+    A(lc, SLIDE_IN(lc, -1), { delay: 50 });
+    A(rc, SLIDE_IN(rc, 1), { delay: 50 });
   };
 
   SPECS.toBarabom.dur = SPECS.toBarobom.dur = MODE_DUR;
@@ -344,8 +361,8 @@
       el.classList.add("m-anim");
       // 이동은 모두 ease-in-out 0.8초 안에 끝나게: 순차 지연은 짧게 줄이고(최대 ~115ms) 그만큼 길이를 줄여 끝나는 시점을 맞춤
       let t = { duration: DUR, easing: EASE, fill: "both", ...o };
-      const total = spec.dur || DUR; // 바로봄↔바라봄은 0.5초, 나머지는 0.8초
-      if (!RM.matches) { const d = Math.round((o.delay || 0) * 0.35 * total / DUR); t = { ...t, delay: d, duration: total - d, easing: EASE }; }
+      const total = spec.dur || DUR; // 모든 전환 0.7초 (순차 지연이 있으면 그만큼 짧게 해서 0.7초에 함께 끝남)
+      if (!RM.matches) { const d = o.delay || 0; t = { ...t, delay: d, duration: total - d, easing: EASE }; }
       anims.push([el, el.animate(kf, t)]);
     };
     if (RM.matches) A(to, [{ opacity: 0 }, { opacity: 1 }], { duration: 150, easing: "linear" });
@@ -693,11 +710,11 @@
     el.dataset.rt = text;
     if (!wReady || RM.matches || !dir) { el.getAnimations().forEach((a) => a.cancel()); el.textContent = text; return; }
     el.getAnimations().forEach((a) => a.cancel());
-    const out = el.animate([{ transform: "none", opacity: 1 }, { transform: `translateY(${-7 * dir}px)`, opacity: 0 }], { duration: 300, easing: "cubic-bezier(0.42, 0, 1, 1)", fill: "forwards" });
+    const out = el.animate([{ transform: "none", opacity: 1 }, { transform: `translateY(${-7 * dir}px)`, opacity: 0 }], { duration: 250, easing: "cubic-bezier(0.42, 0, 1, 1)", fill: "forwards" });
     out.onfinish = () => {
       el.textContent = el.dataset.rt;
       out.cancel();
-      el.animate([{ transform: `translateY(${9 * dir}px)`, opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 500, easing: "cubic-bezier(0, 0, 0.58, 1)" });
+      el.animate([{ transform: `translateY(${9 * dir}px)`, opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 450, easing: "cubic-bezier(0, 0, 0.58, 1)" });
     };
   }
   function fadeOn(el) {
