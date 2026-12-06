@@ -60,15 +60,241 @@
   }
   window.addEventListener("resize", fit);
 
-  /* ───────── 3. Routing (#s1..#s9) ───────── */
+  /* ───────── 2-1. Segmented toggles: one sliding pill (300ms, same ease as screen motion) ───────── */
+  $$(".seg, .w-seg").forEach((seg) => {
+    const p = document.createElement("span");
+    p.className = "seg-pill" + (seg.classList.contains("w-seg") ? " seg-pill--w" : "");
+    p.setAttribute("aria-hidden", "true");
+    seg.prepend(p);
+    seg.classList.add("has-pill");
+  });
+  function syncPill(seg, instant, item) {
+    const pill = seg.firstElementChild;
+    const on = item || [...seg.children].find((c) => c.classList.contains("is-on"));
+    pill.classList.toggle("is-none", !on);
+    if (!on || !seg.offsetWidth) return;
+    if (instant) pill.style.transition = "none";
+    pill.style.setProperty("--px", on.offsetLeft + "px");
+    pill.style.setProperty("--pt", on.offsetTop + "px");
+    pill.style.setProperty("--pw", on.offsetWidth + "px");
+    pill.style.setProperty("--ph", on.offsetHeight + "px");
+    pill.style.setProperty("--pr", getComputedStyle(on).borderTopLeftRadius);
+    if (instant) { void pill.offsetWidth; pill.style.transition = ""; }
+  }
+  const syncPills = (scr, instant) => $$(".has-pill", scr).forEach((seg) => syncPill(seg, instant));
+
+  /* ───────── 2-2. Glass lens (Figma GLASS refraction 1 / depth → Chromium backdrop-filter feDisplacementMap) ─────────
+     요소 크기·모서리 반경별로 가장자리 변위 맵을 한 번 만들어 SVG 필터로 등록. 안쪽은 변위 0, 가장자리 띠(depth×0.24px)에서
+     바깥쪽 배경을 끌어와 굴절처럼 보이게 함 (최대 12px). Chromium 이 아니거나 ?nolens 면 아무것도 안 함 (레이아웃 영향 없음). */
+  const lens = (() => {
+    const brands = navigator.userAgentData?.brands || [];
+    const on = !new URLSearchParams(location.search).has("nolens") && brands.some((b) => /Chromium/.test(b.brand));
+    if (!on) return { apply() {} };
+    const NS = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(NS, "svg");
+    svg.setAttribute("aria-hidden", "true");
+    svg.style.cssText = "position:absolute;width:0;height:0;overflow:hidden";
+    document.body.appendChild(svg);
+    const SEL = ".glass, .card, .bb-card, .seg--solid, .step, .w-step, .w-side";
+    const SCALE = 24; // feDisplacementMap: 변위 = scale × (채널 − 0.5) → 최대 12px
+    const made = new Map();
+    function mapURL(w, h, rr, band) {
+      const k = 0.5, cw = Math.max(2, Math.round(w * k)), ch = Math.max(2, Math.round(h * k));
+      const cv = document.createElement("canvas");
+      cv.width = cw; cv.height = ch;
+      const cx = cv.getContext("2d"), img = cx.createImageData(cw, ch), d = img.data;
+      const hw = w / 2, hh = h / 2;
+      for (let j = 0; j < ch; j++) for (let i = 0; i < cw; i++) {
+        const x = (i + 0.5) / k - hw, y = (j + 0.5) / k - hh;
+        const r = Math.min(x < 0 ? (y < 0 ? rr[0] : rr[3]) : (y < 0 ? rr[1] : rr[2]), hw, hh);
+        const qx = Math.abs(x) - (hw - r), qy = Math.abs(y) - (hh - r);
+        let dist, nx, ny;
+        if (qx > 0 && qy > 0) { const L = Math.hypot(qx, qy) || 1; dist = r - L; nx = qx / L; ny = qy / L; }
+        else if (qx > qy) { dist = r - qx; nx = 1; ny = 0; }
+        else { dist = r - qy; nx = 0; ny = 1; }
+        nx *= Math.sign(x) || 1; ny *= Math.sign(y) || 1;
+        const t = dist < band ? Math.pow(1 - Math.max(0, dist) / band, 2) : 0;
+        const o = (j * cw + i) * 4;
+        d[o] = Math.round(128 + 127 * nx * t);
+        d[o + 1] = Math.round(128 + 127 * ny * t);
+        d[o + 2] = 128; d[o + 3] = 255;
+      }
+      cx.putImageData(img, 0, 0);
+      return cv.toDataURL();
+    }
+    function filterFor(w, h, rr, depth) {
+      const band = Math.min(depth * 0.24, Math.min(w, h) / 2);
+      const id = `lens-${w}x${h}-${rr.join("_")}-${depth}`.replace(/\./g, "p");
+      if (made.has(id)) return id;
+      const f = document.createElementNS(NS, "filter");
+      f.id = id;
+      f.setAttribute("filterUnits", "userSpaceOnUse");
+      f.setAttribute("primitiveUnits", "userSpaceOnUse");
+      f.setAttribute("color-interpolation-filters", "sRGB");
+      for (const [k2, v] of Object.entries({ x: 0, y: 0, width: w, height: h })) f.setAttribute(k2, v);
+      f.innerHTML = `<feImage x="0" y="0" width="${w}" height="${h}" preserveAspectRatio="none" result="m"/>` +
+        `<feDisplacementMap in="SourceGraphic" in2="m" scale="${SCALE}" xChannelSelector="R" yChannelSelector="G"/>`;
+      f.firstChild.setAttribute("href", mapURL(w, h, rr, band));
+      svg.appendChild(f);
+      made.set(id, 1);
+      return id;
+    }
+    function apply(scr) {
+      $$(SEL, scr).forEach((el) => {
+        if (el.dataset.lens) return;
+        const w = el.offsetWidth, h = el.offsetHeight;
+        if (!w || !h) return;
+        const cs = getComputedStyle(el);
+        const rr = ["borderTopLeftRadius", "borderTopRightRadius", "borderBottomRightRadius", "borderBottomLeftRadius"].map((k2) => parseFloat(cs[k2]) || 0);
+        const id = filterFor(w, h, rr, el.matches(".w-step") ? 75 : 100);
+        el.style.backdropFilter = `url(#${id})`;
+        el.dataset.lens = id;
+      });
+    }
+    return { apply };
+  })();
+
+  /* ───────── 3. Routing (#s1..#s9) + screen transitions ───────── */
+  const RM = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const EASE = "cubic-bezier(0.16, 1, 0.3, 1)", DUR = 800; // 참고 영상: 앞 250ms 에 대부분 이동, 800~900ms 에 정착
+  let booted = false, tr = null;
+  const stageK = () => stage.getBoundingClientRect().width / stage.offsetWidth;
+  function rectIn(el) {
+    const k = stageK(), sr = stage.getBoundingClientRect(), r = el.getBoundingClientRect();
+    return { x: (r.left - sr.left) / k, y: (r.top - sr.top) / k, w: r.width / k, h: r.height / k };
+  }
+  const houseOf = (scr) => scr.id === "s1" ? $(scr.dataset.view === "plan" ? ".plan" : ".house-3d", scr) : $(".space .house-3d, .space .plan", scr);
+  const OUT = (x) => [{ transform: "none", opacity: 1 }, { transform: `translateX(${x})`, opacity: 0 }];
+  const IN = (x) => [{ transform: `translateX(${x})`, opacity: 0 }, { transform: "none", opacity: 1 }];
+  const HIDE = [{ opacity: 0 }, { opacity: 0 }];
+
+  // FLIP: 들어오는 화면의 공간(집+태그)을 나가는 화면의 집 위치·크기에서 제자리로
+  function flip(A, space, src, dst) {
+    const a = rectIn(src), b = rectIn(dst), sp = rectIn(space);
+    const origin = `${b.x - sp.x}px ${b.y - sp.y}px`;
+    A(space, [{ transformOrigin: origin, transform: `translate(${a.x - b.x}px, ${a.y - b.y}px) scale(${a.w / b.w})` }, { transformOrigin: origin, transform: "none" }]);
+  }
+  const SPECS = {
+    // A. 메인 → 방 제어: 왼쪽 카드 ←, 오른쪽 열 →, 패널은 오른쪽 밖에서, 집은 FLIP
+    toRoom(from, to, A) {
+      const [lc, rc] = $$(".s1-row > .col-220", from);
+      const src = houseOf(from), dst = houseOf(to), space = $(".space", to);
+      flip(A, space, src, dst);
+      A($(".s1-space", from), HIDE);
+      A(lc, OUT("-280px"));
+      A(rc, OUT("280px"));
+      A($(".panel", to), IN("540px"));
+      const hl = $(".hl", space);
+      if (hl && !space.classList.contains("no-hl")) A(hl, [{ opacity: 0 }, { opacity: 1 }], { delay: 250, duration: 500 });
+    },
+    // D. 방 제어 → 메인: A 의 역방향
+    toMain(from, to, A) {
+      const [lc, rc] = $$(".s1-row > .col-220", to);
+      flip(A, $(".s1-space", to), houseOf(from), houseOf(to));
+      A($(".space", from), HIDE);
+      A($(".panel", from), OUT("540px"));
+      A(lc, IN("-280px"));
+      A(rc, IN("280px"));
+    },
+    // B/C. 3D ↔ 평면: 나가는 쪽 ← (300ms ease-in), 들어오는 쪽도 왼쪽에서 (600ms, 100ms 뒤). 패널은 고정, 알약만 미끄러짐
+    swapView(from, to, A) {
+      // 참고 영상(5.93~6.9s): 나가는 집은 불투명한 채 스테이지 왼쪽 밖까지 밀려나가고(~320ms),
+      // 170ms 무렵 들어오는 쪽이 왼쪽 가장자리에서 나타나 제자리로 미끄러져 들어옴(~750ms, 앞쪽에 몰린 ease-out)
+      A($(".space", from), [
+        { transform: "none", opacity: 1 },
+        { transform: "translateX(-560px)", opacity: 1, offset: 0.7 },
+        { transform: "translateX(-800px)", opacity: 0 }
+      ], { duration: 320, easing: "cubic-bezier(0.4, 0, 1, 1)" });
+      A($(".space", to), [
+        { transform: "translateX(-420px)", opacity: 0 },
+        { transform: "translateX(-300px)", opacity: 1, offset: 0.12 },
+        { transform: "none", opacity: 1 }
+      ], { duration: 750, delay: 170 });
+      A($(".panel", from), HIDE);
+      const seg = $('.panel [data-seg="view"]', to);
+      syncPill(seg, true, $(`.seg-item[data-val="${from.id === "s2" ? "3d" : "plan"}"]`, seg));
+      requestAnimationFrame(() => requestAnimationFrame(() => syncPill(seg)));
+    },
+    // 바라봄 4 → 5/6: 카드 ←, 상세 패널 오른쪽에서
+    toDetail(from, to, A) {
+      A($(".bb-cards", from), OUT("-640px"));
+      A($(".bb-guide", from), [{ opacity: 1 }, { opacity: 0 }], { duration: 300 });
+      A($(".bb-panel", to), IN("640px"));
+      A($(".bb-guide", to), [{ opacity: 0 }, { opacity: 1 }], { duration: 500, delay: 150 });
+    },
+    toCards(from, to, A) {
+      A($(".bb-panel", from), OUT("640px"));
+      A($(".bb-guide", from), [{ opacity: 1 }, { opacity: 0 }], { duration: 300 });
+      A($(".bb-cards", to), IN("-640px"));
+      A($(".bb-guide", to), [{ opacity: 0 }, { opacity: 1 }], { duration: 500, delay: 150 });
+    },
+    // 세탁기 7 ↔ 8: 오른쪽 콘텐츠만 미끄러짐 (사이드 내비 고정)
+    toRun(from, to, A) {
+      A($(".s7-main", from), OUT("-160px"));
+      A($(".ws-main", to), IN("160px"));
+      A($(".w-run", to), IN("160px"), { delay: 60 });
+    },
+    toSetup(from, to, A) {
+      A($(".ws-main", from), OUT("160px"));
+      A($(".w-run", from), OUT("160px"));
+      A($(".s7-main", to), IN("-160px"));
+    },
+  };
+  function pickSpec(a, b) {
+    if (a === 1 && (b === 2 || b === 3)) return SPECS.toRoom;
+    if ((a === 2 || a === 3) && b === 1) return SPECS.toMain;
+    if (a + b === 5 && a * b === 6) return SPECS.swapView;
+    if (a === 4 && (b === 5 || b === 6)) return SPECS.toDetail;
+    if ((a === 5 || a === 6) && b === 4) return SPECS.toCards;
+    if (a === 7 && b === 8) return SPECS.toRun;
+    if (a === 8 && b === 7) return SPECS.toSetup;
+    return null;
+  }
+
   function show(n) {
     n = Math.max(1, Math.min(TOTAL, n | 0 || 1));
+    if (tr) tr.finish(); // 빠른 연속 클릭: 진행 중 전환을 즉시 끝 상태로
+    const prev = current, from = screens[prev - 1], to = screens[n - 1];
+    const spec = booted && prev !== n ? pickSpec(prev, n) : null;
     current = n;
-    screens.forEach((s, i) => s.classList.toggle("is-active", i === n - 1));
     $$(".switcher a").forEach((a) => a.classList.toggle("is-on", +a.dataset.s === n));
     $("#switcherCur").textContent = `${n} / ${TOTAL}`;
-    fit();
-    bgVideo.sync();
+    // 방 제어에서 메인으로 돌아오면 메인의 보기(3D/평면)를 맞춰 집이 같은 모양으로 이어지게
+    if (n === 1 && (prev === 2 || prev === 3)) {
+      to.dataset.view = prev === 3 ? "plan" : "3d";
+      $$('[data-seg="view"] .seg-item', to).forEach((b) => b.classList.toggle("is-on", b.dataset.val === to.dataset.view));
+    }
+    bgVideo.handoff(from, to);
+    if (!spec) {
+      screens.forEach((s, i) => s.classList.toggle("is-active", i === n - 1));
+      fit(); syncPills(to, true); lens.apply(to); bgVideo.sync();
+      booted = true;
+      return;
+    }
+    to.classList.add("is-active", RM.matches ? "is-xfade" : "is-entering");
+    from.classList.add("is-leaving");
+    fit(); syncPills(to, true); lens.apply(to); bgVideo.sync();
+    const anims = [];
+    const A = (el, kf, o = {}) => {
+      if (!el) return;
+      el.classList.add("m-anim");
+      anims.push([el, el.animate(kf, { duration: DUR, easing: EASE, fill: "both", ...o })]);
+    };
+    if (RM.matches) A(to, [{ opacity: 0 }, { opacity: 1 }], { duration: 150, easing: "linear" });
+    else spec(from, to, A);
+    let ended = false;
+    const end = () => {
+      if (ended) return;
+      ended = true;
+      anims.forEach(([el, a]) => { a.cancel(); el.classList.remove("m-anim"); });
+      from.classList.remove("is-active", "is-leaving");
+      to.classList.remove("is-entering", "is-xfade");
+      if (tr && tr.end === end) tr = null;
+      syncPills(to, true);
+      bgVideo.sync();
+    };
+    tr = { end, finish: end };
+    Promise.all(anims.map(([, a]) => a.finished)).then(end, () => {});
   }
 
   /* ───────── 3-1. Background video (배경 / 기하학적 3D 유리 자리) ─────────
@@ -102,8 +328,14 @@
         .then((r) => { if (r.ok && /video|octet-stream/.test(r.headers.get("content-type") || "video")) enable(); })
         .catch(() => {});
     }
+    // 화면이 바뀌어도 배경 영상이 같은 시점에서 이어지도록
+    function handoff(from, to) {
+      if (!ready || from === to) return;
+      const a = $(".bg-video", from), b = $(".bg-video", to);
+      if (a && b && a.readyState >= 1 && b.readyState >= 1 && Math.abs(a.currentTime - b.currentTime) > 0.05) b.currentTime = a.currentTime;
+    }
     reduce.addEventListener?.("change", sync);
-    return { sync };
+    return { sync, handoff };
   })();
   function go(n) {
     if (location.hash !== "#s" + n) location.hash = "s" + n;
@@ -198,7 +430,7 @@
         const home = seg.closest(".topbar").dataset.mode || "barobom";
         if (val !== home) {
           $$(".seg-item", seg).forEach((b) => b.classList.toggle("is-on", b === item));
-          setTimeout(() => { go(val === "barabom" ? 4 : 1); $$(".seg-item", seg).forEach((b) => b.classList.toggle("is-on", b.dataset.val === home)); }, 220);
+          setTimeout(() => { go(val === "barabom" ? 4 : 1); $$(".seg-item", seg).forEach((b) => b.classList.toggle("is-on", b.dataset.val === home)); }, 300); // 알약이 미끄러진 뒤 이동
         }
         return;
       }
@@ -490,7 +722,7 @@
         setTimeout(() => {
           go(seg.dataset.val === "barabom" ? 9 : busy() ? 8 : 7);
           $$(".w-seg-item", box).forEach((b) => b.classList.toggle("is-on", b.dataset.val === home));
-        }, 220);
+        }, 300);
       }
       return;
     }
@@ -565,6 +797,9 @@
   wRender7();
   wRender8();
 
+  // 클릭으로 바뀐 토글 선택 → 알약 이동 (모든 클릭 처리 뒤)
+  document.addEventListener("click", () => requestAnimationFrame(() => { if (!tr) syncPills(screens[current - 1]); }));
+
   fromHash();
-  document.fonts?.ready.then(fit);
+  document.fonts?.ready.then(() => { fit(); syncPills(screens[current - 1], true); });
 })();
