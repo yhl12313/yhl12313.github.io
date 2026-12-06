@@ -93,7 +93,7 @@ img { display: block; }
 .wp button {
   transition: transform 100ms var(--ease), background-color var(--dur), color var(--dur), border-color var(--dur), opacity var(--dur);
 }
-.wp button:active { transform: scale(.97); }
+
 
 /* ───────────── Wallpad base ───────────── */
 .wp { width: 1280px; height: 800px; background: var(--white-100); }
@@ -327,8 +327,7 @@ img { display: block; }
   display: flex; gap: 10px; align-items: center; justify-content: center;
   font-size: 16px; font-weight: 500; line-height: 1.4; letter-spacing: -0.64px; white-space: nowrap;
 }
-.util-btn:hover { background: rgba(80, 156, 255, .06); }
-.util-btn:active { background: rgba(80, 156, 255, .12); }
+
 
 /* toast */
 .toast {
@@ -354,16 +353,16 @@ img { display: block; }
 /* 4. cards */
 .bb-cards { position: absolute; left: 20px; top: 298px; display: flex; gap: 20px; }
 .bb-card {
-  position: relative; display: block; width: 298px; height: 435px; overflow: hidden;
+  position: relative; display: block; width: 295px; height: 435px; overflow: hidden; /* 4×295 + 3×20 = 1240 → 좌우 여백 20px 동일 */
   border-radius: var(--r20); text-align: left;
   border: 1px solid transparent;
 }
-.bb-card:hover { border-color: #d6e4ff; }
+
 .bb-card-text { position: absolute; left: -1px; top: -1px; padding: 44px; display: flex; flex-direction: column; gap: 20px; align-items: flex-start; white-space: nowrap; }
 .bb-card-title { font-size: 32px; font-weight: 600; line-height: 1.2; letter-spacing: -1.28px; }
 .bb-card-desc { font-size: 16px; font-weight: 500; line-height: 1.4; letter-spacing: -0.64px; }
-.bb-card-art { position: absolute; left: 26px; top: 190px; width: 244px; height: 198px; transition: transform 300ms var(--ease); }
-.bb-card:hover .bb-card-art { transform: translateY(-4px); }
+.bb-card-art { position: absolute; left: 26px; top: 190px; width: 244px; height: 198px; }
+
 .bb-card-art img { position: absolute; max-width: none; pointer-events: none; user-select: none; }
 .art-light { left: 4.61%; right: 4.61%; top: -5.63%; bottom: -5.63%; width: 90.78%; height: 111.26%; object-fit: cover; }
 .art-aircon { left: 7.31%; top: -2.32%; width: 85.38%; height: 104.64%; object-fit: cover; }
@@ -410,7 +409,7 @@ img { display: block; }
 .bb-preset.is-on { color: var(--white); border-color: transparent; }
 .bb-preset.is-on::before { opacity: 1; }
 .bb-preset:disabled { color: var(--gray); cursor: default; }
-.bb-preset:disabled:active { transform: none; }
+
 
 .bb-control { height: 80px; display: flex; align-items: center; }
 .bb-slider { --p: .8; position: relative; flex: 1 0 0; height: 40px; cursor: pointer; touch-action: none; outline: none; }
@@ -435,7 +434,7 @@ img { display: block; }
 /* ───────────── Screens 7–9 (세탁기 800×320) ───────────── */
 .ws { width: 800px; height: 320px; background: var(--white-100); }
 .ws button { transition: transform 100ms var(--ease), background-color var(--dur), color var(--dur), opacity var(--dur); }
-.ws button:active { transform: scale(.97); }
+
 .ws-bg { left: 0; top: 10px; width: 800px; height: 300px; --bg-blur: 20px; }
 .ws-row { display: flex; align-items: center; justify-content: space-between; width: 100%; }
 .ws-main { position: absolute; left: 183px; top: 20px; width: 597px; }
@@ -492,7 +491,7 @@ img { display: block; }
   display: flex; align-items: center; justify-content: center; gap: 4px;
 }
 .w-course span { font-size: 12px; font-weight: 500; line-height: 1.4; letter-spacing: -0.24px; white-space: nowrap; color: var(--gray-200); }
-.w-course:hover { background: rgba(80, 156, 255, .05); }
+
 .w-course.is-on .wi { background: var(--blue-grad); }
 .w-course.is-on span { background: var(--blue-grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
 
@@ -511,7 +510,7 @@ img { display: block; }
   font-family: var(--f-num); font-size: 19.5px; line-height: 1.15;
 }
 .w-step:disabled { color: var(--gray); cursor: default; }
-.w-step:disabled:active { transform: none; }
+
 .w-temp-val { width: 105px; display: flex; justify-content: center; }
 .w-temp-val span { font-family: var(--f-num); font-weight: 300; font-size: 28px; line-height: 44px; white-space: nowrap; }
 .w-rinse { display: flex; gap: 24px; }
@@ -681,3 +680,11 @@ img { display: block; }
   --ic-w-pause: url("data:image/svg+xml,%3Csvg preserveAspectRatio='none' overflow='visible' style='display: block;' width='24' height='24' viewBox='0 0 24 24' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cg id='icon / %26%23236;%26%23157;%26%23188;%26%23236;%26%23139;%26%23156;%26%23236;%26%23160;%26%23149;%26%23236;%26%23167;%26%23128;'%3E%3Cg id='Vector'%3E%3Cpath d='M8.75 4C9.99264 4 11 5.00736 11 6.25V17.75C11 18.9926 9.99264 20 8.75 20C7.50736 20 6.5 18.9926 6.5 17.75V6.25C6.5 5.00736 7.50736 4 8.75 4ZM8.75 5C8.05964 5 7.5 5.55964 7.5 6.25V17.75C7.5 18.4404 8.05964 19 8.75 19C9.44036 19 10 18.4404 10 17.75V6.25C10 5.55964 9.44036 5 8.75 5Z' fill-rule='evenodd' clip-rule='evenodd' fill='%2302011A'/%3E%3Cpath d='M15.25 4C16.4926 4 17.5 5.00736 17.5 6.25V17.75C17.5 18.9926 16.4926 20 15.25 20C14.0074 20 13 18.9926 13 17.75V6.25C13 5.00736 14.0074 4 15.25 4ZM15.25 5C14.5596 5 14 5.55964 14 6.25V17.75C14 18.4404 14.5596 19 15.25 19C15.9404 19 16.5 18.4404 16.5 17.75V6.25C16.5 5.55964 15.9404 5 15.25 5Z' fill-rule='evenodd' clip-rule='evenodd' fill='%2302011A'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
   --ic-w-play: url("data:image/svg+xml,%3Csvg width='24' height='24' viewBox='0 0 24 24' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3C%21-- %EC%9E%AC%EC%83%9D(%EB%8B%A4%EC%8B%9C %EC%8B%9C%EC%9E%91) %EC%95%84%EC%9D%B4%EC%BD%98: Figma%EC%97%90 %EC%97%86%EB%8A%94 %EC%83%81%ED%83%9C%EB%9D%BC %EC%9D%BC%EC%8B%9C%EC%A0%95%EC%A7%80 %EC%95%84%EC%9D%B4%EC%BD%98%EA%B3%BC %EA%B0%99%EC%9D%80 1px %EC%95%84%EC%9B%83%EB%9D%BC%EC%9D%B8 %EC%8A%A4%ED%83%80%EC%9D%BC%EB%A1%9C %EB%B3%B4%EC%B6%A9 --%3E%3Cpath d='M7.6 4.6C6.77 4.12 5.75 4.72 5.75 5.68V18.32C5.75 19.28 6.77 19.88 7.6 19.4L18.55 13.08C19.38 12.6 19.38 11.4 18.55 10.92L7.6 4.6ZM6.75 5.68C6.75 5.49 6.95 5.37 7.1 5.46L18.05 11.79C18.22 11.88 18.22 12.12 18.05 12.21L7.1 18.54C6.95 18.63 6.75 18.51 6.75 18.32V5.68Z' fill-rule='evenodd' clip-rule='evenodd' fill='%2302011A'/%3E%3C/svg%3E");
 }
+
+
+/* ───────── 터치 디스플레이: 호버·누름 피드백 없음 ─────────
+   월패드·세탁기 화면은 터치 패널이라 마우스 호버 상태와 누를 때의 변형(축소·색 변화)을 두지 않는다.
+   상태 변화(토글 알약 이동, 화면 전환, 슬라이더 드래그)만 남긴다. (화면 목록 .switcher 는 프로토타입 도구라 제외) */
+#stage, #stage * { cursor: default; -webkit-tap-highlight-color: transparent; }
+#stage button, #stage [role="button"] { -webkit-user-select: none; user-select: none; touch-action: manipulation; }
+#stage button:focus { outline: none; }
