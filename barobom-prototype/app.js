@@ -240,7 +240,64 @@
       A($(".s7-main", to), IN("-160px"));
     },
   };
+  /* 바로봄 ↔ 바라봄 (참고 영상 Frame 1707486122: 1.03~2.1s, 30fps 프레임 분석)
+     0ms   안내 제목 페이드 시작, 양쪽 열이 좌우 바깥으로 빠짐
+     ~200ms 모드 토글 알약이 미끄러짐
+     170ms 가운데 두 카드가 좌·우에서, 370ms 바깥 두 카드가 들어옴 (앞쪽에 몰린 ease-out)
+     집과 호수 정보는 그 사이 천천히 사라짐, 약 1초에 정착 */
+  const SIDE_OUT = "cubic-bezier(0.4, 0, 0.2, 1)";
+  function slidePill(to, fromMode) {
+    const seg = $('[data-seg="mode"]', to);
+    if (!seg) return;
+    syncPill(seg, true, $(`.seg-item[data-val="${fromMode}"]`, seg));
+    setTimeout(() => syncPill(seg), 170);
+  }
+  function bodyOf(scr) { return [...scr.children].filter((c) => !c.matches(".wp-bg, .topbar, [data-tpl], .toast")); }
+  SPECS.toBarabom = (from, to, A) => {
+    A($(".topbar", from), HIDE);
+    slidePill(to, "barobom");
+    if (from.id === "s1") {
+      const [lc, rc] = $$(".s1-row > .col-220", from);
+      A(lc, OUT("-160px"), { duration: 420, easing: SIDE_OUT });
+      A(rc, OUT("160px"), { duration: 420, easing: SIDE_OUT });
+      A($(".s1-space", from), [{ opacity: 1, transform: "none" }, { opacity: 0, transform: "scale(.97)" }], { duration: 700, delay: 150, easing: "ease-out" });
+      A($(".home-info", from), [{ opacity: 1 }, { opacity: 0.35, offset: 0.4 }, { opacity: 0 }], { duration: 650, easing: "linear" });
+      A($(".utility", from), [{ opacity: 1 }, { opacity: 0 }], { duration: 300, easing: "linear" });
+    } else {
+      bodyOf(from).forEach((el) => A(el, [{ opacity: 1 }, { opacity: 0 }], { duration: 350, easing: "linear" }));
+    }
+    A($(".bb-guide", to), [{ opacity: 0 }, { opacity: 1 }], { duration: 420, delay: 30, easing: "ease-out" });
+    const c = $$(".bb-card", to);
+    A(c[1], IN("-220px"), { duration: 750, delay: 170 });
+    A(c[2], IN("220px"), { duration: 750, delay: 170 });
+    A(c[0], IN("-300px"), { duration: 700, delay: 330 });
+    A(c[3], IN("300px"), { duration: 700, delay: 330 });
+  };
+  // 바라봄 → 바로봄: 같은 흐름의 역방향 (바깥 카드부터 빠지고, 집이 나타난 뒤 양쪽 열이 들어옴)
+  SPECS.toBarobom = (from, to, A) => {
+    A($(".topbar", from), HIDE);
+    slidePill(to, "barabom");
+    if (from.id === "s4") {
+      const c = $$(".bb-card", from);
+      A(c[0], OUT("-300px"), { duration: 380, easing: SIDE_OUT });
+      A(c[3], OUT("300px"), { duration: 380, easing: SIDE_OUT });
+      A(c[1], OUT("-220px"), { duration: 380, delay: 70, easing: SIDE_OUT });
+      A(c[2], OUT("220px"), { duration: 380, delay: 70, easing: SIDE_OUT });
+      A($(".bb-guide", from), [{ opacity: 1 }, { opacity: 0 }], { duration: 300, easing: "linear" });
+    } else {
+      bodyOf(from).forEach((el) => A(el, [{ opacity: 1 }, { opacity: 0 }], { duration: 350, easing: "linear" }));
+    }
+    const [lc, rc] = $$(".s1-row > .col-220", to);
+    A($(".s1-space", to), [{ opacity: 0, transform: "scale(.97)" }, { opacity: 1, transform: "none" }], { duration: 750, delay: 120, easing: "ease-out" });
+    A($(".home-info", to), [{ opacity: 0 }, { opacity: 1 }], { duration: 500, delay: 200, easing: "ease-out" });
+    A($(".utility", to), [{ opacity: 0 }, { opacity: 1 }], { duration: 450, delay: 200, easing: "ease-out" });
+    A(lc, IN("-160px"), { duration: 750, delay: 230 });
+    A(rc, IN("160px"), { duration: 750, delay: 230 });
+  };
+
   function pickSpec(a, b) {
+    if (a <= 3 && b === 4) return SPECS.toBarabom;
+    if (a >= 4 && a <= 6 && b === 1) return SPECS.toBarobom;
     if (a === 1 && (b === 2 || b === 3)) return SPECS.toRoom;
     if ((a === 2 || a === 3) && b === 1) return SPECS.toMain;
     if (a + b === 5 && a * b === 6) return SPECS.swapView;
@@ -428,10 +485,7 @@
       const val = item.dataset.val;
       if (seg.dataset.seg === "mode") {
         const home = seg.closest(".topbar").dataset.mode || "barobom";
-        if (val !== home) {
-          $$(".seg-item", seg).forEach((b) => b.classList.toggle("is-on", b === item));
-          setTimeout(() => { go(val === "barabom" ? 4 : 1); $$(".seg-item", seg).forEach((b) => b.classList.toggle("is-on", b.dataset.val === home)); }, 300); // 알약이 미끄러진 뒤 이동
-        }
+        if (val !== home) go(val === "barabom" ? 4 : 1); // 화면 전환과 알약 이동은 전환(toBarabom/toBarobom) 안에서 함께
         return;
       }
       if (seg.dataset.seg === "view") {
@@ -616,10 +670,46 @@
   }
   const s7 = $("#s7"), s8 = $("#s8"), s9 = $("#s9");
   const busy = () => W.run.started && !W.run.done;
+  /* 코스·옵션 변경 모션 (바로봄↔바라봄와 같은 이징 계열)
+     - 숫자(소요 시간·수온): 이전 값이 위/아래로 빠지고 새 값이 반대편에서 들어옴(커지면 아래에서 위로)
+     - 헹굴 횟수·코스 선택: 새로 켜진 항목이 흐릿하게 시작해 또렷해짐
+     - 탈수 막대: 바뀐 칸이 변화 방향으로 한 칸씩 차오르거나 비워짐 */
+  let wReady = false;
+  function rollText(el, text, dir) {
+    if (!el) return;
+    const cur = el.dataset.rt ?? el.textContent;
+    if (cur === text) return;
+    el.dataset.rt = text;
+    if (!wReady || RM.matches || !dir) { el.getAnimations().forEach((a) => a.cancel()); el.textContent = text; return; }
+    el.getAnimations().forEach((a) => a.cancel());
+    const out = el.animate([{ transform: "none", opacity: 1 }, { transform: `translateY(${-7 * dir}px)`, opacity: 0 }], { duration: 110, easing: "cubic-bezier(0.4, 0, 1, 1)", fill: "forwards" });
+    out.onfinish = () => {
+      el.textContent = el.dataset.rt;
+      out.cancel();
+      el.animate([{ transform: `translateY(${9 * dir}px)`, opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 380, easing: EASE });
+    };
+  }
+  function fadeOn(el) {
+    if (!wReady || RM.matches || !el) return;
+    el.animate([{ opacity: 0.25 }, { opacity: 1 }], { duration: 320, easing: "ease-out" });
+  }
+  let prev7 = null;
   function wRender7() {
-    $$(".w-course", s7).forEach((b) => { const on = b.dataset.course === W.course; b.classList.toggle("is-on", on); b.setAttribute("aria-checked", String(on)); });
-    $("[data-w-total]", s7).textContent = fmt(wTotal());
-    $("[data-w-tempval]", s7).textContent = TEMPS[W.temp];
+    const total = wTotal(), p = prev7;
+    $$(".w-course", s7).forEach((b) => {
+      const on = b.dataset.course === W.course;
+      if (on && p && p.course !== W.course) [$(".wi", b), $("span", b)].forEach(fadeOn);
+      b.classList.toggle("is-on", on); b.setAttribute("aria-checked", String(on));
+    });
+    rollText($("[data-w-total]", s7), fmt(total), p ? Math.sign(total - p.total) : 0);
+    rollText($("[data-w-tempval]", s7), TEMPS[W.temp], p ? Math.sign(W.temp - p.temp) : 0);
+    if (p && p.rinse !== W.rinse) fadeOn($(`.w-rinse button[data-rinse="${W.rinse}"]`, s7));
+    $$(".w-spin i", s7).forEach((i, k) => {
+      let d = 0;
+      if (p && wReady && !RM.matches) d = W.spin > p.spin ? (k - p.spin) * 35 : (p.spin - 1 - k) * 35;
+      i.style.transitionDelay = d > 0 ? `${d}ms` : "0ms";
+    });
+    prev7 = { course: W.course, total, temp: W.temp, rinse: W.rinse, spin: W.spin };
     $('[data-w-temp="-1"]', s7).disabled = W.temp === 0;
     $('[data-w-temp="1"]', s7).disabled = W.temp === TEMPS.length - 1;
     $$(".w-rinse button", s7).forEach((b) => { const on = +b.dataset.rinse === W.rinse; b.classList.toggle("is-on", on); b.setAttribute("aria-checked", String(on)); });
@@ -796,6 +886,7 @@
   })();
   wRender7();
   wRender8();
+  wReady = true; // 첫 렌더 뒤부터 값 변화에 모션 적용
 
   // 클릭으로 바뀐 토글 선택 → 알약 이동 (모든 클릭 처리 뒤)
   document.addEventListener("click", () => requestAnimationFrame(() => { if (!tr) syncPills(screens[current - 1]); }));
