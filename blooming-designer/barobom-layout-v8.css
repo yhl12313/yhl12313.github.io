@@ -97,3 +97,5 @@
 
 .barobom-detail main :is(p,h1,h2,h3,li,dd,span){word-break:keep-all!important;overflow-wrap:break-word}
 
+.barobom-detail p[data-source-copy] .bb-source-line{display:inline!important;white-space:normal!important}.barobom-detail p[data-source-copy] .bb-source-line>span{display:inline!important;transform:none!important}
+
