@@ -441,7 +441,7 @@ img { display: block; }
 .ws { width: 800px; height: 320px; background: var(--white-100); }
 .ws button { transition: transform 100ms var(--ease), background-color var(--dur), color var(--dur), opacity var(--dur); }
 
-.ws-bg { left: 0; top: 10px; width: 800px; height: 300px; --bg-blur: 20px; }
+.ws-bg { left: 0; top: 0; width: 800px; height: 320px; /* 화면 전체(800×320)를 채워 위아래 빈 띠 없음 */ --bg-blur: 20px; }
 .ws-row { display: flex; align-items: center; justify-content: space-between; width: 100%; }
 .ws-main { position: absolute; left: 183px; top: 20px; width: 597px; }
 .ws-title { font-size: 20px; font-weight: 600; line-height: 1.2; letter-spacing: -0.8px; white-space: nowrap; }
