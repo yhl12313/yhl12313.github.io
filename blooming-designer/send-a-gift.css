@@ -1,7 +1,7 @@
 @font-face {
   font-family: "Asta Sans";
-  src: url("assets/asta-sans-variable-site.woff2") format("woff2");
-  font-weight: 300 800;
+  src: url("assets/gift-asta-variable.woff2") format("woff2");
+  font-weight: 100 900;
   font-display: swap;
 }
 @font-face {
@@ -269,3 +269,4 @@ h1, h2, h3, p { margin: 0; }
   .scene.copy .ko { font-size: min(var(--detail-ko), calc(var(--copy-space) / var(--ko-line))); }
   .scene.copy .en { font-size: min(var(--detail-en), calc(var(--copy-space) / var(--en-line))); }
 }
+
