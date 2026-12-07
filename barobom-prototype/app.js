@@ -252,7 +252,8 @@
         { transform: TX(-390), opacity: 0, easing: "linear" },
         { transform: TX(-390 * 0.9), opacity: 1, offset: 0.1, easing: "linear" },
         { transform: "none", opacity: 1 }
-      ], { delay: 230, duration: 770, easing: "cubic-bezier(0.33, 1, 0.68, 1)" }); // easeOutCubic: 영상 측정값(1/8→37%, 1/4→55%, 1/2→87%)과 일치      A($(".panel", from), HIDE);
+      ], { delay: 230, duration: 770, easing: "cubic-bezier(0.33, 1, 0.68, 1)" }); // easeOutCubic: 영상 측정값(1/8→37%, 1/4→55%, 1/2→87%)과 일치
+      A($(".panel", from), HIDE); // 나가는 화면의 패널은 전환 내내 숨김 (새 패널의 반투명 유리 밑에 비쳐 파란 글로우로 보이지 않도록)
       const seg = $('.panel [data-seg="view"]', to);
       pillSwap(seg, $(`.seg-item[data-val="${from.id === "s2" ? "3d" : "plan"}"]`, seg), $(`.seg-item[data-val="${from.id === "s2" ? "plan" : "3d"}"]`, seg), 700);
     },
