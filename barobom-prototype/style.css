@@ -493,9 +493,12 @@ img { display: block; }
 .s7-time b { font-size: 20px; font-weight: 600; line-height: 1.2; letter-spacing: -0.8px; }
 .s7-time span { font-size: 12px; font-weight: 500; line-height: 1.4; letter-spacing: -0.24px; }
 /* Figma 원본: 같은 폭(110) 칸 5개를 고르게 배치, 각 칸 안에서 아이콘+글자 묶음을 가로·세로 중앙 정렬 */
-.w-courses { display: flex; justify-content: space-between; align-items: center; padding: 0 8px; border-radius: 14px; }
+/* 원본(Figma 1157:5927)은 110px 칸 5개 가운데 정렬이라 좌 26px / 우 42.5px로 여백이 달랐음 →
+   아이콘·글자 묶음을 내용 폭에 맞추고, 양끝 여백(바 끝~첫 아이콘, 마지막 글자~바 끝)을 똑같이 24px(16+8),
+   항목 사이 간격도 모두 같게(space-between). 높이 38·위아래 여백(11px)·글꼴은 원본 그대로 */
+.w-courses { display: flex; justify-content: space-between; align-items: center; padding: 0 16px 0 14px; border-radius: 14px; } /* 왼쪽 2px 적게: 바로봇 아이콘 그림 안쪽 여백(2px)만큼 보정 → 눈에 보이는 좌우 여백이 같게 */
 .w-course {
-  flex: 0 0 110px; width: 110px; height: 38px; padding: 8px; border-radius: 8px;
+  flex: 0 0 auto; height: 38px; padding: 8px; border-radius: 8px;
   display: flex; align-items: center; justify-content: center; gap: 4px;
 }
 .w-course span { font-size: 12px; font-weight: 500; line-height: 1.4; letter-spacing: -0.24px; white-space: nowrap; color: var(--gray-200); }
@@ -735,3 +738,4 @@ img { display: block; }
 }
 .panel .seg--solid { background: var(--white); }
 :is(.panel, .bb-panel, .w-run, .w-opt, .card) .glass { background: rgba(252, 251, 255, 0.92); }
+
