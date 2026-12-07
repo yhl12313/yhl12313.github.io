@@ -38,7 +38,12 @@ reducedMotion.addEventListener("change", () => {
 
 const topButton = document.querySelector(".back-to-top");
 if (topButton) {
-  const updateTopButton = () => { topButton.hidden = scrollY < innerHeight; };
+  const updateTopButton = () => {
+    const visible = scrollY > Math.max(innerHeight * .5, 320);
+    topButton.classList.toggle("is-visible", visible);
+    topButton.hidden = !visible;
+    topButton.disabled = !visible;
+  };
   addEventListener("scroll", updateTopButton, { passive: true });
   updateTopButton();
   topButton.addEventListener("click", () => {
