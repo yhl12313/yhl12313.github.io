@@ -483,6 +483,37 @@
     ctrl.classList.toggle("is-off", !sw.classList.contains("is-on"));
   }
 
+  /* 아이콘 모션 (참고 영상 motion.mp4, 30fps 프레임 분석)
+     bulb   조명: 1→1.15 커졌다 되돌아옴(빛이 켜짐) ~0.6초
+     thermo 난방: 위로 살짝 올랐다 내려옴 ~0.7초
+     fan    공기청정기: 날개가 한 바퀴 회전(천천히 출발·정지) ~1.5초
+     wash   세탁: 원 안의 물결이 한 바퀴 돌아감(원은 대칭이라 제자리) ~1초
+     drop   헹굴: 물방울이 아래로 떨어지듯 늘어났다 돌아옴 ~1초
+     spin   탈수: 나선이 한 바퀴 회전 ~1.3초
+     dry    건조: 수증기 선이 위로 피어오름 ~1.1초 */
+  const ICON_MOTION = {
+    bulb:   { kf: [{ transform: "scale(1)" }, { transform: "scale(1.16)", offset: 0.4 }, { transform: "scale(0.97)", offset: 0.75 }, { transform: "scale(1)" }], ms: 600 },
+    thermo: { kf: [{ transform: "none" }, { transform: "translateY(-3px)", offset: 0.45 }, { transform: "translateY(0.5px)", offset: 0.8 }, { transform: "none" }], ms: 700 },
+    fan:    { kf: [{ transform: "rotate(0deg)" }, { transform: "rotate(360deg)" }], ms: 1500 },
+    wash:   { kf: [{ transform: "rotate(0deg)" }, { transform: "rotate(360deg)" }], ms: 1000 },
+    drop:   { kf: [{ transform: "none" }, { transform: "translateY(2px) scale(0.9, 1.1)", offset: 0.45 }, { transform: "translateY(-0.5px) scale(1.04, 0.96)", offset: 0.75 }, { transform: "none" }], ms: 1000, origin: "50% 100%" },
+    spin:   { kf: [{ transform: "rotate(0deg)" }, { transform: "rotate(360deg)" }], ms: 1300 },
+    dry:    { kf: [{ transform: "none" }, { transform: "translateY(-3px)", offset: 0.5 }, { transform: "none" }], ms: 1100 },
+  };
+  const ICON_KEY = { "ic-bulb": "bulb", "ic-thermo": "thermo", "ic-fan": "fan", "w-nav-wash": "wash", "w-o-rinse": "drop", "w-o-spin": "spin", "w-nav-dry": "dry" };
+  function iconKey(el) {
+    const src = el.getAttribute("src") || el.style.getPropertyValue("--i") || "";
+    const m = Object.keys(ICON_KEY).find((k) => src.includes(k));
+    return m && ICON_KEY[m];
+  }
+  function playIcon(el) {
+    const key = el && iconKey(el), m = key && ICON_MOTION[key];
+    if (!m || RM.matches) return;
+    el.getAnimations().forEach((a) => a.cancel());
+    el.style.transformOrigin = m.origin || "50% 50%";
+    el.animate(m.kf, { duration: m.ms, easing: EASE, composite: "add" }); // 기존 위치 보정(translateY 등) 위에 더해서 움직임
+  }
+
   // room selection shared by screens 2/3
   let room = "living";
   function setRoom(r) {
@@ -535,7 +566,12 @@
     }
 
     const sw = e.target.closest(".switch");
-    if (sw) { setSwitch(sw, !sw.classList.contains("is-on")); syncCtrl(sw.closest(".ctrl")); return; }
+    if (sw) {
+      const on = !sw.classList.contains("is-on");
+      setSwitch(sw, on); syncCtrl(sw.closest(".ctrl"));
+      if (on) playIcon($(".ctrl-label img", sw.closest(".ctrl"))); // 켜질 때만 아이콘 모션
+      return;
+    }
 
     const step = e.target.closest(".step");
     if (step) {
@@ -783,6 +819,17 @@
     lk.setAttribute("aria-pressed", String(r.lock));
     lk.setAttribute("aria-label", r.lock ? "문 잠김 (누르면 해제)" : "문 열림 (누르면 잠금)");
   }
+  // 세탁 진행 중: 단계 아이콘(세탁·헹굴·탈수·건조)이 4초마다 한 번씩 움직임 (일시정지·완료 때는 멈춤)
+  let phaseLoopT = null;
+  function phaseLoop() {
+    clearTimeout(phaseLoopT);
+    const r = W.run;
+    if (current === 8 && !r.paused && !r.done) playIcon($("[data-w-phaseicon]", s8));
+    phaseLoopT = setTimeout(phaseLoop, 4000);
+  }
+  window.addEventListener("hashchange", () => setTimeout(() => { if (current === 8) phaseLoop(); }, 750)); // 진행 화면에 들어오면 전환이 끝난 뒤 바로 시작
+  phaseLoopT = setTimeout(phaseLoop, 900);
+
   setInterval(() => {
     const r = W.run;
     if (!r.started || r.paused || r.done || current !== 8) return;
