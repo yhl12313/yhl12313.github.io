@@ -333,17 +333,39 @@
   function bodyOf(scr) { return [...scr.children].filter((c) => !c.matches(".wp-bg, .topbar, [data-tpl], .toast")); }
   const GUIDE_IN = [{ transform: "translateY(-20px)", opacity: 0 }, { transform: "translateY(-6px)", opacity: 1, offset: 0.6 }, { transform: "none", opacity: 1 }];
   const GUIDE_OUT = [{ transform: "none", opacity: 1 }, { transform: "translateY(-6px)", opacity: 1, offset: 0.4 }, { transform: "translateY(-20px)", opacity: 0 }];
+  /* 바로봄 ↔ 바라봄: 원래의 "좌우로 퍼지고 좌우에서 들어옴" 동선에, 지금 전환과 같은 속도감(fade through 타이밍)을 입힘
+     - 나감 0~0.25초(가속): 왼쪽 묶음은 왼쪽으로, 오른쪽 묶음은 오른쪽으로 96px 벌어지며 사라짐, 하단 바는 아래로
+     - 들어옴 0.26~0.7초(감속): 바라봄 카드 왼쪽 2장은 왼쪽에서, 오른쪽 2장은 오른쪽에서 96px 거리만큼 모이며 나타남
+     - 앞 화면이 완전히 사라진 뒤에 새 화면이 나타나 글자 겹침 없음, 헤더 고정 */
+  const SPREAD = 96;
+  const sideOut = (A, el, side) => el && A(el, [{ transform: "none", opacity: 1 }, { transform: TX(side * SPREAD), opacity: 0 }], { duration: FT_OUT, easing: FT_ACC });
+  const sideIn = (A, el, side) => el && A(el, [{ transform: TX(side * SPREAD), opacity: 0 }, { transform: "none", opacity: 1 }], { delay: FT_IN, duration: 700 - FT_IN, easing: FT_DEC });
+  const sideOfX = (el) => { const r = rectIn(el), s = rectIn(el.closest(".screen")); return r.x - s.x + r.w / 2 < el.closest(".screen").offsetWidth / 2 ? -1 : 1; };
+  function spreadOut(A, scr) {
+    if (scr.id === "s4") { $$(".bb-card", scr).forEach((el) => sideOut(A, el, sideOfX(el))); ftOut(A, $(".bb-guide", scr), "move"); return; }
+    if (scr.id === "s5" || scr.id === "s6") { ftOut(A, $(".bb-guide", scr), "move"); ftOut(A, $(".bb-panel", scr), "shrink"); return; }
+    const parts = scr.id === "s1" ? [$(".home-info", scr), ...$$(".s1-row > .col-220 > *", scr)] : [$(".home-info", scr), $(".panel", scr)];
+    parts.filter(Boolean).forEach((el) => sideOut(A, el, sideOfX(el)));
+    const sp = $(".s1-space", scr) || $(".space", scr); if (sp) A(sp, [{ opacity: 1 }, { opacity: 0 }], { duration: FT_OUT, easing: FT_ACC });
+    ftOut(A, $(".utility", scr), "move");
+  }
+  function spreadIn(A, scr) {
+    if (scr.id === "s4") { ftIn(A, $(".bb-guide", scr), "move"); $$(".bb-card", scr).forEach((el) => sideIn(A, el, sideOfX(el))); return; }
+    [$(".home-info", scr), ...$$(".s1-row > .col-220 > *", scr)].filter(Boolean).forEach((el) => sideIn(A, el, sideOfX(el)));
+    const sp = $(".s1-space", scr); if (sp) A(sp, [{ opacity: 0, transform: "scale(0.96)" }, { opacity: 1, transform: "none" }], { delay: FT_IN, duration: 700 - FT_IN, easing: FT_DEC });
+    ftIn(A, $(".utility", scr), "move");
+  }
   SPECS.toBarabom = (from, to, A) => {
     to.classList.add("is-mode"); // 헤더 고정
     A($(".topbar", from), HIDE);
     slidePill(to, "barobom");
-    fadeThrough(from, to, A, true);   // 바로봄 → 바라봄: 열림 (카드가 가운데에서 커지며)
+    spreadOut(A, from); spreadIn(A, to);
   };
   SPECS.toBarobom = (from, to, A) => {
     to.classList.add("is-mode");
     A($(".topbar", from), HIDE);
     slidePill(to, "barabom");
-    fadeThrough(from, to, A, false);  // 바라봄 → 바로봄: 닫힘 (카드가 작아지며 사라지고, 위·아래에서 모임)
+    spreadOut(A, from); spreadIn(A, to);
   };
   // 바라봄 카드 → 상세(열림), 상세 → 카드(닫힘)
   SPECS.toDetail = (from, to, A) => fadeThrough(from, to, A, true);
@@ -552,16 +574,15 @@
     fit();
   });
 
-  /* ───────── 6. Live clock (keeps design look; ?t=0941 freezes) ───────── */
-  const frozen = new URLSearchParams(location.search).get("t");
+  /* ───────── 6. Clock: 시안과 같이 09:41로 고정 (?live 를 붙이면 실제 시각) ───────── */
+  const live = new URLSearchParams(location.search).has("live");
   function tick() {
-    let txt;
-    if (frozen && /^\d{4}$/.test(frozen)) txt = frozen.slice(0, 2) + ":" + frozen.slice(2);
-    else { const d = new Date(); txt = String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0"); }
+    let txt = "09:41";
+    if (live) { const d = new Date(); txt = String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0"); }
     $$("[data-clock]").forEach((c) => (c.textContent = txt));
   }
   tick();
-  setInterval(tick, 10000);
+  if (live) setInterval(tick, 10000);
 
   /* ───────── 7. Toast ───────── */
   function toast(scr, msg) {
