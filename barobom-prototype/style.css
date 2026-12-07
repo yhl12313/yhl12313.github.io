@@ -739,3 +739,8 @@ img { display: block; }
 .panel .seg--solid { background: var(--white); }
 :is(.panel, .bb-panel, .w-run, .w-opt, .card) .glass { background: rgba(252, 251, 255, 0.92); }
 
+
+/* 코스 아이콘 시각 보정: 아래가 무거운 아이콘(표준=병, 타월=세로 직사각)은 무게중심이 글자보다 아래에 있어
+   글자가 떠 보임 → 무게중심 차이만큼 아이콘을 올려 글자와 같은 높이로 보이게 (측정: 표준 0.93px, 타월 0.79px) */
+.w-course[data-course="standard"] .wi { transform: translateY(-0.9px); }
+.w-course[data-course="towel"] .wi { transform: translateY(-0.8px); }
