@@ -221,25 +221,23 @@
       A(lc, SLIDE_IN(lc, -1));
       A(rc, SLIDE_IN(rc, 1));
     },
-    /* 3D ↔ 평면 (0.9초 안에 완료)
-       방향: 3D→평면, 평면→3D 모두 같은 규칙 — 지금 그림은 항상 왼쪽으로 사라지고, 새 그림은 항상 왼쪽에서 나타나 제자리로 옴.
-       움직임: 반동·튕김(예비 동작·지나침) 없이, 서서히 빨라졌다가 서서히 멈추는 ease-in-out 한 번.
-       - 나감: 0 ~ 0.45초, 왼쪽으로 360px (끝 구간에서만 옅어짐)
-       - 들어옴: 0.4 ~ 0.9초, 왼쪽 360px 지점에서 제자리로 (시작 구간에서만 나타남)
-       두 움직임은 0.05초만 겹쳐 서로 엇갈려 보이지 않음. */
+    /* 3D ↔ 평면 — 참고 영상(녹음 2026-12-07 124905.mp4, 30fps 프레임 측정)과 동일하게, 1초 안에 완료
+       방향: 3D→평면, 평면→3D 모두 지금 그림은 왼쪽으로 빠지고, 새 그림은 왼쪽에서 나타나 오른쪽으로 미끄러져 제자리로.
+       - 나감: 탭 직후부터 점점 빨라지며(ease-in) 0.26초 동안 왼쪽으로 400px, 끝 구간에서 사라짐
+       - 들어옴: 0.23초에 왼쪽 390px 지점에서 나타나 빠르게 출발해 점점 느려지며(easeOutCubic) 0.77초 동안 제자리로 정착
+         (영상의 프레임당 이동량 27→23→21→19→15→…→2→1px 처럼 끝으로 갈수록 서서히 멈춤, 반동 없음) */
     swapView(from, to, A) {
       const a = $(".space", from), b = $(".space", to);
-      const d = 360, EIO = "cubic-bezier(0.45, 0, 0.55, 1)";
       A(a, [
         { transform: "none", opacity: 1 },
-        { transform: TX(-d * 0.65), opacity: 1, offset: 0.65 },
-        { transform: TX(-d), opacity: 0 }
-      ].map((k, i, arr) => i < arr.length - 1 ? { ...k, easing: "linear" } : k), { duration: 450, easing: EIO });
+        { transform: TX(-400 * 0.6), opacity: 1, offset: 0.6 },
+        { transform: TX(-400), opacity: 0 }
+      ].map((k, i, arr) => i < arr.length - 1 ? { ...k, easing: "linear" } : k), { duration: 260, easing: "cubic-bezier(0.5, 0, 0.9, 0.5)" });
       A(b, [
-        { transform: TX(-d), opacity: 0 },
-        { transform: TX(-d * 0.65), opacity: 1, offset: 0.35 },
+        { transform: TX(-390), opacity: 0, easing: "linear" },
+        { transform: TX(-390 * 0.9), opacity: 1, offset: 0.1, easing: "linear" },
         { transform: "none", opacity: 1 }
-      ].map((k, i, arr) => i < arr.length - 1 ? { ...k, easing: "linear" } : k), { delay: 400, duration: 500, easing: EIO });      A($(".panel", from), HIDE);
+      ], { delay: 230, duration: 770, easing: "cubic-bezier(0.33, 1, 0.68, 1)" }); // easeOutCubic: 영상 측정값(1/8→37%, 1/4→55%, 1/2→87%)과 일치      A($(".panel", from), HIDE);
       const seg = $('.panel [data-seg="view"]', to);
       syncPill(seg, true, $(`.seg-item[data-val="${from.id === "s2" ? "3d" : "plan"}"]`, seg));
       requestAnimationFrame(() => requestAnimationFrame(() => syncPill(seg)));
@@ -335,7 +333,7 @@
   };
 
   SPECS.toBarabom.dur = SPECS.toBarobom.dur = MODE_DUR;
-  SPECS.swapView.dur = 900; // 3D↔평면은 나감·들어옴이 차례로 이어져 0.9초
+  SPECS.swapView.dur = 1000; // 3D↔평면: 나감 0.26초 + 들어옴 0.78초(0.22초부터), 1초에 완료
 
   /* 세탁기 바로봄(7·8) ↔ 바라봄(9): 월패드와 같은 방식 (0.7초 ease-in-out)
      - 사이드 메뉴·바로봄/바라봄 토글은 제자리 고정, 선택 알약만 미끄러짐(글자색은 절반에서 교대)
