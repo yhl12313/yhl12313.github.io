@@ -665,7 +665,7 @@ img { display: block; }
 .screen.is-entering :is(.wp-bg, .ws-bg, .topbar, .utility, .home-info, .w-side) { visibility: hidden; }
 .screen.is-leaving { z-index: 1; pointer-events: none; }
 /* 바로봄↔바라봄: 두 화면의 상단 바·하단 바·호수 정보가 서로 달라 공용 처리를 하지 않음 → 들어오는 화면 것을 처음부터 보이게 (헤더 사라짐·깜빡임 방지) */
-.screen.is-entering.is-mode :is(.topbar, .utility, .home-info) { visibility: visible; }
+.screen.is-entering.is-mode :is(.topbar, .utility, .home-info, .w-side) { visibility: visible; }
 .screen.is-xfade { z-index: 2; }
 .m-anim { will-change: transform, opacity; }
 

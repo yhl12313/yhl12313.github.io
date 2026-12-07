@@ -327,6 +327,44 @@
 
   SPECS.toBarabom.dur = SPECS.toBarobom.dur = MODE_DUR;
 
+  /* 세탁기 바로봄(7·8) ↔ 바라봄(9): 월패드와 같은 방식 (0.7초 ease-in-out)
+     - 사이드 메뉴·바로봄/바라봄 토글은 제자리 고정, 선택 알약만 미끄러짐(글자색은 절반에서 교대)
+     - 제목(소요 시간 ↔ 안내 문구)은 위로 살짝 빠지고 새 제목이 내려오며 바뀜
+     - 내용은 한 덩어리로 넘김: 바라봄 코스 카드는 오른쪽 밖에서 들어오고, 바로봄 내용은 왼쪽 사이드 메뉴 뒤로 들어감 */
+  function wSlidePill(to, fromMode) {
+    const seg = $(".w-seg", to);
+    if (!seg) return;
+    const items = $$(".w-seg-item", seg), target = items.find((b) => b.classList.contains("is-on")), origin = $(`.w-seg-item[data-val="${fromMode}"]`, seg);
+    items.forEach((b) => b.classList.toggle("is-on", b === origin));
+    syncPill(seg, true, origin);
+    const ms = RM.matches ? 0 : DUR;
+    seg.firstElementChild.style.transition = `transform ${ms}ms ${EASE}, width ${ms}ms ${EASE}, opacity 150ms`;
+    requestAnimationFrame(() => requestAnimationFrame(() => syncPill(seg, false, target)));
+    setTimeout(() => items.forEach((b) => b.classList.toggle("is-on", b === target)), ms / 2 + 33);
+  }
+  const wTitle = (scr) => $(scr.id === "s7" ? ".s7-time" : ".ws-title", scr);
+  const wBody = (scr) => scr.id === "s7" ? [$(".w-courses", scr), $(".s7-cards", scr), $(".w-start", scr)] : scr.id === "s8" ? [$(".w-run", scr)] : [$(".w-cards", scr)];
+  const W_HIDE_L = 640; // 바로봄 내용이 사이드 메뉴(폭 154) 뒤로 완전히 숨는 거리 (오른쪽 끝 780 → 140)
+  const W_CARDS_R = 641; // 바라봄 카드 줄이 화면 오른쪽 밖(첫 카드 183 → 824)에서 들어오는 거리
+  SPECS.toWBarabom = (from, to, A) => {
+    to.classList.add("is-mode"); // 들어오는 화면의 사이드 메뉴를 처음부터 위에 → 내용이 메뉴 뒤로 지나감
+    A($(".w-seg", from), HIDE);
+    wSlidePill(to, "barobom");
+    A(wTitle(from), GUIDE_OUT);
+    A(wTitle(to), GUIDE_IN);
+    wBody(from).forEach((el) => el && A(el, [{ transform: "none" }, { transform: TX(-W_HIDE_L) }]));
+    wBody(to).forEach((el) => el && A(el, [{ transform: TX(W_CARDS_R) }, { transform: "none" }]));
+  };
+  SPECS.toWBarobom = (from, to, A) => {
+    to.classList.add("is-mode");
+    A($(".w-seg", from), HIDE);
+    wSlidePill(to, "barabom");
+    A(wTitle(from), GUIDE_OUT);
+    A(wTitle(to), GUIDE_IN);
+    wBody(from).forEach((el) => el && A(el, [{ transform: "none" }, { transform: TX(W_CARDS_R) }]));
+    wBody(to).forEach((el) => el && A(el, [{ transform: TX(-W_HIDE_L) }, { transform: "none" }]));
+  };
+
   function pickSpec(a, b) {
     if (a <= 3 && b === 4) return SPECS.toBarabom;
     if (a >= 4 && a <= 6 && b === 1) return SPECS.toBarobom;
@@ -335,6 +373,8 @@
     if (a + b === 5 && a * b === 6) return SPECS.swapView;
     if (a === 4 && (b === 5 || b === 6)) return SPECS.toDetail;
     if ((a === 5 || a === 6) && b === 4) return SPECS.toCards;
+    if ((a === 7 || a === 8) && b === 9) return SPECS.toWBarabom;
+    if (a === 9 && (b === 7 || b === 8)) return SPECS.toWBarobom;
     if (a === 7 && b === 8) return SPECS.toRun;
     if (a === 8 && b === 7) return SPECS.toSetup;
     return null;
@@ -898,13 +938,7 @@
     const seg = e.target.closest(".w-seg-item");
     if (seg) {
       const box = seg.parentElement, home = box.dataset.wMode;
-      if (seg.dataset.val !== home) {
-        $$(".w-seg-item", box).forEach((b) => b.classList.toggle("is-on", b === seg));
-        setTimeout(() => {
-          go(seg.dataset.val === "barabom" ? 9 : busy() ? 8 : 7);
-          $$(".w-seg-item", box).forEach((b) => b.classList.toggle("is-on", b.dataset.val === home));
-        }, 300);
-      }
+      if (seg.dataset.val !== home) go(seg.dataset.val === "barabom" ? 9 : busy() ? 8 : 7); // 알약 이동은 전환(toWBarabom/toWBarobom) 안에서 함께
       return;
     }
     const nav = e.target.closest(".w-nav-item");
