@@ -134,7 +134,6 @@ h1, h2, h3, p { margin: 0; }
   top: 11.956%;
   left: 17.421875%;
   width: 65.15625%;
-  height: 84.2065%;
   background: white;
   overflow: hidden;
   font-family: "Wanted Sans", "Asta Sans", sans-serif;
@@ -160,7 +159,15 @@ h1, h2, h3, p { margin: 0; }
 }
 .web-popup video { display: block; width: 100%; height: 100%; object-fit: cover; }
 .web-popup h3 { font-size: calc(16.217 * var(--u)); margin-bottom: calc(11.583 * var(--u)); }
-.web-footer { color: #f8f8f8; background: #111; padding: calc(23.167 * var(--u)); }
+.web-footer {
+  position: relative;
+  top: auto;
+  height: auto;
+  margin-top: calc(var(--y) * var(--u));
+  padding: calc(23.167 * var(--u));
+  color: #f8f8f8;
+  background: #111;
+}
 .web-info { display: grid; grid-template-columns: 25.4% 8.4% 42.3% 17.3% auto; font-size: calc(8.108 * var(--u)); line-height: 1.9; }
 .web-info span:first-child { font-size: calc(11.583 * var(--u)); }
 .web-footer > img { width: 100%; display: block; margin-top: calc(37.067 * var(--u)); }
