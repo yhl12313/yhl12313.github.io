@@ -3,7 +3,7 @@
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 
-  const TOTAL = 9;
+  const TOTAL = 11;
   const BARE = new URLSearchParams(location.search).has("bare"); // ?bare : 캡처/비교용 (전환기 숨김, 여백 0)
   if (BARE) document.documentElement.classList.add("bare");
   const stage = $("#stage");
@@ -311,7 +311,7 @@
     if (scr.id === "s1") return [$(".home-info", scr), ...$$(".s1-row > .col-220 > *", scr), $(".s1-space", scr), $(".utility", scr)];
     if (scr.id === "s2" || scr.id === "s3") return [$(".home-info", scr), $(".space", scr), $(".panel", scr), $(".utility", scr)];
     if (scr.id === "s4") return [$(".bb-guide", scr), ...$$(".bb-card", scr)];
-    return [$(".bb-guide", scr), $(".bb-panel", scr)]; // s5, s6 상세
+    return [$(".bb-guide", scr), $(".bb-panel", scr)]; // 바라봄 상세 s5·s6·s10·s11
   }
   const isBig = (el) => el.matches(".bb-card, .bb-panel, .s1-space, .space, .panel");
   function fadeThrough(from, to, A, opening) {
@@ -343,7 +343,7 @@
   const sideOfX = (el) => { const r = rectIn(el), s = rectIn(el.closest(".screen")); return r.x - s.x + r.w / 2 < el.closest(".screen").offsetWidth / 2 ? -1 : 1; };
   function spreadOut(A, scr) {
     if (scr.id === "s4") { $$(".bb-card", scr).forEach((el) => sideOut(A, el, sideOfX(el))); ftOut(A, $(".bb-guide", scr), "move"); return; }
-    if (scr.id === "s5" || scr.id === "s6") { ftOut(A, $(".bb-guide", scr), "move"); ftOut(A, $(".bb-panel", scr), "shrink"); return; }
+    if ($(".bb-panel", scr)) { ftOut(A, $(".bb-guide", scr), "move"); ftOut(A, $(".bb-panel", scr), "shrink"); return; } // 바라봄 상세(5·6·10·11)
     const parts = scr.id === "s1" ? [$(".home-info", scr), ...$$(".s1-row > .col-220 > *", scr)] : [$(".home-info", scr), $(".panel", scr)];
     parts.filter(Boolean).forEach((el) => sideOut(A, el, sideOfX(el)));
     const sp = $(".s1-space", scr) || $(".space", scr); if (sp) A(sp, [{ opacity: 1 }, { opacity: 0 }], { duration: FT_OUT, easing: FT_ACC });
@@ -433,12 +433,12 @@
   };
   function pickSpec(a, b) {
     if (a <= 3 && b === 4) return SPECS.toBarabom;
-    if (a >= 4 && a <= 6 && b === 1) return SPECS.toBarobom;
+    if (((a >= 4 && a <= 6) || a === 10 || a === 11) && b === 1) return SPECS.toBarobom;
     if (a === 1 && (b === 2 || b === 3)) return SPECS.toRoom;
     if ((a === 2 || a === 3) && b === 1) return SPECS.toMain;
     if (a + b === 5 && a * b === 6) return SPECS.swapView;
-    if (a === 4 && (b === 5 || b === 6)) return SPECS.toDetail;
-    if ((a === 5 || a === 6) && b === 4) return SPECS.toCards;
+    if (a === 4 && (b === 5 || b === 6 || b === 10 || b === 11)) return SPECS.toDetail;
+    if ((a === 5 || a === 6 || a === 10 || a === 11) && b === 4) return SPECS.toCards;
     if ((a === 7 || a === 8) && b === 9) return SPECS.toWBarabom;
     if (a === 9 && (b === 7 || b === 8)) return SPECS.toWBarobom;
     if (a === 7 && b === 8) return SPECS.toRun;
@@ -548,7 +548,7 @@
     if (location.hash !== "#s" + n) location.hash = "s" + n;
     else show(n);
   }
-  const fromHash = () => show(parseInt((location.hash.match(/^#s(\d)/) || [])[1], 10) || 1);
+  const fromHash = () => show(parseInt((location.hash.match(/^#s(\d+)/) || [])[1], 10) || 1);
   window.addEventListener("hashchange", fromHash);
 
   /* ───────── 4. Keyboard nav ───────── */
@@ -735,9 +735,16 @@
     const bbRoom = e.target.closest(".bb-room");
     if (bbRoom) { setBbRoom(bbRoom.dataset.val); return; }
 
+    const note = e.target.closest(".bb-note");
+    if (note) { noteSelect(note.dataset.id); return; }
+    const tab = e.target.closest(".bb-tab");
+    if (tab) { noteTab(tab.dataset.tab); return; }
+
     const preset = e.target.closest(".bb-preset");
     if (preset) {
       const panel = preset.closest(".bb-panel");
+      if (panel.dataset.kind === "air") { airMode(preset.dataset.air); return; }
+      if (panel.dataset.kind === "notice") { noteAct(preset.dataset.noteAct, scr); return; }
       if (panel.dataset.kind === "light") bbSet(panel, +preset.dataset.preset, true);
       else bbMode(panel, preset.dataset.mode);
       return;
@@ -831,10 +838,11 @@
     BB.room = r;
     $$(".bb-panel").forEach((panel) => {
       $$(".bb-room", panel).forEach((b) => b.classList.toggle("is-on", b.dataset.val === r));
-      bbRender(panel, true);
+      if (panel.dataset.kind === "light" || panel.dataset.kind === "temp") bbRender(panel, true);
     });
+    airRender(true);
   }
-  $$(".bb-panel").forEach((panel) => {
+  $$('.bb-panel[data-kind="light"], .bb-panel[data-kind="temp"]').forEach((panel) => {
     bbRender(panel);
     const sl = $(".bb-slider", panel);
     const light = panel.dataset.kind === "light";
@@ -858,6 +866,80 @@
       if (e.key === "ArrowLeft" || e.key === "ArrowDown") { bbSet(panel, v - st, true); e.preventDefault(); }
     });
   });
+
+/* ───────── 9-1. 바라봄 공기 청정 (screen 10) ─────────
+     방마다 초미세먼지 값과 운전 방식. 단계는 환경부 PM2.5 기준(좋음 ≤15, 보통 ≤35, 나쁨 ≤75, 매우 나쁨 >75) */
+  const AIR = { living: { pm: 8, mode: "auto" }, kitchen: { pm: 21, mode: "auto" }, bed: { pm: 12, mode: "off" } };
+  const AQ = ["좋음", "보통", "나쁨", "매우 나쁨"];
+  const AQ_SAY = ["좋아요", "보통이에요", "나빠요", "매우 나빠요"];
+  const MODE_SAY = { auto: "자동으로", sleep: "조용하게", turbo: "강하게" };
+  const aqGrade = (pm) => (pm <= 15 ? 0 : pm <= 35 ? 1 : pm <= 75 ? 2 : 3);
+  const airPanel = $('.bb-panel[data-kind="air"]');
+  function airRender(anim) {
+    if (!airPanel) return;
+    const a = AIR[BB.room], g = aqGrade(a.pm), name = ROOM_NAMES[BB.room];
+    const num = $("[data-air-pm]", airPanel);
+    if (anim && num.textContent !== String(a.pm)) rollText(num, String(a.pm), Math.sign(a.pm - +num.textContent));
+    else { num.textContent = a.pm; num.dataset.rt = String(a.pm); }
+    $("[data-air-info]", airPanel).textContent = a.mode === "off"
+      ? `공기 청정기가 꺼져 있어요 · 공기는 ${AQ_SAY[g]}`
+      : `지금 ${name} 공기는 ${AQ_SAY[g]} · ${MODE_SAY[a.mode]} 청소 중`;
+    airPanel.classList.toggle("is-off", a.mode === "off");
+    $$(".bb-preset", airPanel).forEach((b) => { b.classList.toggle("is-on", b.dataset.air !== "off" && b.dataset.air === a.mode); b.disabled = b.dataset.air === "off" && a.mode === "off"; });
+    $$(".bb-aq-step", airPanel).forEach((s) => s.classList.toggle("is-on", +s.dataset.g === g));
+    const d = $("[data-bb-airdesc]"); if (d) d.textContent = `공기 상태가 ${AQ_SAY[aqGrade(AIR.living.pm)]}`;
+  }
+  function airMode(mode) {
+    const a = AIR[BB.room];
+    const wasOff = a.mode === "off";
+    a.mode = mode;
+    airRender(true);
+    if (wasOff && mode !== "off") playIcon($(".art-purifier")); // 켜질 때 (바라봄 카드 아이콘이 있으면)
+  }
+  airRender();
+
+  /* ───────── 9-2. 바라봄 공지사항 (screen 11) ─────────
+     왼쪽 = 공지 목록(새 공지 / 지난 공지 탭), 오른쪽 = 고른 공지 내용. "확인했어요"를 누르면 새 공지 표시가 사라지고 지난 공지로 옮겨짐 */
+  const NOTES = [
+    { id: "elev", tab: "new", title: "승강기 정기 점검", when: "10월 19일 월요일 · 오후 2시 ~ 4시", body: "이 시간에는 승강기를 쓸 수 없어요. 무거운 짐은 점검 전이나 후에 옮겨 주세요.", alarm: false },
+    { id: "fire", tab: "new", title: "소방시설 점검 안내", when: "10월 19일 월요일 · 오후 2시", body: "점검 중에 비상벨이 잠깐 울릴 수 있어요. 놀라지 마시고 그대로 계시면 돼요.", alarm: false },
+    { id: "clean", tab: "past", title: "단지 내 소독 안내", when: "10월 12일 월요일 · 오전 10시", body: "복도와 계단을 소독했어요. 소독 후 30분 동안은 창문을 열어 두면 좋아요.", alarm: false },
+    { id: "recycle", tab: "past", title: "분리수거 요일 변경", when: "10월 5일 월요일부터", body: "분리수거는 이제 매주 월요일과 목요일에 해요. 오후 6시 이후에 내놓아 주세요.", alarm: false },
+  ];
+  const NS = { tab: "new", sel: "elev" };
+  const notePanel = $('.bb-panel[data-kind="notice"]');
+  function noteRender() {
+    if (!notePanel) return;
+    $$(".bb-tab", notePanel).forEach((b) => b.classList.toggle("is-on", b.dataset.tab === NS.tab));
+    const list = NOTES.filter((n) => n.tab === NS.tab);
+    if (!list.some((n) => n.id === NS.sel)) NS.sel = list[0] ? list[0].id : null;
+    const box = $("[data-notes]", notePanel);
+    box.innerHTML = list.length ? list.map((n) => `<button class="bb-note${n.tab === "new" ? " is-new" : ""}${n.id === NS.sel ? " is-on" : ""}" data-id="${n.id}"><span class="bb-note-t">${n.title}</span><span class="bb-note-d">${n.when}</span></button>`).join("")
+      : `<p class="bb-notes-empty">새로운 공지가 없어요</p>`;
+    const n = NOTES.find((x) => x.id === NS.sel);
+    const det = $(".bb-note-detail", notePanel);
+    det.style.visibility = n ? "" : "hidden";
+    if (n) {
+      $("[data-note-title]", notePanel).textContent = n.title;
+      $("[data-note-when]", notePanel).textContent = n.when;
+      $("[data-note-body]", notePanel).textContent = n.body;
+      const rd = $('[data-note-act="read"]', notePanel), al = $('[data-note-act="alarm"]', notePanel);
+      rd.disabled = n.tab !== "new"; rd.textContent = n.tab === "new" ? "확인했어요" : "확인했어요 ✓";
+      al.classList.toggle("is-on", n.alarm);
+    }
+    const unread = NOTES.filter((x) => x.tab === "new").length;
+    $$(".bb-tab", notePanel)[0].textContent = unread ? `새 공지 ${unread}` : "새 공지";
+    const d = $("[data-bb-notedesc]"); if (d) d.textContent = unread ? `새로운 공지가 ${unread}건 있어요` : "새로운 공지가 없어요";
+  }
+  function fadeSwap(el) { if (el && !RM.matches) el.animate([{ opacity: 0, transform: "translateY(6px)" }, { opacity: 1, transform: "none" }], { duration: 450, easing: "cubic-bezier(0, 0, 0.2, 1)" }); }
+  function noteSelect(id) { if (id === NS.sel) return; NS.sel = id; noteRender(); fadeSwap($(".bb-note-detail", notePanel)); }
+  function noteTab(t) { if (t === NS.tab) return; NS.tab = t; NS.sel = null; noteRender(); fadeSwap($("[data-notes]", notePanel)); fadeSwap($(".bb-note-detail", notePanel)); }
+  function noteAct(act, scr) {
+    const n = NOTES.find((x) => x.id === NS.sel); if (!n) return;
+    if (act === "read" && n.tab === "new") { n.tab = "past"; toast(scr, "확인했어요"); NS.sel = null; noteRender(); fadeSwap($(".bb-note-detail", notePanel)); return; }
+    if (act === "alarm") { n.alarm = !n.alarm; toast(scr, n.alarm ? "하루 전에 다시 알려드릴게요" : "알림을 껐어요"); noteRender(); }
+  }
+  noteRender();
 
   /* ───────── 10. 세탁기 (screens 7–9) ───────── */
   // 코스별 기본값: 시간(분)은 Figma 표기 기준 (바로봇 추천 2:19, 기본 2:30, 이불 1:45, 수건 1:30, 털 옷 55분)

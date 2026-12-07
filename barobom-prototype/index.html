@@ -9,14 +9,14 @@
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400&family=Noto+Sans+KR:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="style.css?v=20261207w">
+<link rel="stylesheet" href="style.css?v=20261207y">
 </head>
 <body>
 
 <!-- ───────────── 화면 전환기 (스테이지 바깥) ───────────── -->
 <nav class="switcher" id="switcher" aria-label="화면 목록">
   <button class="switcher-toggle" id="switcherToggle" aria-expanded="true" title="화면 목록 접기/펼치기">
-    <span class="switcher-cur" id="switcherCur">1 / 9</span>
+    <span class="switcher-cur" id="switcherCur">1 / 11</span>
     <span class="switcher-caret" aria-hidden="true"></span>
   </button>
   <div class="switcher-body">
@@ -28,6 +28,8 @@
     <a href="#s4" data-s="4"><b>4</b>바라봄 메인</a>
     <a href="#s5" data-s="5"><b>5</b>조명 밝기</a>
     <a href="#s6" data-s="6"><b>6</b>냉·난방 (꺼짐)</a>
+    <a href="#s10" data-s="10"><b>10</b>공기 청정</a>
+    <a href="#s11" data-s="11"><b>11</b>공지사항</a>
     <p class="switcher-group">세탁기</p>
     <a href="#s7" data-s="7"><b>7</b>코스 선택 1</a>
     <a href="#s8" data-s="8"><b>8</b>코스 선택 2</a>
@@ -172,12 +174,12 @@
           <span class="bb-card-text"><span class="bb-card-title">냉·난방<br>설정</span><span class="bb-card-desc">현재 온도 19°C</span></span>
           <span class="bb-card-art"><img class="art-aircon" src="assets/bb-aircon.png" alt=""></span>
         </button>
-        <button class="bb-card" data-toast="공기 상태가 좋아요 · 초미세먼지 8 μg/m³">
-          <span class="bb-card-text"><span class="bb-card-title">공기<br>청정</span><span class="bb-card-desc">공기 상태가 좋아요</span></span>
+        <button class="bb-card" data-go="10">
+          <span class="bb-card-text"><span class="bb-card-title">공기<br>청정</span><span class="bb-card-desc" data-bb-airdesc>공기 상태가 좋아요</span></span>
           <span class="bb-card-art"><img class="art-purifier" src="assets/bb-purifier.png" alt=""></span>
         </button>
-        <button class="bb-card" data-toast="승강기 정기 점검 · 10. 19 월 14:00~16:00">
-          <span class="bb-card-text"><span class="bb-card-title">공지<br>사항</span><span class="bb-card-desc">새로운 공지가 있어요</span></span>
+        <button class="bb-card" data-go="11">
+          <span class="bb-card-text"><span class="bb-card-title">공지<br>사항</span><span class="bb-card-desc" data-bb-notedesc>새로운 공지가 2건 있어요</span></span>
           <span class="bb-card-art"><img class="art-megaphone" src="assets/bb-megaphone.png" alt=""></span>
         </button>
       </div>
@@ -388,6 +390,87 @@
       <div class="toast" role="status"></div>
     </section>
 
+    <!-- ═════════ 10. 바라봄_공기 청정 (s5·s6과 같은 바라봄 상세 레이아웃) ═════════ -->
+    <section class="screen wp" id="s10" data-w="1280" data-h="800">
+      <div class="wp-bg"><video class="bg-video" muted loop autoplay playsinline preload="auto" poster="assets/bg-video-poster.jpg" aria-hidden="true"></video></div>
+      <div data-tpl="topbar" data-mode="barabom" class="topbar--wide"></div>
+      <div class="bb-guide">
+        <p class="bb-guide-title">공기 상태를 확인하세요</p>
+        <p class="bb-guide-sub">방을 고르고, 원하는 운전 방식을 눌러보세요</p>
+      </div>
+      <div class="bb-panel glass" data-kind="air">
+        <div class="bb-panel-head">
+          <div class="bb-rooms glass" data-seg="bbroom">
+            <button class="bb-room is-on" data-val="living">거실</button>
+            <button class="bb-room" data-val="kitchen">주방</button>
+            <button class="bb-room" data-val="bed">침실</button>
+          </div>
+          <button class="bb-close" data-go="4" aria-label="닫기"><img src="assets/ic-close.svg" width="24" height="24" alt=""></button>
+        </div>
+        <div class="bb-body">
+          <div class="bb-row">
+            <div class="bb-readout">
+              <p class="bb-big"><span class="bb-big-num" data-air-pm>8</span></p>
+              <div class="bb-info">
+                <p class="bb-info-label">초미세먼지 μg/m³</p>
+                <p class="bb-info-text" data-air-info>지금 거실 공기는 좋아요</p>
+              </div>
+            </div>
+            <div class="bb-presets">
+              <button class="bb-preset" data-air="off">끄기</button>
+              <button class="bb-preset" data-air="auto">자동</button>
+              <button class="bb-preset" data-air="sleep">취침</button>
+              <button class="bb-preset" data-air="turbo">강하게</button>
+            </div>
+          </div>
+          <div class="bb-control">
+            <div class="bb-aq" role="img" aria-label="공기 상태 단계">
+              <div class="bb-aq-step" data-g="0"><span class="bb-aq-bar"></span><span class="bb-aq-label">좋음</span></div>
+              <div class="bb-aq-step" data-g="1"><span class="bb-aq-bar"></span><span class="bb-aq-label">보통</span></div>
+              <div class="bb-aq-step" data-g="2"><span class="bb-aq-bar"></span><span class="bb-aq-label">나쁨</span></div>
+              <div class="bb-aq-step" data-g="3"><span class="bb-aq-bar"></span><span class="bb-aq-label">매우 나쁨</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="toast" role="status"></div>
+    </section>
+
+    <!-- ═════════ 11. 바라봄_공지사항 (s5·s6과 같은 바라봄 상세 레이아웃) ═════════ -->
+    <section class="screen wp" id="s11" data-w="1280" data-h="800">
+      <div class="wp-bg"><video class="bg-video" muted loop autoplay playsinline preload="auto" poster="assets/bg-video-poster.jpg" aria-hidden="true"></video></div>
+      <div data-tpl="topbar" data-mode="barabom" class="topbar--wide"></div>
+      <div class="bb-guide">
+        <p class="bb-guide-title">새로운 공지를 확인하세요</p>
+        <p class="bb-guide-sub">목록을 누르면 자세한 내용을 알려드려요</p>
+      </div>
+      <div class="bb-panel glass" data-kind="notice">
+        <div class="bb-panel-head">
+          <div class="bb-rooms glass" data-seg="bbtab">
+            <button class="bb-tab is-on" data-tab="new">새 공지</button>
+            <button class="bb-tab" data-tab="past">지난 공지</button>
+          </div>
+          <button class="bb-close" data-go="4" aria-label="닫기"><img src="assets/ic-close.svg" width="24" height="24" alt=""></button>
+        </div>
+        <div class="bb-body bb-notice">
+          <div class="bb-notes" data-notes></div>
+          <div class="bb-note-detail">
+            <div class="bb-note-head">
+              <p class="bb-note-title" data-note-title>승강기 정기 점검</p>
+              <p class="bb-note-when" data-note-when>10월 19일 월요일 · 오후 2시 ~ 4시</p>
+            </div>
+            <p class="bb-note-body" data-note-body></p>
+            <div class="bb-presets">
+              <button class="bb-preset" data-note-act="read">확인했어요</button>
+              <button class="bb-preset" data-note-act="alarm">미리 알려주기</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="toast" role="status"></div>
+    </section>
+
+
   </div>
 </main>
 
@@ -500,6 +583,6 @@
   </nav>
 </template>
 
-<script src="app.js?v=20261207w"></script>
+<script src="app.js?v=20261207y"></script>
 </body>
 </html>

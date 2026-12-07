@@ -744,3 +744,50 @@ img { display: block; }
    글자가 떠 보임 → 무게중심 차이만큼 아이콘을 올려 글자와 같은 높이로 보이게 (측정: 표준 0.93px, 타월 0.79px) */
 .w-course[data-course="standard"] .wi { transform: translateY(-0.9px); }
 .w-course[data-course="towel"] .wi { transform: translateY(-0.8px); }
+
+/* ───────────── Screens 10–11 (바라봄 공기 청정 · 공지사항) ─────────────
+   조명·냉난방 상세(5–6)와 같은 바라봄 레이아웃·디자인 토큰을 그대로 씀:
+   패널 = .bb-panel(유리, r20, 패딩 44) / 머리 = 방·탭 선택(.bb-rooms) + 닫기 / 본문 높이 = 160 + 23 + 80
+   글자 = 20px Medium(보조, gray-200) · 20px SemiBold(강조) · 32px SemiBold(제목) / 버튼 = .bb-preset(140×60, r12, 선택 시 파랑 그라데이션) */
+
+/* 공지 탭은 방 선택과 같은 모양 */
+.bb-tab {
+  width: 120px; height: 48px; border-radius: var(--r12);
+  font-size: 20px; font-weight: 500; line-height: 1.2; letter-spacing: -0.8px; color: var(--gray-200);
+}
+.bb-tab.is-on { color: transparent; background-image: linear-gradient(120.57deg, #509cff 0.82%, #286bfe 100%); -webkit-background-clip: text; background-clip: text; }
+
+/* 10. 공기 상태 단계 (슬라이더 자리, 같은 높이 80) */
+.bb-aq { flex: 1 0 0; display: flex; gap: 8px; }
+.bb-aq-step { flex: 1 0 0; display: flex; flex-direction: column; gap: 10px; }
+.bb-aq-bar { height: 30px; border-radius: 40px; background: var(--white-100); border: 1px solid var(--gray); transition: background var(--m-dur) var(--m-ease), border-color var(--m-dur) var(--m-ease); }
+.bb-aq-label { font-size: 20px; font-weight: 500; line-height: 1.2; letter-spacing: -0.8px; color: var(--gray-200); text-align: center; transition: color var(--dur); }
+.bb-aq-step.is-on .bb-aq-bar { border-color: transparent; background: linear-gradient(175.43deg, #509cff 0.82%, #286bfe 100%); }
+.bb-aq-step.is-on .bb-aq-label { font-weight: 600; color: var(--black); }
+.bb-panel[data-kind="air"].is-off .bb-aq-step.is-on .bb-aq-bar { background: var(--gray); }
+.bb-panel[data-kind="air"] .bb-big { min-width: 200px; }
+
+/* 11. 공지 목록 + 내용 (본문 높이 263 = 다른 상세 화면과 같음) */
+.bb-notice { flex-direction: row; gap: 40px; height: 263px; }
+.bb-notes { width: 440px; height: 263px; display: flex; flex-direction: column; gap: 12px; flex: none; overflow-y: auto; scrollbar-width: none; touch-action: pan-y; } /* 공지가 많으면 손가락으로 위아래로 밀어 봄 */
+.bb-notes::-webkit-scrollbar { display: none; }
+.bb-notes > * { flex: none; }
+.bb-note {
+  position: relative; display: flex; flex-direction: column; justify-content: center; gap: 6px;
+  height: 80px; padding: 0 24px 0 44px; border-radius: var(--r12); text-align: left;
+  background: var(--white); border: 1px solid var(--gray);
+  transition: border-color var(--dur);
+}
+.bb-note-t { font-size: 20px; font-weight: 600; line-height: 1.2; letter-spacing: -0.8px; color: var(--black); white-space: nowrap; }
+.bb-note-d { font-size: 16px; font-weight: 500; line-height: 1.2; letter-spacing: -0.64px; color: var(--gray-200); white-space: nowrap; }
+.bb-note::before { content: ""; position: absolute; left: 20px; top: 50%; width: 8px; height: 8px; margin-top: -4px; border-radius: 50%; background: var(--blue-grad); opacity: 0; transition: opacity var(--dur); }
+.bb-note.is-new::before { opacity: 1; }
+.bb-note.is-on { border: 2px solid #3177fe; padding-left: 43px; }
+.bb-note.is-on .bb-note-t { color: transparent; background-image: linear-gradient(120.57deg, #509cff 0.82%, #286bfe 100%); -webkit-background-clip: text; background-clip: text; }
+.bb-notes-empty { height: 80px; display: grid; place-items: center; font-size: 20px; font-weight: 500; letter-spacing: -0.8px; color: var(--gray-200); }
+.bb-note-detail { flex: 1 0 0; min-width: 0; display: flex; flex-direction: column; gap: 20px; }
+.bb-note-head { display: flex; flex-direction: column; gap: 8px; }
+.bb-note-title { font-size: 32px; font-weight: 600; line-height: 1.2; letter-spacing: -1.28px; }
+.bb-note-when { font-size: 20px; font-weight: 600; line-height: 1.2; letter-spacing: -0.8px; color: #3177fe; }
+.bb-note-body { font-size: 20px; font-weight: 500; line-height: 1.4; letter-spacing: -0.8px; color: var(--gray-200); word-break: keep-all; }
+.bb-note-detail .bb-presets { align-self: flex-end; margin-top: auto; }
