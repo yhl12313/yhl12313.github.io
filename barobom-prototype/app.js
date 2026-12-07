@@ -81,7 +81,20 @@
     pill.style.setProperty("--pr", getComputedStyle(on).borderTopLeftRadius);
     if (instant) { void pill.offsetWidth; pill.style.transition = ""; }
   }
-  const syncPills = (scr, instant) => $$(".has-pill", scr).forEach((seg) => syncPill(seg, instant));
+  const syncPills = (scr, instant) => $$(".has-pill", scr).forEach((seg) => { if (!seg.dataset.swapping) syncPill(seg, instant); });
+  // 토글 선택 이동: 알약이 미끄러지는 동안 글자 색은 그대로 두었다가 절반쯤 왔을 때 바꿈
+  // (누르는 즉시 바꾸면 흰 글자가 흰 바탕 위에서 사라지거나 파란 알약 위 글자가 회색이 되는 깜빡임이 생김)
+  function pillSwap(seg, origin, target, ms) {
+    if (!seg || !target) return;
+    const items = [...seg.children].filter((c) => !c.classList.contains("seg-pill"));
+    seg.dataset.swapping = "1";
+    clearTimeout(seg._sw1); clearTimeout(seg._sw2);
+    items.forEach((b) => b.classList.toggle("is-on", b === origin));
+    syncPill(seg, true, origin || target);
+    requestAnimationFrame(() => requestAnimationFrame(() => syncPill(seg, false, target)));
+    seg._sw1 = setTimeout(() => items.forEach((b) => b.classList.toggle("is-on", b === target)), ms / 2 + 33);
+    seg._sw2 = setTimeout(() => { delete seg.dataset.swapping; }, ms + 80);
+  }
 
   /* ───────── 2-2. Glass lens (Figma GLASS refraction 1 / depth → Chromium backdrop-filter feDisplacementMap) ─────────
      요소 크기·모서리 반경별로 가장자리 변위 맵을 한 번 만들어 SVG 필터로 등록. 안쪽은 변위 0, 가장자리 띠(depth×0.24px)에서
@@ -241,8 +254,7 @@
         { transform: "none", opacity: 1 }
       ], { delay: 230, duration: 770, easing: "cubic-bezier(0.33, 1, 0.68, 1)" }); // easeOutCubic: 영상 측정값(1/8→37%, 1/4→55%, 1/2→87%)과 일치      A($(".panel", from), HIDE);
       const seg = $('.panel [data-seg="view"]', to);
-      syncPill(seg, true, $(`.seg-item[data-val="${from.id === "s2" ? "3d" : "plan"}"]`, seg));
-      requestAnimationFrame(() => requestAnimationFrame(() => syncPill(seg)));
+      pillSwap(seg, $(`.seg-item[data-val="${from.id === "s2" ? "3d" : "plan"}"]`, seg), $(`.seg-item[data-val="${from.id === "s2" ? "plan" : "3d"}"]`, seg), 700);
     },
     // 바라봄 카드 → 상세: 카드 묶음은 왼쪽 밖으로, 상세 패널은 오른쪽 밖에서
     toDetail(from, to, A) {
@@ -598,6 +610,33 @@
     sl.setAttribute("aria-valuenow", v);
     $("[data-bright]", sl.closest(".ctrl")).textContent = v;
   }
+  /* 방 제어 패널 상태 공유: 3D(s2)와 평면(s3)은 같은 방의 같은 기기 → 조명·밝기·난방·온도·공기청정기·모드를 항상 같게.
+     한쪽에서 바꾸면 다른 쪽에 그대로 반영 (처음 상태는 3D 화면 기준: 난방 꺼짐) */
+  function readPanel(p) {
+    const st = {};
+    $$("[data-ctrl]", p).forEach((c) => {
+      const k = c.dataset.ctrl, sw = $(".switch", c), sl = $(".slider", c), t = $("[data-temp]", c), sel = $(".sel.is-on", c);
+      st[k] = { on: sw.classList.contains("is-on"), v: sl ? +sl.getAttribute("aria-valuenow") : null, temp: t ? t.textContent : null, sel: sel ? sel.dataset.val : null };
+    });
+    return st;
+  }
+  function writePanel(p, st) {
+    $$("[data-ctrl]", p).forEach((c) => {
+      const s = st[c.dataset.ctrl]; if (!s) return;
+      const sw = $(".switch", c);
+      if (sw.classList.contains("is-on") !== s.on) { setSwitch(sw, s.on); syncCtrl(c); }
+      const sl = $(".slider", c); if (sl && s.v !== null && +sl.getAttribute("aria-valuenow") !== s.v) setSlider(sl, s.v);
+      const t = $("[data-temp]", c); if (t && s.temp !== null && t.textContent !== s.temp) t.textContent = s.temp;
+      if (s.sel) $$(".sel", c).forEach((b) => b.classList.toggle("is-on", b.dataset.val === s.sel));
+    });
+  }
+  const roomPanels = () => [$("#s2 .panel"), $("#s3 .panel")].filter(Boolean);
+  function sharePanel(src) { const st = readPanel(src); roomPanels().forEach((p) => { if (p !== src) writePanel(p, st); }); }
+  ["click", "pointerup", "pointermove", "keydown"].forEach((ev) => document.addEventListener(ev, (e) => {
+    const p = e.target.closest && e.target.closest("#s2 .panel, #s3 .panel");
+    if (p && (ev !== "pointermove" || $(".slider.is-drag", p))) requestAnimationFrame(() => sharePanel(p));
+  }));
+  sharePanel($("#s2 .panel"));
 
   document.addEventListener("click", (e) => {
     const scr = e.target.closest(".screen");
@@ -615,7 +654,8 @@
       }
       if (seg.dataset.seg === "view") {
         if (n === 1) {
-          $$(".seg-item", seg).forEach((b) => b.classList.toggle("is-on", b === item));
+          const origin = $$(".seg-item", seg).find((b) => b.classList.contains("is-on"));
+          if (origin !== item) pillSwap(seg, origin, item, 700);
           scr.dataset.view = val;
         } else if (n === 2 && val === "plan") go(3);
         else if (n === 3 && val === "3d") go(2);

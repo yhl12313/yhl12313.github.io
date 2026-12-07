@@ -716,7 +716,7 @@ img { display: block; }
 :root {
   --gl-fill: rgba(252, 251, 255, 0.42);
   --gl-fill-text: rgba(252, 251, 255, 0.5);
-  --gl-frost: blur(12px) saturate(1.5);
+  --gl-frost: blur(12px) saturate(1.1);
 }
 .glass, .card, .bb-card, .seg--solid, .w-side, .bb-panel, .panel {
   -webkit-backdrop-filter: var(--gl-frost); backdrop-filter: var(--gl-frost);
@@ -728,3 +728,10 @@ img { display: block; }
 /* 화면 전환 중: 굴절(SVG) 유리는 매 프레임 계산이 무거워 끊김의 원인 → 이동하는 동안만 가벼운 흐림 유리로 */
 .stage.is-moving [data-lens] { -webkit-backdrop-filter: blur(12px) saturate(1.5) !important; backdrop-filter: blur(12px) saturate(1.5) !important; }
 .m-anim { backface-visibility: hidden; }
+/* 유리 안의 유리(패널 속 토글·버튼 등)는 배경 흐림을 다시 걸지 않음:
+   흐림이 겹치면 뒤 배경 영상의 파란 얼룩이 번져 버튼 뒤에 글로우처럼 보임 → 불투명에 가까운 흰 면으로 */
+:is(.panel, .bb-panel, .w-run, .w-opt, .card) :is(.glass, .seg--solid, .step, .w-step) {
+  -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+}
+.panel .seg--solid { background: var(--white); }
+:is(.panel, .bb-panel, .w-run, .w-opt, .card) .glass { background: rgba(252, 251, 255, 0.92); }
