@@ -88,7 +88,9 @@
      바깥쪽 배경을 끌어와 굴절처럼 보이게 함 (최대 12px). Chromium 이 아니거나 ?nolens 면 아무것도 안 함 (레이아웃 영향 없음). */
   const lens = (() => {
     const brands = navigator.userAgentData?.brands || [];
-    const on = !new URLSearchParams(location.search).has("nolens") && brands.some((b) => /Chromium/.test(b.brand));
+    // 기본 꺼짐: 굴절 맵이 화면 전환·버튼을 누른 뒤에 늦게 붙거나 전환 중 잠시 꺼졌다 켜지면서 버튼 뒤에 글로우·블러가 번쩍이는 문제가 있어,
+    // 유리는 항상 같은 흐림(blur 12px)으로 고정. ?lens 를 붙였을 때만 굴절 효과를 켬.
+    const on = new URLSearchParams(location.search).has("lens") && brands.some((b) => /Chromium/.test(b.brand));
     if (!on) return { apply() {} };
     const NS = "http://www.w3.org/2000/svg";
     const svg = document.createElementNS(NS, "svg");
