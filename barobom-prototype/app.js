@@ -156,7 +156,7 @@
 
   /* ───────── 3. Routing (#s1..#s9) + screen transitions ───────── */
   const RM = window.matchMedia("(prefers-reduced-motion: reduce)");
-  const EASE = "cubic-bezier(0.42, 0, 0.58, 1)", DUR = 700; // 모든 인터랙션: ease-in-out 0.7초 (CSS --m-ease / --m-dur 와 같음)
+  const EASE = "cubic-bezier(0.37, 0, 0.63, 1)", DUR = 700; // ease-in-out(사인형): 천천히 출발·정지, 가운데 최고 속도가 낮아 큰 이동도 끊겨 보이지 않음 // 모든 인터랙션: ease-in-out 0.7초 (CSS --m-ease / --m-dur 와 같음)
   let booted = false, tr = null;
   const stageK = () => stage.getBoundingClientRect().width / stage.offsetWidth;
   function rectIn(el) {
@@ -165,22 +165,31 @@
   }
   const houseOf = (scr) => scr.id === "s1" ? $(scr.dataset.view === "plan" ? ".plan" : ".house-3d", scr) : $(".space .house-3d, .space .plan", scr);
   /* 이동 키프레임: 페이드는 최소화 — 요소는 불투명한 채 화면(스테이지) 밖까지 미끄러져 나가고/들어옴.
-     밖까지의 거리는 요소 위치로 계산(왼쪽: 오른쪽 끝이 0 너머로, 오른쪽: 왼쪽 끝이 화면 폭 너머로). */
+     끊김 방지: 같은 쪽으로 움직이는 요소들은 "한 덩어리"로 같은 거리·같은 속도로 움직임
+     (요소마다 화면 끝까지의 거리가 달라 속도가 제각각이던 것을 없앰). 순차 지연도 없앰. */
   const GAP = 24;
   function offX(el, side) {
     const scr = el.closest(".screen"), r = rectIn(el), sx = rectIn(scr).x, w = scr.offsetWidth;
     return side < 0 ? -(r.x - sx + r.w + GAP) : (w - (r.x - sx) + GAP);
   }
-  const SLIDE_OUT = (el, side) => [{ transform: "none" }, { transform: `translateX(${offX(el, side)}px)` }];
-  const SLIDE_IN = (el, side) => [{ transform: `translateX(${offX(el, side)}px)` }, { transform: "none" }];
+  // 그룹 이동 거리: 그 쪽 요소들이 모두 화면 밖으로 나갈 수 있는 가장 긴 거리를 함께 씀
+  const groupD = (els, side) => side * Math.max(0, ...els.filter(Boolean).map((e) => Math.abs(offX(e, side))));
+  const TX = (d) => `translateX(${d}px)`;
+  function groupOut(A, els, side) { const d = groupD(els, side); els.filter(Boolean).forEach((el) => A(el, [{ transform: "none" }, { transform: TX(d) }])); }
+  function groupIn(A, els, side) { const d = groupD(els, side); els.filter(Boolean).forEach((el) => A(el, [{ transform: TX(d) }, { transform: "none" }])); }
+  const SLIDE_OUT = (el, side) => [{ transform: "none" }, { transform: TX(offX(el, side)) }];
+  const SLIDE_IN = (el, side) => [{ transform: TX(offX(el, side)) }, { transform: "none" }];
   const DROP_OUT = (y) => [{ transform: "none" }, { transform: `translateY(${y}px)` }];
   const DROP_IN = (y) => [{ transform: `translateY(${y}px)` }, { transform: "none" }];
   const HIDE = [{ opacity: 0 }, { opacity: 0 }];
-  // 꼭 필요한 곳(제자리에서 바뀌는 글자·집)만 짧게 겹쳐 바꿈
-  const LATE_OUT = [{ opacity: 1 }, { opacity: 1, offset: 0.55 }, { opacity: 0 }];
-  const EARLY_IN = [{ opacity: 0 }, { opacity: 1, offset: 0.45 }, { opacity: 1 }];
+  // 꼭 필요한 곳(제자리에서 바뀌는 글자·집)만 겹쳐 바꿈 — 갑자기 바뀌지 않도록 넓은 구간에 걸쳐 부드럽게
+  const LATE_OUT = [{ opacity: 1 }, { opacity: 1, offset: 0.35 }, { opacity: 0 }];
+  const EARLY_IN = [{ opacity: 0 }, { opacity: 1, offset: 0.65 }, { opacity: 1 }];
   const sideOf = (el) => { const r = rectIn(el), s = rectIn(el.closest(".screen")); return r.x - s.x + r.w / 2 < el.closest(".screen").offsetWidth / 2 ? -1 : 1; };
-  const slideAway = (A, els) => els.forEach((el) => el && A(el, SLIDE_OUT(el, sideOf(el))));
+  function slideAwayGrouped(A, els) {
+    const L = els.filter((e) => e && sideOf(e) < 0), R = els.filter((e) => e && sideOf(e) > 0);
+    groupOut(A, L, -1); groupOut(A, R, 1);
+  }
 
   // FLIP: 들어오는 화면의 공간(집+태그)을 나가는 화면의 집 위치·크기에서 제자리로
   function flip(A, space, src, dst) {
@@ -200,7 +209,7 @@
       const panel = $(".panel", to);
       A(panel, SLIDE_IN(panel, 1));
       const hl = $(`.hl[data-room="${space.dataset.room || "living"}"]`, space);
-      if (hl) A(hl, EARLY_IN, { delay: 150 });
+      if (hl) A(hl, EARLY_IN);
     },
     // 방 제어 → 메인: 역방향
     toMain(from, to, A) {
@@ -212,17 +221,21 @@
       A(lc, SLIDE_IN(lc, -1));
       A(rc, SLIDE_IN(rc, 1));
     },
-    // 3D ↔ 평면: 나가는 집은 왼쪽 밖으로, 들어오는 쪽도 왼쪽 밖에서 (패널 고정, 알약만 이동)
+    // 3D ↔ 평면: 넘기는 카드처럼 두 그림이 같은 거리·같은 속도로 함께 이동 (서로 엇갈리지 않음).
+    // 3D→평면은 왼쪽으로(토글 알약이 오른쪽으로 가는 방향과 반대로 내용이 밀림), 평면→3D는 오른쪽으로. 패널 고정.
     swapView(from, to, A) {
       const a = $(".space", from), b = $(".space", to);
-      A(a, SLIDE_OUT(a, -1));
-      A(b, SLIDE_IN(b, -1), { delay: 120 });
+      const dir = from.id === "s2" ? -1 : 1; // -1: 왼쪽으로 넘김
+      // 화면 끝까지(약 1300px) 0.7초에 보내면 너무 빨라 끊겨 보임 → 560px만 이동하고, 바깥쪽 끝에서만 짧게 사라지고 나타남
+      const d = 560;
+      A(a, [{ transform: "none", opacity: 1 }, { transform: TX(dir * d * 0.45), opacity: 1, offset: 0.45 }, { transform: TX(dir * d), opacity: 0 }]);
+      A(b, [{ transform: TX(-dir * d), opacity: 0 }, { transform: TX(-dir * d * 0.45), opacity: 1, offset: 0.55 }, { transform: "none", opacity: 1 }]);
       A($(".panel", from), HIDE);
       const seg = $('.panel [data-seg="view"]', to);
       syncPill(seg, true, $(`.seg-item[data-val="${from.id === "s2" ? "3d" : "plan"}"]`, seg));
       requestAnimationFrame(() => requestAnimationFrame(() => syncPill(seg)));
     },
-    // 바라봄 카드 → 상세: 카드 묶음은 왼쪽 밖으로, 상세 패널은 오른쪽 밖에서 (패널이 카드 위를 지나가며 유리 겹침이 보임)
+    // 바라봄 카드 → 상세: 카드 묶음은 왼쪽 밖으로, 상세 패널은 오른쪽 밖에서
     toDetail(from, to, A) {
       const cards = $(".bb-cards", from), panel = $(".bb-panel", to);
       A(cards, SLIDE_OUT(cards, -1));
@@ -241,19 +254,17 @@
     toRun(from, to, A) {
       const a = $(".s7-main", from), b = $(".ws-main", to), run = $(".w-run", to);
       A(a, SLIDE_OUT(a, -1));
-      A(b, SLIDE_IN(b, 1));
-      if (run) A(run, SLIDE_IN(run, 1), { delay: 40 });
+      groupIn(A, [b, run], 1);
     },
     toSetup(from, to, A) {
       const a = $(".ws-main", from), run = $(".w-run", from), b = $(".s7-main", to);
-      A(a, SLIDE_OUT(a, 1));
-      if (run) A(run, SLIDE_OUT(run, 1));
+      groupOut(A, [a, run], 1);
       A(b, SLIDE_IN(b, -1));
     },
   };
-  /* 바로봄 ↔ 바라봄 (참고 영상 Frame 1707486122 의 흐름, 0.7초 ease-in-out)
-     양쪽 열은 좌우 밖으로 밀려나고, 카드 4장은 좌·우 밖에서 미끄러져 들어와 집 위를 지나감(유리 너머로 집이 비침).
-     집은 카드가 덮은 뒤에야 사라지고, 안내 제목은 위에서 살짝 내려오며 나타남. 헤더는 고정. */
+  /* 바로봄 ↔ 바라봄 (0.7초 ease-in-out)
+     왼쪽 묶음·오른쪽 묶음이 각각 한 덩어리로 좌우 밖으로 밀려나고, 카드 4장은 왼쪽 2장·오른쪽 2장이 한 덩어리로 들어옴.
+     집은 카드가 덮어 가는 동안 천천히 사라지고, 안내 제목은 위에서 살짝 내려오며 나타남. 헤더는 고정. */
   const MODE_DUR = 700;
   function slidePill(to, fromMode) {
     const seg = $('[data-seg="mode"]', to);
@@ -265,56 +276,53 @@
     const ms = RM.matches ? 0 : MODE_DUR;
     seg.firstElementChild.style.transition = `transform ${ms}ms ${EASE}, width ${ms}ms ${EASE}, opacity 150ms`;
     requestAnimationFrame(() => requestAnimationFrame(() => syncPill(seg, false, target)));
-    setTimeout(() => items.forEach((b) => b.classList.toggle("is-on", b === target)), ms / 2);
+    setTimeout(() => items.forEach((b) => b.classList.toggle("is-on", b === target)), ms / 2 + 33);
   }
   function bodyOf(scr) { return [...scr.children].filter((c) => !c.matches(".wp-bg, .topbar, [data-tpl], .toast")); }
+  const GUIDE_IN = [{ transform: "translateY(-20px)", opacity: 0 }, { transform: "translateY(-6px)", opacity: 1, offset: 0.6 }, { transform: "none", opacity: 1 }];
+  const GUIDE_OUT = [{ transform: "none", opacity: 1 }, { transform: "translateY(-6px)", opacity: 1, offset: 0.4 }, { transform: "translateY(-20px)", opacity: 0 }];
   SPECS.toBarabom = (from, to, A) => {
     to.classList.add("is-mode"); // 들어오는 화면의 상단 바를 처음부터 보이게 → 헤더가 사라지지 않음
     A($(".topbar", from), HIDE);
     slidePill(to, "barobom");
     if (from.id === "s1") {
-      const [lc, rc] = $$(".s1-row > .col-220", from), info = $(".home-info", from);
-      A(lc, SLIDE_OUT(lc, -1));
-      A(rc, SLIDE_OUT(rc, 1));
-      A(info, SLIDE_OUT(info, -1));
+      const [lc, rc] = $$(".s1-row > .col-220", from);
+      groupOut(A, [lc, $(".home-info", from)], -1);
+      groupOut(A, [rc], 1);
       A($(".utility", from), DROP_OUT(120));
       A($(".s1-space", from), LATE_OUT);
     } else {
-      // 방 제어·평면 화면: 패널·공간을 가까운 쪽 밖으로
-      slideAway(A, [...$$(".s1-row > *", from), $(".panel", from), $(".space", from), $(".home-info", from)].filter(Boolean));
+      // 방 제어·평면 화면: 공간은 카드가 덮으며 사라지고, 패널·호수 정보는 가까운 쪽 밖으로 한 덩어리로
+      slideAwayGrouped(A, [...$$(".s1-row > *", from), $(".panel", from), $(".home-info", from)]);
+      const sp = $(".space", from); if (sp) A(sp, LATE_OUT);
       const u = $(".utility", from); if (u) A(u, DROP_OUT(120));
     }
-    A($(".bb-guide", to), [{ transform: "translateY(-24px)", opacity: 0 }, { transform: "translateY(-8px)", opacity: 1, offset: 0.45 }, { transform: "none", opacity: 1 }]);
+    A($(".bb-guide", to), GUIDE_IN);
     const c = $$(".bb-card", to);
-    A(c[1], SLIDE_IN(c[1], -1));
-    A(c[2], SLIDE_IN(c[2], 1));
-    A(c[0], SLIDE_IN(c[0], -1), { delay: 50 });
-    A(c[3], SLIDE_IN(c[3], 1), { delay: 50 });
+    groupIn(A, [c[0], c[1]], -1);
+    groupIn(A, [c[2], c[3]], 1);
   };
-  // 바라봄 → 바로봄: 역방향 (카드가 좌우 밖으로 빠지며 아래의 집이 드러나고, 양쪽 열이 들어옴)
+  // 바라봄 → 바로봄: 역방향 (카드가 좌우 밖으로 빠지며 아래의 집이 드러나고, 양쪽 묶음이 들어옴)
   SPECS.toBarobom = (from, to, A) => {
     to.classList.add("is-mode");
     A($(".topbar", from), HIDE);
     slidePill(to, "barabom");
     if (from.id === "s4") {
       const c = $$(".bb-card", from);
-      A(c[0], SLIDE_OUT(c[0], -1));
-      A(c[3], SLIDE_OUT(c[3], 1));
-      A(c[1], SLIDE_OUT(c[1], -1), { delay: 50 });
-      A(c[2], SLIDE_OUT(c[2], 1), { delay: 50 });
-      A($(".bb-guide", from), [{ transform: "none", opacity: 1 }, { transform: "translateY(-8px)", opacity: 1, offset: 0.4 }, { transform: "translateY(-24px)", opacity: 0 }]);
+      groupOut(A, [c[0], c[1]], -1);
+      groupOut(A, [c[2], c[3]], 1);
+      A($(".bb-guide", from), GUIDE_OUT);
     } else {
       const cards = $(".bb-cards", from), panel = $(".bb-panel", from);
       if (cards) A(cards, SLIDE_OUT(cards, -1));
       if (panel) A(panel, SLIDE_OUT(panel, 1));
-      A($(".bb-guide", from), LATE_OUT);
+      A($(".bb-guide", from), GUIDE_OUT);
     }
-    const [lc, rc] = $$(".s1-row > .col-220", to), info = $(".home-info", to);
+    const [lc, rc] = $$(".s1-row > .col-220", to);
     A($(".s1-space", to), EARLY_IN);
-    A(info, SLIDE_IN(info, -1));
+    groupIn(A, [lc, $(".home-info", to)], -1);
+    groupIn(A, [rc], 1);
     A($(".utility", to), DROP_IN(120));
-    A(lc, SLIDE_IN(lc, -1), { delay: 50 });
-    A(rc, SLIDE_IN(rc, 1), { delay: 50 });
   };
 
   SPECS.toBarabom.dur = SPECS.toBarobom.dur = MODE_DUR;
@@ -354,7 +362,8 @@
     }
     to.classList.add("is-active", RM.matches ? "is-xfade" : "is-entering");
     from.classList.add("is-leaving");
-    fit(); syncPills(to, true); lens.apply(to); bgVideo.sync();
+    stage.classList.add("is-moving"); // 이동 중에는 무거운 굴절(SVG) 유리 대신 가벼운 흐림만 → 프레임 끊김 방지
+    fit(); syncPills(to, true); bgVideo.sync();
     const anims = [];
     const A = (el, kf, o = {}) => {
       if (!el) return;
@@ -367,6 +376,11 @@
     };
     if (RM.matches) A(to, [{ opacity: 0 }, { opacity: 1 }], { duration: 150, easing: "linear" });
     else spec(from, to, A);
+    // 새 화면의 배치·그리기가 끝난 뒤(2프레임 후) 모든 움직임을 동시에 시작 → 첫 프레임이 밀리며 끊기는 현상 방지
+    anims.forEach(([, a]) => a.pause());
+    const go2 = () => anims.forEach(([, a]) => { if (a.playState === "paused") a.play(); });
+    requestAnimationFrame(() => requestAnimationFrame(go2));
+    setTimeout(go2, 60); // 화면이 그려지지 않는 상황(백그라운드 탭 등)에서도 반드시 시작
     let ended = false;
     const end = () => {
       if (ended) return;
@@ -376,6 +390,8 @@
       to.classList.remove("is-entering", "is-xfade", "is-mode");
       if (tr && tr.end === end) tr = null;
       syncPills(to, true);
+      lens.apply(to); // 굴절 맵 생성은 움직임이 끝난 뒤에 (시작 순간의 끊김 방지)
+      stage.classList.remove("is-moving");
       bgVideo.sync();
     };
     tr = { end, finish: end };

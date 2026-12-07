@@ -15,7 +15,7 @@
   --gl-shadow: 0 0 20px rgba(191, 212, 255, 0.1); /* DROP_SHADOW 0 0 r20 #BFD4FF 10% */
   /* GLASS lightAngle -45°, intensity 1 → 방향성 가장자리 하이라이트 (빛 쪽 강하게, 반대쪽 약하게) */
   --gl-light: inset 1px 1px 0.5px rgba(255, 255, 255, 0.95), inset -1px -1px 0.5px rgba(255, 255, 255, 0.5), inset 6px 6px 10px -8px rgba(255, 255, 255, 0.7);
-  --m-ease: cubic-bezier(0.42, 0, 0.58, 1);       /* 모든 인터랙션: ease-in-out, 0.7초 (--m-dur) */
+  --m-ease: cubic-bezier(0.37, 0, 0.63, 1);       /* 모든 인터랙션: ease-in-out, 0.7초 (--m-dur) */
   --m-dur: 700ms;
   --soft-shadow: 0 0 10px rgba(191, 212, 255, 0.1);
   --r12: 12px;
@@ -725,3 +725,6 @@ img { display: block; }
 .bb-card { background: var(--gl-fill-text); }
 .w-side { background: var(--gl-fill); }
 .stage .screen { --gl-stroke: rgba(235, 238, 244, 0.75); }
+/* 화면 전환 중: 굴절(SVG) 유리는 매 프레임 계산이 무거워 끊김의 원인 → 이동하는 동안만 가벼운 흐림 유리로 */
+.stage.is-moving [data-lens] { -webkit-backdrop-filter: blur(12px) saturate(1.5) !important; backdrop-filter: blur(12px) saturate(1.5) !important; }
+.m-anim { backface-visibility: hidden; }
