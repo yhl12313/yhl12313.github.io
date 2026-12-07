@@ -284,15 +284,45 @@
       A(b, SLIDE_IN(b, -1));
     },
   };
-  /* 바로봄 ↔ 바라봄 (0.7초 ease-in-out)
-     왼쪽 묶음·오른쪽 묶음이 각각 한 덩어리로 좌우 밖으로 밀려나고, 카드 4장은 왼쪽 2장·오른쪽 2장이 한 덩어리로 들어옴.
-     집은 카드가 덮어 가는 동안 천천히 사라지고, 안내 제목은 위에서 살짝 내려오며 나타남. 헤더는 고정. */
+  /* 월패드 바로봄 ↔ 바라봄, 바라봄 카드 ↔ 상세: 세탁기와 같은 fade through (Material motion, 0.7초)
+     1) 나가는 요소가 먼저 사라짐(0~0.25초, 가속) — 위쪽 요소는 위로, 아래쪽 요소는 아래로 12px 벌어지며
+     2) 들어오는 요소가 그 뒤에 나타남(0.26~0.7초, 감속) — 화면 가운데 기준으로 92%→100% 커지며(열림),
+        또는 위·아래에서 가운데로 모이며(닫힘)
+     글자가 겹치는 순간이 없고, 투명도는 유리 요소 하나하나에 직접 적용(유리 모양이 전환 중에도 같음). 헤더는 고정. */
+  const FT_OUT = 250, FT_IN = 260;
+  const FT_ACC = "cubic-bezier(0.4, 0, 1, 1)", FT_DEC = "cubic-bezier(0, 0, 0.2, 1)";
+  function ftOrigin(el) { // 화면 가운데를 기준점으로 → 여러 카드가 한 덩어리처럼 가운데에서 커짐
+    const scr = el.closest(".screen"), r = rectIn(el), s = rectIn(scr);
+    return `${s.x + scr.offsetWidth / 2 - r.x}px ${s.y + scr.offsetHeight / 2 - r.y}px`;
+  }
+  function ftSide(el) { const r = rectIn(el), s = rectIn(el.closest(".screen")); return r.y - s.y + r.h / 2 < el.closest(".screen").offsetHeight / 2 ? -1 : 1; }
+  const ftOut = (A, el, mode) => {
+    if (!el) return;
+    if (mode === "shrink") { el.style.transformOrigin = ftOrigin(el); A(el, [{ transform: "none", opacity: 1 }, { transform: "scale(0.96)", opacity: 0 }], { duration: FT_OUT, easing: FT_ACC }); }
+    else A(el, [{ transform: "none", opacity: 1 }, { transform: `translateY(${12 * ftSide(el)}px)`, opacity: 0 }], { duration: FT_OUT, easing: FT_ACC });
+  };
+  const ftIn = (A, el, mode) => {
+    if (!el) return;
+    if (mode === "grow") { el.style.transformOrigin = ftOrigin(el); A(el, [{ transform: "scale(0.92)", opacity: 0 }, { transform: "none", opacity: 1 }], { delay: FT_IN, duration: 700 - FT_IN, easing: FT_DEC }); }
+    else A(el, [{ transform: `translateY(${12 * ftSide(el)}px)`, opacity: 0 }, { transform: "none", opacity: 1 }], { delay: FT_IN, duration: 700 - FT_IN, easing: FT_DEC });
+  };
+  // 화면별 "내용" 요소 (헤더·배경 제외). 유리 요소는 하나하나 따로 움직임
+  function wpParts(scr) {
+    if (scr.id === "s1") return [$(".home-info", scr), ...$$(".s1-row > .col-220 > *", scr), $(".s1-space", scr), $(".utility", scr)];
+    if (scr.id === "s2" || scr.id === "s3") return [$(".home-info", scr), $(".space", scr), $(".panel", scr), $(".utility", scr)];
+    if (scr.id === "s4") return [$(".bb-guide", scr), ...$$(".bb-card", scr)];
+    return [$(".bb-guide", scr), $(".bb-panel", scr)]; // s5, s6 상세
+  }
+  const isBig = (el) => el.matches(".bb-card, .bb-panel, .s1-space, .space, .panel");
+  function fadeThrough(from, to, A, opening) {
+    wpParts(from).filter(Boolean).forEach((el) => ftOut(A, el, !opening && isBig(el) ? "shrink" : "move"));
+    wpParts(to).filter(Boolean).forEach((el) => ftIn(A, el, opening && isBig(el) ? "grow" : "move"));
+  }
   const MODE_DUR = 700;
   function slidePill(to, fromMode) {
     const seg = $('[data-seg="mode"]', to);
     if (!seg) return;
     const items = $$(".seg-item", seg), target = items.find((b) => b.classList.contains("is-on")), origin = $(`.seg-item[data-val="${fromMode}"]`, seg);
-    // 글자 색(흰색/회색)은 알약을 따라감: 처음엔 이전 모드가 선택된 모양, 알약이 절반쯤 왔을 때 글자 색을 바꿈
     items.forEach((b) => b.classList.toggle("is-on", b === origin));
     syncPill(seg, true, origin);
     const ms = RM.matches ? 0 : MODE_DUR;
@@ -304,48 +334,20 @@
   const GUIDE_IN = [{ transform: "translateY(-20px)", opacity: 0 }, { transform: "translateY(-6px)", opacity: 1, offset: 0.6 }, { transform: "none", opacity: 1 }];
   const GUIDE_OUT = [{ transform: "none", opacity: 1 }, { transform: "translateY(-6px)", opacity: 1, offset: 0.4 }, { transform: "translateY(-20px)", opacity: 0 }];
   SPECS.toBarabom = (from, to, A) => {
-    to.classList.add("is-mode"); // 들어오는 화면의 상단 바를 처음부터 보이게 → 헤더가 사라지지 않음
+    to.classList.add("is-mode"); // 헤더 고정
     A($(".topbar", from), HIDE);
     slidePill(to, "barobom");
-    if (from.id === "s1") {
-      const [lc, rc] = $$(".s1-row > .col-220", from);
-      groupOut(A, [lc, $(".home-info", from)], -1);
-      groupOut(A, [rc], 1);
-      A($(".utility", from), DROP_OUT(120));
-      A($(".s1-space", from), LATE_OUT);
-    } else {
-      // 방 제어·평면 화면: 공간은 카드가 덮으며 사라지고, 패널·호수 정보는 가까운 쪽 밖으로 한 덩어리로
-      slideAwayGrouped(A, [...$$(".s1-row > *", from), $(".panel", from), $(".home-info", from)]);
-      const sp = $(".space", from); if (sp) A(sp, LATE_OUT);
-      const u = $(".utility", from); if (u) A(u, DROP_OUT(120));
-    }
-    A($(".bb-guide", to), [{ transform: "translateY(-8px)", opacity: 0 }, { transform: "none", opacity: 1 }], { delay: 300, duration: 400, easing: "cubic-bezier(0, 0, 0.2, 1)" }); // 앞 요소가 빠진 뒤에 나타남(겹침 없음)
-    const c = $$(".bb-card", to);
-    groupIn(A, [c[0], c[1]], -1);
-    groupIn(A, [c[2], c[3]], 1);
+    fadeThrough(from, to, A, true);   // 바로봄 → 바라봄: 열림 (카드가 가운데에서 커지며)
   };
-  // 바라봄 → 바로봄: 역방향 (카드가 좌우 밖으로 빠지며 아래의 집이 드러나고, 양쪽 묶음이 들어옴)
   SPECS.toBarobom = (from, to, A) => {
     to.classList.add("is-mode");
     A($(".topbar", from), HIDE);
     slidePill(to, "barabom");
-    if (from.id === "s4") {
-      const c = $$(".bb-card", from);
-      groupOut(A, [c[0], c[1]], -1);
-      groupOut(A, [c[2], c[3]], 1);
-      A($(".bb-guide", from), [{ transform: "none", opacity: 1 }, { transform: "translateY(-8px)", opacity: 0 }], { duration: 250, easing: "cubic-bezier(0.4, 0, 1, 1)" }); // 먼저 다 사라짐
-    } else {
-      const cards = $(".bb-cards", from), panel = $(".bb-panel", from);
-      if (cards) A(cards, SLIDE_OUT(cards, -1));
-      if (panel) A(panel, SLIDE_OUT(panel, 1));
-      A($(".bb-guide", from), [{ transform: "none", opacity: 1 }, { transform: "translateY(-8px)", opacity: 0 }], { duration: 250, easing: "cubic-bezier(0.4, 0, 1, 1)" }); // 먼저 다 사라짐
-    }
-    const [lc, rc] = $$(".s1-row > .col-220", to);
-    A($(".s1-space", to), EARLY_IN);
-    groupIn(A, [lc, $(".home-info", to)], -1);
-    groupIn(A, [rc], 1);
-    A($(".utility", to), DROP_IN(120));
+    fadeThrough(from, to, A, false);  // 바라봄 → 바로봄: 닫힘 (카드가 작아지며 사라지고, 위·아래에서 모임)
   };
+  // 바라봄 카드 → 상세(열림), 상세 → 카드(닫힘)
+  SPECS.toDetail = (from, to, A) => fadeThrough(from, to, A, true);
+  SPECS.toCards = (from, to, A) => fadeThrough(from, to, A, false);
 
   SPECS.toBarabom.dur = SPECS.toBarobom.dur = MODE_DUR;
   SPECS.swapView.dur = 1000; // 3D↔평면: 나감 0.26초 + 들어옴 0.78초(0.22초부터), 1초에 완료
