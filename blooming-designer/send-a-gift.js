@@ -39,12 +39,13 @@ reducedMotion.addEventListener("change", () => {
 const topButton = document.querySelector(".back-to-top");
 if (topButton) {
   const updateTopButton = () => {
-    const visible = scrollY > Math.max(innerHeight * .5, 320);
+    const visible = scrollY > Math.min(innerHeight * .5, 320);
     topButton.classList.toggle("is-visible", visible);
-    topButton.hidden = !visible;
+    topButton.hidden = false;
     topButton.disabled = !visible;
   };
   addEventListener("scroll", updateTopButton, { passive: true });
+  addEventListener("resize", updateTopButton, { passive: true });
   updateTopButton();
   topButton.addEventListener("click", () => {
     scrollTo({ top: 0, behavior: reducedMotion.matches ? "instant" : "smooth" });
