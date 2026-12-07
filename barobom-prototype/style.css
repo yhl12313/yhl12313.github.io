@@ -841,3 +841,12 @@ img { display: block; }
 .wr-btns { display: flex; gap: 4px; margin-top: 4px; }
 .wr-card.is-done .wr-left b { background: var(--blue-grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .wr-card.is-paused .w-bar-fill { opacity: .55; }
+
+/* 진행 게이지: 별도 막대가 자라나는 대신, 기존 바 모양 그대로 안쪽이 왼쪽부터 칠해짐
+   (채움 = 바와 같은 크기·같은 둥근 모서리, 오른쪽을 잘라 보이는 만큼만 표시 → 시작할 때 작은 막대가 튀어나오지 않음) */
+.w-bar { overflow: hidden; }
+.w-bar-fill {
+  left: 0; top: 0; bottom: 0; width: 100% !important; border-radius: inherit;
+  clip-path: inset(0 calc((1 - var(--f)) * 100%) 0 0);
+  transition: clip-path 600ms linear;
+}
