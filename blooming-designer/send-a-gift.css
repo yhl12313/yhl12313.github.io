@@ -44,8 +44,6 @@ h1, h2, h3, p { margin: 0; }
   font-size: var(--detail-nav);
   line-height: 1.6;
   letter-spacing: -.02em; }
-.gift-header a:hover { text-decoration: underline; }
-
 .gift {
   margin-inline: auto;
   position: relative;
