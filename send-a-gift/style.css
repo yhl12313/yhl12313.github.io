@@ -14,3 +14,31 @@
   }
   #top .bar { top: 44px; }
 }
+
+/* Figma desktop and mobile prototype framing. */
+.hero-window { aspect-ratio: 4096 / 2731; overflow: hidden; }
+.hero-window .hero { width: 106%; height: auto; max-width: none; margin-left: -3%; }
+.posters, .building { height: auto; }
+@media (min-width: 701px) {
+  .bar h1 { font-size: 24px; line-height: 1.4; }
+  .copy { min-height: 78px; }
+  .motion { margin-top: -0.926vw; position: relative; }
+  .up { width: 48px; height: 48px; right: 2.78%; top: -5.54vw; }
+}
+@media (max-width: 700px) {
+  #top .bar { z-index: 1; }
+  .bar button { display: grid; place-items: center; }
+  .menu-icon { display: block; width: 18px; height: 2px; border-radius: 2px; background: currentColor; box-shadow: 0 -5px currentColor, 0 5px currentColor; }
+  #about p { line-height: 22px; min-height: 88px; }
+  .copy { margin: 20px 20px 0; }
+  .copy p, .story p { line-height: 22px; }
+  .copy p { min-height: 44px; }
+  .copy p+p, .story p { min-height: 66px; }
+  .links { grid-template-columns: 90px 90px; column-gap: min(88px, calc(100vw - 220px)); }
+  .contact { gap: 16px; }
+  .contact > span { line-height: 1.6; }
+  .wordmark { margin-bottom: 16px; }
+  .bottom { font-size: 12.3px; }
+  .bottom img { width: 92px; }
+  .up { display: none; }
+}
