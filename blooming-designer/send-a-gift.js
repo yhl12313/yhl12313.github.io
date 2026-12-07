@@ -52,6 +52,17 @@ if (topButton) {
   });
 }
 
+const palette = document.querySelector(".gift .palette");
+if (palette && !reducedMotion.matches && "IntersectionObserver" in window) {
+  palette.classList.add("is-ready");
+  const paletteObserver = new IntersectionObserver(([entry]) => {
+    if (entry.intersectionRatio < .25) return;
+    palette.classList.add("is-playing");
+    paletteObserver.disconnect();
+  }, { threshold: .25 });
+  paletteObserver.observe(palette);
+}
+
 // Match SUIT's reading area and reveal each paragraph only once.
 if ("IntersectionObserver" in window && !reducedMotion.matches) {
   const awaitingReveal = new Set(document.querySelectorAll(".gift .copy p"));
@@ -100,4 +111,5 @@ if ("IntersectionObserver" in window && !reducedMotion.matches) {
     awaitingReveal.clear();
   });
 }
+
 

@@ -136,9 +136,18 @@ h1, h2, h3, p { margin: 0; }
   line-height: 1.4;
   letter-spacing: -.014em;
 }
-.swatch.pink { height: 17.19%; background: #ff41a3; color: #3530d5; }
-.swatch.blue { height: 43.06%; background: #3530d5; color: #cfff56; }
-.swatch.lime { height: 39.75%; background: #cfff56; color: #3530d5; }
+.palette { overflow: hidden; background: #fff; }
+.swatch { position: absolute; inset-inline: 0; }
+.swatch.pink { top: 0; height: 49.685%; background: #ff41a3; color: #3530d5; }
+.swatch.blue { top: 17.19%; height: 49.685%; background: #3530d5; color: #cfff56; --swatch-delay: 100ms; }
+.swatch.lime { top: 60.25%; bottom: 0; background: #cfff56; color: #3530d5; --swatch-delay: 200ms; }
+@media (prefers-reduced-motion: no-preference) {
+  .palette.is-ready .swatch { transform: translateY(calc(399 * var(--u))); }
+  .palette.is-ready.is-playing .swatch {
+    transition: transform 800ms cubic-bezier(.65, 0, .35, 1) var(--swatch-delay, 0ms);
+    transform: translateY(0);
+  }
+}
 .prototype { overflow: hidden; }
 .web-backdrop {
   position: absolute;
