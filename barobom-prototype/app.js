@@ -1020,7 +1020,7 @@
     Object.assign(W, { course: id, temp: c.temp, rinse: c.rinse, spin: c.spin });
     wRender7();
   }
-  // 진행 화면: 앞 막대 = 세탁(세탁→헹굼→탈수), 뒤 막대 = 건조. 1초 = 1분으로 빠르게 진행 (데모 속도)
+  // 진행 화면: 앞 막대 = 세탁(세탁→헹굼→탈수), 뒤 막대 = 건조. 5초 = 1분으로 진행 (데모 속도)
   const WASH_SHARE = 0.485;
   const PHASES = [
     { at: 0, label: "세탁 중", icon: "w-nav-wash.svg" },
@@ -1061,15 +1061,25 @@
   window.addEventListener("hashchange", () => setTimeout(() => { if (current === 8) phaseLoop(); }, 750)); // 진행 화면에 들어오면 전환이 끝난 뒤 바로 시작
   phaseLoopT = setTimeout(phaseLoop, 900);
 
+  // 남은 시간: 5초 = 1분 (데모 속도). 진행 중일 때만 시간을 모으고, 일시정지·다른 화면에서는 멈춤.
+  // 다시 시작하면 멈췄던 지점부터 이어서 5초마다 1분씩 줄어듦 (일시정지 전의 진행분은 그대로 이어짐)
+  const MIN_MS = 5000;
+  let runAcc = 0, runLast = performance.now();
   setInterval(() => {
-    const r = W.run;
+    const r = W.run, now = performance.now(), dt = now - runLast;
+    runLast = now;
     if (!r.started || r.paused || r.done || current !== 8) return;
-    r.left = Math.max(0, r.left - 1);
-    if (r.left === 0) { r.done = true; r.lock = false; toast(s8, "세탁이 완료됐어요"); }
+    runAcc += dt;
+    if (runAcc < MIN_MS) return;
+    const m = Math.floor(runAcc / MIN_MS);
+    runAcc -= m * MIN_MS;
+    r.left = Math.max(0, r.left - m);
+    if (r.left === 0) { r.done = true; r.lock = false; runAcc = 0; toast(s8, "세탁이 완료됐어요"); }
     wRender7();
     wRender8();
-  }, 1000);
+  }, 250);
   function wStart() {
+    runAcc = 0;
     const t = wTotal(), r = W.run;
     if (busy()) { // 진행 중 옵션 변경 → 지난 시간은 유지하고 남은 시간 재계산
       const el = r.total - r.left;
