@@ -261,9 +261,29 @@ h1, h2, h3, p { margin: 0; }
   body { --detail-title: 16px; --detail-label: 11px; }
 }
 @media (max-width: 600px) {
-  body { --section-space: 64px; --content-space: 48px; }
   .scene.overview, .scene.popup-copy { width: auto; margin-inline: var(--gutter); }
-  .strategy-row { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+  .strategy-row { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .scene.copy .ko { font-size: var(--detail-ko); }
+  .scene.copy .en { font-size: var(--detail-en); }
+  .scene.copy p { white-space: normal; overflow-wrap: anywhere; }
+  .scene.copy p br { display: none; }
+  .scene.copy { margin-block: 0; }
+  .scene.copy h2 { margin-bottom: 16px; }
+  .scene.design-heading h2 { margin-bottom: 0; }
+  .scene + .scene,
+  .scene.inset + .scene.inset { margin-top: 32px; }
+  .scene.media + .scene.media,
+  .scene.social + .scene.stories,
+  .scene.popup-exterior + .scene.popup-pair,
+  .scene.popup-pair + .scene.media,
+  .scene.merch-pair + .scene.merch-sign { margin-top: 8px; }
+  .scene.stories + .scene.media,
+  .scene.media + .scene.popup-exterior,
+  .scene.media + .scene.anamorphic { margin-top: 32px; }
+  .scene + .scene.copy:not(.design-heading),
+  .scene.copy + .scene:not(.prototype) { margin-top: 16px; }
+  .scene.media-pair, .scene.stories { gap: 8px; }
+  .scene.stories video { object-fit: contain; }
 }
 
 @media (min-width: 1025px) {
