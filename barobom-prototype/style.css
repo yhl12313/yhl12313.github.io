@@ -791,3 +791,53 @@ img { display: block; }
 .bb-note-when { font-size: 20px; font-weight: 600; line-height: 1.2; letter-spacing: -0.8px; color: #3177fe; }
 .bb-note-body { font-size: 20px; font-weight: 500; line-height: 1.4; letter-spacing: -0.8px; color: var(--gray-200); word-break: keep-all; }
 .bb-note-detail .bb-presets { align-self: flex-end; margin-top: auto; }
+
+/* ───────────── Screens 12–14 (세탁기 예약 · 위생 관리 · 바라봄 진행) ─────────────
+   7번(코스 선택)과 같은 자리·토큰: 머리줄(제목 20 SemiBold + 바로봄/바라봄) → 카드(.w-opt, 유리 r14, 패딩 20) → 시작 바(.w-start 597×38)
+   카드 영역 = 코스 줄 + 옵션 카드 자리(top 69 ~ 257), 시작 바 = 7번과 같은 높이(261 ~ 299) */
+.w-pane { position: absolute; left: 183px; top: 69px; width: 597px; display: flex; flex-direction: column; gap: 4px; }
+.w-pane-cards { display: flex; gap: 4px; }
+.w-pane .w-opt { height: 188px; justify-content: space-between; }
+.w-opt-note { font-size: 12px; font-weight: 500; line-height: 1.4; letter-spacing: -0.24px; color: var(--gray-200); white-space: nowrap; }
+
+/* 12. 예약 */
+.w-opt--end { width: 320px; }
+.w-opt--sum { flex: 1 0 0; }
+.w-end-val { width: 150px; display: flex; justify-content: center; }
+.w-end-val span { font-family: var(--f-num); font-weight: 300; font-size: 28px; line-height: 44px; letter-spacing: -0.56px; white-space: nowrap; }
+.w-sum { display: flex; flex-direction: column; gap: 6px; }
+.w-sum-main { font-size: 20px; font-weight: 600; line-height: 1.2; letter-spacing: -0.8px; white-space: nowrap; }
+.w-sum-sub { font-size: 14px; font-weight: 500; line-height: 1.4; letter-spacing: -0.56px; color: var(--gray-200); white-space: nowrap; }
+.w-sum-sub.is-on { background: var(--blue-grad); -webkit-background-clip: text; background-clip: text; color: transparent; font-weight: 600; }
+
+/* 13. 위생 관리 (통세척) */
+.w-opt--tub { width: 320px; }
+.w-opt--tip { flex: 1 0 0; }
+.w-tub-count { display: flex; align-items: baseline; gap: 8px; white-space: nowrap; }
+.w-tub-count .g-text { font-family: var(--f-num); font-weight: 300; font-size: 28px; line-height: 1.1; }
+.w-tub-of { font-size: 14px; font-weight: 500; letter-spacing: -0.56px; color: var(--gray-200); }
+.w-tub-bar { width: 100%; }
+.w-tub-bar .w-bar { display: block; width: 100%; height: 14px; }
+.w-tips { display: flex; flex-direction: column; gap: 10px; padding-left: 0; list-style: none; counter-reset: tip; }
+.w-tips li { counter-increment: tip; display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 500; line-height: 1.4; letter-spacing: -0.56px; white-space: nowrap; }
+.w-tips li::before {
+  content: counter(tip); flex: none; width: 20px; height: 20px; border-radius: 50%;
+  display: grid; place-items: center; font-family: var(--f-num); font-size: 12px; color: var(--white); background: var(--blue-grad);
+}
+
+/* 14. 바라봄 진행: 바라봄 카드(9번)처럼 큰 3D 그림 + 쉬운 말 */
+.wr-card {
+  position: absolute; left: 183px; top: 104px; width: 597px; height: 196px;
+  padding: 20px 20px 20px 8px; border-radius: 14px; display: flex; align-items: center; gap: 16px;
+}
+.wr-art { flex: none; width: 150px; height: 156px; display: grid; place-items: center; }
+.wr-art img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.wr-info { flex: 1 0 0; display: flex; flex-direction: column; gap: 10px; }
+.wr-left { display: flex; align-items: baseline; gap: 8px; white-space: nowrap; }
+.wr-left b { font-size: 28px; font-weight: 600; line-height: 1.2; letter-spacing: -1.12px; }
+.wr-left span { font-size: 16px; font-weight: 500; letter-spacing: -0.64px; color: var(--gray-200); }
+.wr-phase { font-size: 16px; font-weight: 500; line-height: 1.4; letter-spacing: -0.64px; color: var(--gray-200); white-space: nowrap; }
+.wr-bar { display: block; width: 100%; height: 14px; }
+.wr-btns { display: flex; gap: 4px; margin-top: 4px; }
+.wr-card.is-done .wr-left b { background: var(--blue-grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.wr-card.is-paused .w-bar-fill { opacity: .55; }

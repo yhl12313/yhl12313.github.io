@@ -3,7 +3,7 @@
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 
-  const TOTAL = 11;
+  const TOTAL = 14;
   const BARE = new URLSearchParams(location.search).has("bare"); // ?bare : 캡처/비교용 (전환기 숨김, 여백 0)
   if (BARE) document.documentElement.classList.add("bare");
   const stage = $("#stage");
@@ -400,8 +400,9 @@
   const ACC = "cubic-bezier(0.4, 0, 1, 1)", DEC = "cubic-bezier(0, 0, 0.2, 1)";
   const wTitle = (scr) => $(scr.id === "s7" ? ".s7-time" : ".ws-title", scr);
   const wTop = (scr) => scr.id === "s7" ? [$(".w-courses", scr)] : [];
-  const wBottom = (scr) => scr.id === "s7" ? [...$$(".w-opt", scr), $(".w-start", scr)] : scr.id === "s8" ? [$(".w-run", scr)] : [];
-  const wCards = (scr) => scr.id === "s9" ? $$(".w-card", scr) : [];
+  const wBottom = (scr) => scr.id === "s7" ? [...$$(".w-opt", scr), $(".w-start", scr)] : scr.id === "s8" ? [$(".w-run", scr)]
+    : (scr.id === "s12" || scr.id === "s13") ? [...$$(".w-opt", scr), $(".w-start", scr)] : [];
+  const wCards = (scr) => scr.id === "s9" ? $$(".w-card", scr) : scr.id === "s14" ? [$(".wr-card", scr)] : [];
   const fadeOutMove = (A, el, y, extra = "") => el && A(el, [{ transform: "none", opacity: 1 }, { transform: `translateY(${y}px) ${extra}`, opacity: 0 }], { duration: W_OUT, easing: ACC });
   const fadeInMove = (A, el, y, extra = "") => el && A(el, [{ transform: `translateY(${y}px) ${extra}`, opacity: 0 }, { transform: "none", opacity: 1 }], { delay: W_IN_DELAY, duration: 700 - W_IN_DELAY, easing: DEC });
   function wTitles(A, from, to) {
@@ -431,6 +432,17 @@
     wTop(to).forEach((el) => fadeInMove(A, el, -12));
     wBottom(to).forEach((el) => fadeInMove(A, el, 12));
   };
+  // 세탁기 메뉴 이동(코스 선택·진행 ↔ 예약 ↔ 위생 관리): 바로봄 안의 다른 화면이라 토글은 그대로,
+  // 제목과 카드만 같은 fade through(위·아래로 사라졌다가 위·아래에서 모이며 나타남)
+  SPECS.toWNav = (from, to, A) => {
+    to.classList.add("is-mode");
+    A($(".w-seg", from), HIDE);
+    wTitles(A, from, to);
+    wTop(from).forEach((el) => fadeOutMove(A, el, -12));
+    wBottom(from).forEach((el) => fadeOutMove(A, el, 12));
+    wTop(to).forEach((el) => fadeInMove(A, el, -12));
+    wBottom(to).forEach((el) => fadeInMove(A, el, 12));
+  };
   function pickSpec(a, b) {
     if (a <= 3 && b === 4) return SPECS.toBarabom;
     if (((a >= 4 && a <= 6) || a === 10 || a === 11) && b === 1) return SPECS.toBarobom;
@@ -439,8 +451,10 @@
     if (a + b === 5 && a * b === 6) return SPECS.swapView;
     if (a === 4 && (b === 5 || b === 6 || b === 10 || b === 11)) return SPECS.toDetail;
     if ((a === 5 || a === 6 || a === 10 || a === 11) && b === 4) return SPECS.toCards;
-    if ((a === 7 || a === 8) && b === 9) return SPECS.toWBarabom;
-    if (a === 9 && (b === 7 || b === 8)) return SPECS.toWBarobom;
+    const WB = [7, 8, 12, 13], WE = [9, 14];
+    if (WB.includes(a) && WE.includes(b)) return SPECS.toWBarabom;
+    if (WE.includes(a) && WB.includes(b)) return SPECS.toWBarobom;
+    if ((a === 12 || a === 13 || b === 12 || b === 13) && WB.includes(a) && WB.includes(b)) return SPECS.toWNav;
     if (a === 7 && b === 8) return SPECS.toRun;
     if (a === 8 && b === 7) return SPECS.toSetup;
     return null;
@@ -949,6 +963,7 @@
     towel:    { name: "타월",       base: 90,  temp: 4, rinse: 2, spin: 8 },
     wool:     { name: "울·섬세",    base: 55,  temp: 1, rinse: 2, spin: 2 },
     bedding:  { name: "이불",       base: 105, temp: 3, rinse: 3, spin: 4 },
+    tub:      { name: "통세척",     base: 80,  temp: 4, rinse: 2, spin: 3 }, // 위생 관리(13)에서만 시작, 코스 줄에는 없음
   };
   const TEMPS = ["냉수", "20°C", "30°C", "40°C", "60°C", "90°C"];
   const NAV_START = { washdry: "세탁&건조 시작", wash: "세탁 시작", dry: "건조 시작" };
@@ -958,6 +973,7 @@
   // 옵션에 따라 소요 시간을 조금씩 바꿈 (기본값이면 Figma 시간 그대로)
   function wTotal(id = W.course, o = W) {
     const c = COURSES[id];
+    if (id === "tub") return c.base; // 통세척은 옵션과 상관없이 1시간 20분
     let m = c.base + (o.rinse - c.rinse) * 12 + (o.temp - c.temp) * 6 + (o.spin - c.spin) * 2;
     if (W.nav === "wash") m = Math.round(m * 0.55);
     if (W.nav === "dry") m = Math.round(m * 0.5);
@@ -1005,13 +1021,14 @@
       i.style.transitionDelay = d > 0 ? `${d}ms` : "0ms";
     });
     prev7 = { course: W.course, total, temp: W.temp, rinse: W.rinse, spin: W.spin };
+    if (typeof resRender === "function" && W.res !== undefined) try { resRender(); } catch (_) {}
     $('[data-w-temp="-1"]', s7).disabled = W.temp === 0;
     $('[data-w-temp="1"]', s7).disabled = W.temp === TEMPS.length - 1;
     $$(".w-rinse button", s7).forEach((b) => { const on = +b.dataset.rinse === W.rinse; b.classList.toggle("is-on", on); b.setAttribute("aria-checked", String(on)); });
     const sp = $(".w-spin", s7);
     $$("i", sp).forEach((i, k) => i.classList.toggle("is-on", k < W.spin));
     sp.setAttribute("aria-valuenow", W.spin);
-    if (!cd) $("[data-w-startlabel]", s7).textContent = busy() ? "변경 사항 적용" : NAV_START[W.nav];
+    if (!cd) $("[data-w-startlabel]", s7).textContent = busy() ? "변경 사항 적용" : W.res ? `${fmtClock(W.res)}에 끝나도록 예약됨 · 누르면 바로 시작` : NAV_START[W.nav];
     $$("[data-w-ctime]", s9).forEach((t) => (t.textContent = fmt(wTotal(t.dataset.wCtime, COURSES[t.dataset.wCtime]))));
     $$(".w-card", s9).forEach((c) => c.classList.toggle("is-on", busy() && c.dataset.course === W.course));
   }
@@ -1041,11 +1058,26 @@
     $("[data-w-phase]", s8).textContent = paused ? "일시정지됨" : ph.label;
     $("[data-w-phaseicon]", s8).style.setProperty("--i", `var(--ic-${(paused ? "w-pause.svg" : ph.icon).slice(0, -4)})`);
     $("[data-w-left]", s8).textContent = r.done ? "세탁이 끝났어요" : `${fmt(r.left)} 남음`;
-    $("[data-w-runtitle]", s8).textContent = `${COURSES[W.course].name} ${W.nav === "dry" ? "건조" : "세탁"}`;
+    $("[data-w-runtitle]", s8).textContent = W.course === "tub" ? "통세척" : `${COURSES[W.course].name} ${W.nav === "dry" ? "건조" : "세탁"}`;
     $("[data-w-pauselabel]", s8).textContent = r.done ? "새 세탁" : r.paused ? "다시 시작" : "일시정지";
     $("[data-w-pauseicon]", s8).style.setProperty("--i", `var(--ic-${r.done ? "w-c-robot-on" : r.paused ? "w-play" : "w-pause"})`);
     run.classList.toggle("is-paused", paused);
     run.classList.toggle("is-done", r.done);
+    // 14. 바라봄 진행: 같은 상태를 쉬운 말로
+    const EASY = { "세탁 중": "옷을 빨고 있어요", "헹굼 중": "헹굼을 하고 있어요", "탈수 중": "물기를 빼고 있어요", "건조 중": "옷을 말리고 있어요" };
+    const s14 = $("#s14");
+    if (s14) {
+      const total = r.total || 1;
+      $("[data-w-bar2]", s14).style.setProperty("--f", (r.done ? 1 : (total - r.left) / total).toFixed(3));
+      $("[data-w-left2]", s14).textContent = r.done ? "다 끝났어요" : fmt(r.left);
+      $("[data-w-leftunit]", s14).textContent = r.done ? "" : "남았어요";
+      $("[data-w-phase2]", s14).textContent = r.done ? "문을 열고 옷을 꺼내 주세요" : paused ? "잠깐 멈춰 있어요" : W.course === "tub" ? "물로 통 안을 깨끗하게 씻고 있어요" : `지금은 ${EASY[ph.label] || "세탁하고 있어요"}`;
+      $("[data-w-easytitle]", s14).textContent = r.done ? "세탁이 끝났어요" : W.course === "tub" ? "통을 씻고 있어요" : W.nav === "dry" ? "건조하고 있어요" : "세탁하고 있어요";
+      $("[data-w-pauselabel2]", s14).textContent = r.done ? "새로 세탁하기" : r.paused ? "다시 시작하기" : "잠깐 멈추기";
+      $("[data-w-pauseicon2]", s14).style.setProperty("--i", `var(--ic-${r.done ? "w-c-robot-on" : r.paused ? "w-play" : "w-pause"})`);
+      $(".wr-card", s14).classList.toggle("is-paused", paused);
+      $(".wr-card", s14).classList.toggle("is-done", r.done);
+    }
     const lk = $("[data-w-lock]", s8);
     lk.setAttribute("aria-pressed", String(r.lock));
     lk.setAttribute("aria-label", r.lock ? "문 잠김 (누르면 해제)" : "문 열림 (누르면 잠금)");
@@ -1080,6 +1112,7 @@
   }, 250);
   function wStart() {
     runAcc = 0;
+    W.res = null; // 바로 시작하면 예약은 취소
     const t = wTotal(), r = W.run;
     if (busy()) { // 진행 중 옵션 변경 → 지난 시간은 유지하고 남은 시간 재계산
       const el = r.total - r.left;
@@ -1114,6 +1147,59 @@
     }, 1000);
   }
   window.addEventListener("hashchange", () => wCancelCountdown());
+  /* ── 12. 예약 / 13. 위생 관리 / 14. 바라봄 진행 ── */
+  const NOW_MIN = 9 * 60 + 41; // 화면 시계 09:41 기준
+  function fmtClock(m) { m = ((m % 1440) + 1440) % 1440; const h = Math.floor(m / 60), mm = String(m % 60).padStart(2, "0"); return `${h < 12 ? "오전" : "오후"} ${h % 12 || 12}:${mm}`; }
+  const s12 = $("#s12"), s13 = $("#s13");
+  W.res = null;
+  let resEnd = 18 * 60 + 30; // 기본: 오후 6:30에 끝나게
+  const resMin = () => Math.ceil((NOW_MIN + wTotal()) / 30) * 30; // 지금 시작해도 끝나는 가장 빠른 시간
+  function resRender() {
+    if (!s12) return;
+    const t = wTotal(), lo = resMin(), hi = lo + 24 * 60 - 30;
+    resEnd = Math.max(lo, Math.min(hi, resEnd));
+    rollText($("[data-w-endval]", s12), fmtClock(resEnd), 0);
+    $('[data-w-end="-1"]', s12).disabled = resEnd <= lo;
+    $('[data-w-end="1"]', s12).disabled = resEnd >= hi;
+    $("[data-w-endnote]", s12).textContent = resEnd >= 24 * 60 || resEnd < NOW_MIN ? "내일 끝나요 · 30분 단위로 바꿀 수 있어요" : "오늘 끝나요 · 30분 단위로 바꿀 수 있어요";
+    $("[data-w-ressum]", s12).textContent = `${COURSES[W.course].name} · ${fmt(t)}`;
+    $("[data-w-resstart]", s12).textContent = `${fmtClock(resEnd - t)}에 시작해요`;
+    const st = $("[data-w-resstate]", s12);
+    st.textContent = W.res ? `${fmtClock(W.res)}에 끝나도록 예약했어요` : "아직 예약하지 않았어요";
+    st.classList.toggle("is-on", !!W.res);
+    $("[data-w-reslabel]", s12).textContent = W.res === resEnd ? "예약 취소" : W.res ? "이 시간으로 바꾸기" : "예약하기";
+  }
+  function wNavSync() { // 12·13번은 자기 메뉴가 늘 선택, 나머지는 현재 세탁 방식(세탁&건조/세탁/건조)
+    $$(".ws").forEach((s) => {
+      const on = s.id === "s12" ? "timer" : s.id === "s13" ? "hygiene" : W.nav;
+      $$(".w-nav-item", s).forEach((b) => b.classList.toggle("is-on", b.dataset.wnav === on));
+    });
+  }
+  function tubRender() {
+    if (!s13) return;
+    const n = 28, every = 30;
+    $("[data-w-tubn]", s13).textContent = n;
+    $("[data-w-tubbar]", s13).style.setProperty("--f", (n / every).toFixed(3));
+  }
+  document.addEventListener("click", (e) => {
+    const scr = e.target.closest(".ws");
+    if (!scr) return;
+    const en = e.target.closest("[data-w-end]");
+    if (en) { resEnd += 30 * +en.dataset.wEnd; resRender(); return; }
+    if (e.target.closest("[data-w-reserve]")) {
+      if (W.res === resEnd) { W.res = null; toast(scr, "예약을 취소했어요"); }
+      else { W.res = resEnd; toast(scr, `${fmtClock(resEnd)}에 끝나도록 예약했어요`); }
+      resRender(); wRender7();
+      return;
+    }
+    if (e.target.closest("[data-w-tub]")) {
+      wPickCourse("tub");
+      wStart();
+      toast(s8, "통세척을 시작했어요");
+      return;
+    }
+  });
+  wNavSync(); resRender(); tubRender();
   function wSetSpin(v) { wCancelCountdown(); W.spin = Math.max(1, Math.min(10, Math.round(v))); wRender7(); }
 
   document.addEventListener("click", (e) => {
@@ -1123,17 +1209,20 @@
     const seg = e.target.closest(".w-seg-item");
     if (seg) {
       const box = seg.parentElement, home = box.dataset.wMode;
-      if (seg.dataset.val !== home) go(seg.dataset.val === "barabom" ? 9 : busy() ? 8 : 7); // 알약 이동은 전환(toWBarabom/toWBarobom) 안에서 함께
+      // 바라봄: 세탁 중이면 쉬운 진행 화면(14), 아니면 코스 카드(9) / 바로봄: 세탁 중이면 진행(8), 아니면 코스 선택(7)
+      if (seg.dataset.val !== home) go(seg.dataset.val === "barabom" ? (busy() ? 14 : 9) : busy() ? 8 : 7); // 알약 이동은 전환 안에서 함께
       return;
     }
     const nav = e.target.closest(".w-nav-item");
     if (nav) {
       const v = nav.dataset.wnav;
-      if (v === "timer" || v === "hygiene") { toast(scr, `${nav.textContent.trim()} 화면은 시안에 없어요`); return; }
+      if (v === "timer") { if (n !== 12) go(12); return; }
+      if (v === "hygiene") { if (n !== 13) go(13); return; }
       W.nav = v;
-      $$(".w-nav-item").forEach((b) => b.classList.toggle("is-on", b.dataset.wnav === v));
-      wRender7();
-      if (n === 8 && !busy()) go(7);
+      wNavSync();
+      wRender7(); resRender();
+      if (n === 12 || n === 13) go(busy() ? 8 : 7);
+      else if (n === 8 && !busy()) go(7);
       return;
     }
     if (cd && !e.target.closest("[data-w-start]")) wCancelCountdown("설정이 바뀌어 시작을 취소했어요");
@@ -1151,11 +1240,11 @@
     if (e.target.closest("[data-w-start]")) { busy() ? wStart() : wCountdown(); return; }
     if (e.target.closest("[data-w-pause]")) {
       const r = W.run;
-      if (r.done) { r.started = false; r.done = false; wRender7(); go(7); return; }
+      if (r.done) { r.started = false; r.done = false; if (W.course === "tub") wPickCourse("robot"); wRender7(); go(n === 14 ? 9 : 7); return; }
       r.started = true; // #s8 직접 진입(Figma 상태)에서도 진행
       r.paused = !r.paused;
       wRender7(); wRender8();
-      toast(s8, r.paused ? "일시정지했어요" : "다시 시작했어요");
+      toast(scr, r.paused ? "일시정지했어요" : "다시 시작했어요");
       return;
     }
     if (e.target.closest("[data-w-lock]")) {
