@@ -319,7 +319,7 @@
       const sp = $(".space", from); if (sp) A(sp, LATE_OUT);
       const u = $(".utility", from); if (u) A(u, DROP_OUT(120));
     }
-    A($(".bb-guide", to), GUIDE_IN);
+    A($(".bb-guide", to), [{ transform: "translateY(-8px)", opacity: 0 }, { transform: "none", opacity: 1 }], { delay: 300, duration: 400, easing: "cubic-bezier(0, 0, 0.2, 1)" }); // 앞 요소가 빠진 뒤에 나타남(겹침 없음)
     const c = $$(".bb-card", to);
     groupIn(A, [c[0], c[1]], -1);
     groupIn(A, [c[2], c[3]], 1);
@@ -333,12 +333,12 @@
       const c = $$(".bb-card", from);
       groupOut(A, [c[0], c[1]], -1);
       groupOut(A, [c[2], c[3]], 1);
-      A($(".bb-guide", from), GUIDE_OUT);
+      A($(".bb-guide", from), [{ transform: "none", opacity: 1 }, { transform: "translateY(-8px)", opacity: 0 }], { duration: 250, easing: "cubic-bezier(0.4, 0, 1, 1)" }); // 먼저 다 사라짐
     } else {
       const cards = $(".bb-cards", from), panel = $(".bb-panel", from);
       if (cards) A(cards, SLIDE_OUT(cards, -1));
       if (panel) A(panel, SLIDE_OUT(panel, 1));
-      A($(".bb-guide", from), GUIDE_OUT);
+      A($(".bb-guide", from), [{ transform: "none", opacity: 1 }, { transform: "translateY(-8px)", opacity: 0 }], { duration: 250, easing: "cubic-bezier(0.4, 0, 1, 1)" }); // 먼저 다 사라짐
     }
     const [lc, rc] = $$(".s1-row > .col-220", to);
     A($(".s1-space", to), EARLY_IN);
@@ -365,29 +365,48 @@
     requestAnimationFrame(() => requestAnimationFrame(() => syncPill(seg, false, target)));
     setTimeout(() => items.forEach((b) => b.classList.toggle("is-on", b === target)), ms / 2 + 33);
   }
+  /* 세탁기 바로봄(7·8) ↔ 바라봄(9): Material Design "fade through"를 바탕으로 위아래로 열리고 닫히는 전환 (0.7초)
+     - 레퍼런스: Material motion system — 나가는 요소가 먼저 사라진 뒤, 들어오는 요소가 92%→100%로 커지며 나타남
+     - 바로봄→바라봄(열림): 코스 줄은 위로, 옵션 카드·시작 버튼(진행 카드)은 아래로 12px 벌어지며 사라짐(0~0.25초, 가속)
+                          → 바라봄 코스 카드가 가운데에서 92%→100% 커지며 나타남(0.25~0.7초, 감속)
+     - 바라봄→바로봄(닫힘): 카드가 96%로 작아지며 사라짐 → 위·아래에서 가운데로 모이며 나타남
+     - 제목은 겹치지 않게: 이전 제목이 다 사라진 뒤(0.25초) 새 제목이 나타남
+     - 투명도는 유리 요소 하나하나에 직접 적용(묶음 전체에 걸면 안쪽 유리가 배경을 흐리지 못해 모양이 달라 보임) */
+  const W_OUT = 250, W_IN_DELAY = 260;
+  const ACC = "cubic-bezier(0.4, 0, 1, 1)", DEC = "cubic-bezier(0, 0, 0.2, 1)";
   const wTitle = (scr) => $(scr.id === "s7" ? ".s7-time" : ".ws-title", scr);
-  const wBody = (scr) => scr.id === "s7" ? [$(".w-courses", scr), $(".s7-cards", scr), $(".w-start", scr)] : scr.id === "s8" ? [$(".w-run", scr)] : [$(".w-cards", scr)];
-  const W_HIDE_L = 640; // 바로봄 내용이 사이드 메뉴(폭 154) 뒤로 완전히 숨는 거리 (오른쪽 끝 780 → 140)
-  const W_CARDS_R = 641; // 바라봄 카드 줄이 화면 오른쪽 밖(첫 카드 183 → 824)에서 들어오는 거리
+  const wTop = (scr) => scr.id === "s7" ? [$(".w-courses", scr)] : [];
+  const wBottom = (scr) => scr.id === "s7" ? [...$$(".w-opt", scr), $(".w-start", scr)] : scr.id === "s8" ? [$(".w-run", scr)] : [];
+  const wCards = (scr) => scr.id === "s9" ? $$(".w-card", scr) : [];
+  const fadeOutMove = (A, el, y, extra = "") => el && A(el, [{ transform: "none", opacity: 1 }, { transform: `translateY(${y}px) ${extra}`, opacity: 0 }], { duration: W_OUT, easing: ACC });
+  const fadeInMove = (A, el, y, extra = "") => el && A(el, [{ transform: `translateY(${y}px) ${extra}`, opacity: 0 }, { transform: "none", opacity: 1 }], { delay: W_IN_DELAY, duration: 700 - W_IN_DELAY, easing: DEC });
+  function wTitles(A, from, to) {
+    const a = wTitle(from), b = wTitle(to);
+    if (a) A(a, [{ opacity: 1 }, { opacity: 0 }], { duration: 200, easing: ACC });
+    if (b) A(b, [{ opacity: 0, transform: "translateY(4px)" }, { opacity: 1, transform: "none" }], { delay: W_IN_DELAY + 40, duration: 700 - W_IN_DELAY - 40, easing: DEC });
+  }
   SPECS.toWBarabom = (from, to, A) => {
-    to.classList.add("is-mode"); // 들어오는 화면의 사이드 메뉴를 처음부터 위에 → 내용이 메뉴 뒤로 지나감
+    to.classList.add("is-mode"); // 사이드 메뉴·헤더는 고정
     A($(".w-seg", from), HIDE);
     wSlidePill(to, "barobom");
-    A(wTitle(from), GUIDE_OUT);
-    A(wTitle(to), GUIDE_IN);
-    wBody(from).forEach((el) => el && A(el, [{ transform: "none" }, { transform: TX(-W_HIDE_L) }]));
-    wBody(to).forEach((el) => el && A(el, [{ transform: TX(W_CARDS_R) }, { transform: "none" }]));
+    wTitles(A, from, to);
+    wTop(from).forEach((el) => fadeOutMove(A, el, -12));
+    wBottom(from).forEach((el) => fadeOutMove(A, el, 12));
+    const cards = wCards(to), row = $(".w-cards", to);
+    const ox = row ? row.offsetWidth / 2 + row.scrollLeft : 0;
+    cards.forEach((el) => { el.style.transformOrigin = `${ox - el.offsetLeft}px 50%`; fadeInMove(A, el, 0, "scale(0.92)"); }); // 줄 가운데를 기준으로 커짐
   };
   SPECS.toWBarobom = (from, to, A) => {
     to.classList.add("is-mode");
     A($(".w-seg", from), HIDE);
     wSlidePill(to, "barabom");
-    A(wTitle(from), GUIDE_OUT);
-    A(wTitle(to), GUIDE_IN);
-    wBody(from).forEach((el) => el && A(el, [{ transform: "none" }, { transform: TX(W_CARDS_R) }]));
-    wBody(to).forEach((el) => el && A(el, [{ transform: TX(-W_HIDE_L) }, { transform: "none" }]));
+    wTitles(A, from, to);
+    const cards = wCards(from), row = $(".w-cards", from);
+    const ox = row ? row.offsetWidth / 2 + row.scrollLeft : 0;
+    cards.forEach((el) => { el.style.transformOrigin = `${ox - el.offsetLeft}px 50%`; fadeOutMove(A, el, 0, "scale(0.96)"); });
+    wTop(to).forEach((el) => fadeInMove(A, el, -12));
+    wBottom(to).forEach((el) => fadeInMove(A, el, 12));
   };
-
   function pickSpec(a, b) {
     if (a <= 3 && b === 4) return SPECS.toBarabom;
     if (a >= 4 && a <= 6 && b === 1) return SPECS.toBarobom;
