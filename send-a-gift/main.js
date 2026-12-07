@@ -44,3 +44,30 @@ backToTop.addEventListener('click', event => {
 
 window.addEventListener('wheel', cancelTopScroll, { passive: true });
 window.addEventListener('touchstart', cancelTopScroll, { passive: true });
+
+
+const footer = backToTop.closest('footer');
+let buttonFrame = 0;
+
+function updateTopButton() {
+  const viewportHeight = document.documentElement.clientHeight;
+  const dockOffset = parseFloat(getComputedStyle(footer).getPropertyValue('--top-button-offset'));
+  const viewportInset = parseFloat(getComputedStyle(backToTop).getPropertyValue('--top-button-edge'));
+  const floatingTop = viewportHeight - viewportInset - backToTop.offsetHeight;
+  const dockTop = footer.getBoundingClientRect().top - dockOffset;
+
+  backToTop.classList.toggle('is-visible', pageTop.getBoundingClientRect().bottom <= 0);
+  backToTop.classList.toggle('is-docked', dockTop <= floatingTop);
+  buttonFrame = 0;
+}
+
+function scheduleTopButton() {
+  if (!buttonFrame) buttonFrame = requestAnimationFrame(updateTopButton);
+}
+
+window.addEventListener('scroll', scheduleTopButton, { passive: true });
+window.addEventListener('resize', scheduleTopButton);
+const layoutObserver = new ResizeObserver(scheduleTopButton);
+layoutObserver.observe(pageTop);
+layoutObserver.observe(document.querySelector('main'));
+updateTopButton();

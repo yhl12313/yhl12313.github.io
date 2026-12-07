@@ -64,3 +64,59 @@
   .up { display: grid; width: 36px; height: 36px; top: -56px; right: 20px; }
   .up svg { width: 18px; height: 18px; }
 }
+
+/* Footer spacing and the floating button's landing position. */
+footer {
+  --top-button-offset: 80px;
+  --top-button-inset: 40px;
+  padding: 40px;
+}
+.links { align-items: start; }
+.links strong { white-space: nowrap; }
+.links nav {
+  grid-template-columns: repeat(2, 90px);
+  grid-template-rows: repeat(2, auto);
+  gap: 4px 25px;
+  margin: 0 auto 0 clamp(24px, calc(100vw - 1135px), 184px);
+}
+.contact { width: 325px; max-width: 32%; gap: 12px; align-items: start; }
+.contact > div { display: grid; gap: 4px; }
+.contact > div:first-child { width: 90px; }
+.contact > div:last-child { white-space: nowrap; }
+.wordmark { margin: 64px 0 44px; aspect-ratio: 1360 / 128.69; }
+.bottom { align-items: start; }
+
+.up {
+  --top-button-edge: 32px;
+  z-index: 2;
+  position: fixed;
+  top: auto;
+  bottom: var(--top-button-edge);
+  right: var(--top-button-inset);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 160ms ease, visibility 160ms;
+}
+.up.is-visible { opacity: 1; visibility: visible; }
+.up.is-docked { position: absolute; top: calc(-1 * var(--top-button-offset)); bottom: auto; }
+
+@media (min-width: 701px) {
+  .bar nav { font-weight: 400; }
+}
+@media (max-width: 700px) {
+  footer { --top-button-offset: 56px; --top-button-inset: 20px; padding: 20px; }
+  .links {
+    grid-template-columns: repeat(2, 90px);
+    justify-content: space-between;
+    gap: 20px 0;
+    max-width: 268px;
+  }
+  .links nav, .contact { margin: 0; width: 90px; max-width: none; }
+  .contact > div { gap: 8px; }
+  .wordmark { margin: 44px 0 16.4px; }
+  .bottom { align-items: center; }
+  .up { --top-button-edge: 20px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .up { transition: none; }
+}
