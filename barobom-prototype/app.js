@@ -221,16 +221,31 @@
       A(lc, SLIDE_IN(lc, -1));
       A(rc, SLIDE_IN(rc, 1));
     },
-    // 3D ↔ 평면: 넘기는 카드처럼 두 그림이 같은 거리·같은 속도로 함께 이동 (서로 엇갈리지 않음).
-    // 3D→평면은 왼쪽으로(토글 알약이 오른쪽으로 가는 방향과 반대로 내용이 밀림), 평면→3D는 오른쪽으로. 패널 고정.
+    /* 3D ↔ 평면 (0.7초, 애니메이션 12원칙 적용)
+       3D → 평면: 3D 집이 왼쪽으로 빠져나가고, 평면도가 왼쪽에서 나타나 오른쪽으로 미끄러져 제자리에 놓임. 평면 → 3D는 좌우를 뒤집은 역방향.
+       - 예비 동작(Anticipation): 나가기 전 반대쪽(오른쪽)으로 10px 살짝 물러섰다 출발
+       - 천천히 시작·천천히 멈춤(Slow in & out): 나가는 그림은 ease-in(점점 빨라짐), 들어오는 그림은 ease-out(점점 느려짐)
+       - 겹치는 동작(Overlapping action): 나가는 그림이 거의 빠졌을 때(0.3초) 들어오는 그림이 출발 → 0.08초 겹침
+       - 후속 동작(Follow-through & settle): 들어온 그림이 목표를 8px 지나쳤다가 되돌아와 정착
+       - 타이밍(Timing): 나감 0.38초 / 들어옴 0.4초, 합계 0.7초
+       - 과장 최소화: 이동 거리는 360px, 화면 바깥쪽 끝 구간에서만 짧게 사라지고 나타남 */
     swapView(from, to, A) {
       const a = $(".space", from), b = $(".space", to);
-      const dir = from.id === "s2" ? -1 : 1; // -1: 왼쪽으로 넘김
-      // 화면 끝까지(약 1300px) 0.7초에 보내면 너무 빨라 끊겨 보임 → 560px만 이동하고, 바깥쪽 끝에서만 짧게 사라지고 나타남
-      const d = 560;
-      A(a, [{ transform: "none", opacity: 1 }, { transform: TX(dir * d * 0.45), opacity: 1, offset: 0.45 }, { transform: TX(dir * d), opacity: 0 }]);
-      A(b, [{ transform: TX(-dir * d), opacity: 0 }, { transform: TX(-dir * d * 0.45), opacity: 1, offset: 0.55 }, { transform: "none", opacity: 1 }]);
-      A($(".panel", from), HIDE);
+      const s = from.id === "s2" ? -1 : 1; // 3D→평면: 왼쪽으로 나가고 왼쪽에서 들어옴(-1), 평면→3D: 오른쪽(+1)
+      const d = 360, ANT = 10, OVER = 8;
+      const IN_EASE = "cubic-bezier(0.55, 0, 1, 0.45)", OUT_EASE = "cubic-bezier(0, 0.55, 0.45, 1)", SETTLE = "cubic-bezier(0.37, 0, 0.63, 1)";
+      A(a, [
+        { transform: "none", opacity: 1, easing: SETTLE },
+        { transform: TX(-s * ANT), opacity: 1, offset: 0.18, easing: IN_EASE },        // 예비 동작
+        { transform: TX(s * d * 0.6), opacity: 1, offset: 0.7, easing: "linear" },
+        { transform: TX(s * d), opacity: 0 }
+      ], { duration: 380, easing: "linear" });
+      A(b, [
+        { transform: TX(s * d), opacity: 0, easing: OUT_EASE },
+        { transform: TX(s * d * 0.55), opacity: 1, offset: 0.2, easing: OUT_EASE },
+        { transform: TX(-s * OVER), opacity: 1, offset: 0.78, easing: SETTLE },      // 목표를 살짝 지나침
+        { transform: "none", opacity: 1 }                                             // 되돌아와 정착
+      ], { delay: 300, duration: 400, easing: "linear" });      A($(".panel", from), HIDE);
       const seg = $('.panel [data-seg="view"]', to);
       syncPill(seg, true, $(`.seg-item[data-val="${from.id === "s2" ? "3d" : "plan"}"]`, seg));
       requestAnimationFrame(() => requestAnimationFrame(() => syncPill(seg)));
@@ -411,7 +426,7 @@
       // 이동은 모두 ease-in-out 0.8초 안에 끝나게: 순차 지연은 짧게 줄이고(최대 ~115ms) 그만큼 길이를 줄여 끝나는 시점을 맞춤
       let t = { duration: DUR, easing: EASE, fill: "both", ...o };
       const total = spec.dur || DUR; // 모든 전환 0.7초 (순차 지연이 있으면 그만큼 짧게 해서 0.7초에 함께 끝남)
-      if (!RM.matches) { const d = o.delay || 0; t = { ...t, delay: d, duration: total - d, easing: EASE }; }
+      if (!RM.matches) { const d = o.delay || 0; t = { ...t, delay: d, duration: o.duration || total - d, easing: o.easing || EASE }; }
       anims.push([el, el.animate(kf, t)]);
     };
     if (RM.matches) A(to, [{ opacity: 0 }, { opacity: 1 }], { duration: 150, easing: "linear" });
