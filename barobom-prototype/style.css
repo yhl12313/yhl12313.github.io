@@ -253,8 +253,9 @@ img { display: block; }
 }
 .panel-head { width: 409px; display: flex; align-items: flex-start; justify-content: space-between; }
 .panel-title { white-space: nowrap; }
-.panel[data-title="lg"] .panel-title { font-size: 32px; font-weight: 600; line-height: 1.2; letter-spacing: -1.28px; }
-.panel[data-title="md"] .panel-title { font-family: "Noto Sans KR", var(--f-kr); font-size: 24px; font-weight: 500; line-height: 1.4; }
+/* 방 이름(거실·침실·주방) 제목: 3D·평면 화면 모두 28px로 통일 */
+.panel .panel-title { font-size: 28px; font-weight: 600; line-height: 1.2; letter-spacing: -1.12px; }
+
 
 .ctrl { width: 407px; display: flex; flex-direction: column; gap: 8px; }
 .ctrl-head { height: 48px; display: flex; align-items: center; justify-content: space-between; }
