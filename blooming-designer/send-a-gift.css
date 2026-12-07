@@ -107,6 +107,18 @@ h1, h2, h3, p { margin: 0; }
 .copy { font-weight: 500; font-size: var(--detail-ko); line-height: 1.6; letter-spacing: -.04em; }
 .copy h2 { color: #bbb; font-size: var(--detail-label); font-weight: 500; letter-spacing: -.02em; margin-bottom: calc(32 * var(--u)); }
 .copy p, .web-copy { white-space: nowrap; }
+.copy .body-copy-reveal {
+  opacity: 0;
+  transform: translateY(18px);
+}
+.copy .body-copy-visible {
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity 500ms ease, transform 500ms cubic-bezier(.22, 1, .36, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .copy .body-copy-reveal { opacity: 1; transform: none; transition: none; }
+}
 .copy .en { color: #bbb; font-size: var(--detail-en); letter-spacing: -.02em; margin-top: calc(24 * var(--u)); }
 .strategy-row { display: grid; grid-template-columns: calc(610 * var(--u)) 1fr; }
 .strategy h3 { font-size: var(--detail-title); font-weight: 700; line-height: 1.3; }
