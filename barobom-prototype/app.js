@@ -413,6 +413,7 @@
   SPECS.toWBarabom = (from, to, A) => {
     to.classList.add("is-mode"); // 사이드 메뉴·헤더는 고정
     A($(".w-seg", from), HIDE);
+    A($(".w-side", from), HIDE); // 나가는 화면의 사이드바(선택 표시 포함)가 새 반투명 사이드바 밑에 비쳐 파란 잔상이 남지 않도록
     wSlidePill(to, "barobom");
     wTitles(A, from, to);
     wTop(from).forEach((el) => fadeOutMove(A, el, -12));
@@ -424,6 +425,7 @@
   SPECS.toWBarobom = (from, to, A) => {
     to.classList.add("is-mode");
     A($(".w-seg", from), HIDE);
+    A($(".w-side", from), HIDE); // 나가는 화면의 사이드바(선택 표시 포함)가 새 반투명 사이드바 밑에 비쳐 파란 잔상이 남지 않도록
     wSlidePill(to, "barabom");
     wTitles(A, from, to);
     const cards = wCards(from), row = $(".w-cards", from);
@@ -437,6 +439,7 @@
   SPECS.toWNav = (from, to, A) => {
     to.classList.add("is-mode");
     A($(".w-seg", from), HIDE);
+    A($(".w-side", from), HIDE); // 나가는 화면의 사이드바(선택 표시 포함)가 새 반투명 사이드바 밑에 비쳐 파란 잔상이 남지 않도록
     wTitles(A, from, to);
     wTop(from).forEach((el) => fadeOutMove(A, el, -12));
     wBottom(from).forEach((el) => fadeOutMove(A, el, 12));
