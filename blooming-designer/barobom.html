@@ -1,33 +1,25 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>바로봄 — 이승연</title><link rel="icon" type="image/png" sizes="48x48" href="favicon-v3.png"><link rel="preload" href="assets/barobom/barobom-asta-sans-500.woff2?v=2" as="font" type="font/woff2" crossorigin><link rel="preload" as="image" href="barobom-hero-1280.webp" imagesrcset="barobom-hero-480.webp 480w, barobom-hero-800.webp 800w, barobom-hero-1280.webp 1280w, barobom-hero-1920.webp 1920w, barobom-hero-2560.webp 2560w" imagesizes="100vw"><link rel="stylesheet" href="barobom-layout-v8.css"><link rel="stylesheet" href="portfolio-footer-figma.css"><link rel="stylesheet" href="barobom-type-grid.css"><link rel="stylesheet" href="barobom-source-sync-v4.css"><link rel="stylesheet" href="barobom-persona-section2.css"><link rel="stylesheet" href="detail-top-motion-v1.css"><script src="barobom-persona-v4.js" defer></script><link rel="stylesheet" href="barobom-dec6.css">
 <style>
   .bb-canvas .bb-washer-copy {
-    font: 500 1rem/1.6 'Asta Sans', 'Noto Sans KR', sans-serif;
+    font: 500 var(--detail-ko)/1.6 'Asta Sans', 'Noto Sans KR', sans-serif;
     gap: 1.5em;
   }
   .bb-washer-copy p[lang="ko"] {
     color: #000;
-    font-size: .875em;
+    font-size: var(--detail-ko);
     letter-spacing: -.04em;
   }
   .bb-washer-copy p[lang="en"] {
     color: #bbb;
-    font-size: .75em;
+    font-size: var(--detail-en);
     letter-spacing: -.02em;
   }
   .bb-washer-copy span {
     white-space: nowrap;
   }
   @media (max-width: 1023px) {
-    .bb-washer-comparison,
-    .bb-washer-description {
-      container-type: inline-size;
-    }
-    .bb-canvas .bb-washer-copy {
-      font-size: min(16px, 3.8cqw);
-    }
-    .bb-washer-description .bb-washer-copy {
-      font-size: min(16px, 4.3cqw);
-    }
+    .bb-washer-copy span { white-space: normal; }
+    .bb-washer-copy br { display: none; }
   }
 </style>
 <link rel="stylesheet" href="barobom-section2-system.css">
