@@ -165,7 +165,6 @@ img { display: block; }
 .climate p { display: flex; gap: 8px; align-items: center; }
 .climate b { font-weight: 600; line-height: 1.2; letter-spacing: -0.8px; }
 .climate span { font-family: var(--f-num); font-weight: 300; line-height: 1.4; letter-spacing: -0.4px; }
-.home-info[data-trim] .climate span { line-height: 1.15; text-box: trim-both cap alphabetic; }
 
 /* ───────────── Screen 1 ───────────── */
 .s1-body { position: absolute; left: 20px; top: 110px; width: 1241px; display: flex; flex-direction: column; gap: 32px; align-items: flex-start; }
