@@ -1,6 +1,27 @@
-(()=>{
-  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const vids=document.querySelectorAll('.bb-video');
-  const io=new IntersectionObserver(es=>{for(const e of es){const v=e.target;if(e.isIntersecting){if(!v.src){v.src=v.dataset.src}if(!reduce)v.play().catch(()=>{})}else v.pause()}},{rootMargin:'200px 0px'});
-  vids.forEach(v=>io.observe(v));
+(() => {
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+
+  function updatePlayback(entries, minimumRatio) {
+    for (const entry of entries) {
+      const video = entry.target;
+      if (!entry.isIntersecting || entry.intersectionRatio < minimumRatio) {
+        video.pause();
+        continue;
+      }
+      if (!video.getAttribute('src')) video.src = video.dataset.src;
+      if (!reducedMotion.matches) video.play().catch(() => {});
+    }
+  }
+
+  const nearby = new IntersectionObserver(entries => updatePlayback(entries, 0), {
+    rootMargin: '200px 0px'
+  });
+  const visible = new IntersectionObserver(entries => updatePlayback(entries, 0.01), {
+    threshold: 0.01
+  });
+
+  document.querySelectorAll('.bb-video').forEach(video => {
+    const observer = video.closest('.bb-washer-video-stage, .bb-closing-stage') ? visible : nearby;
+    observer.observe(video);
+  });
 })();
