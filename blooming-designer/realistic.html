@@ -1,4 +1,4 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="description" content="빛과 그림자, 질감이 전달하는 에너지를 탐구한 이미지 에세이 Realistic — 이승연."><title>Realistic — 이승연</title><link rel="stylesheet" href="realistic.5e11dfa2c16b.css"><link rel="stylesheet" href="portfolio-footer-figma.css"><link rel="preload" as="font" type="font/woff2" href="assets/realistic-asta.woff2" crossorigin><script src="realistic-type-responsive.js" defer></script><link rel="stylesheet" href="detail-english.a7de4d8fa7a8.css"><link rel="icon" type="image/png" sizes="48x48" href="favicon-v3.png"><link rel="stylesheet" href="detail-link-motion-v1.css"><link rel="stylesheet" href="detail-top-motion-v1.css"><style>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="description" content="빛과 그림자, 질감이 전달하는 에너지를 탐구한 이미지 에세이 Realistic — 이승연."><title>Realistic — 이승연</title><link rel="stylesheet" href="realistic.5e11dfa2c16b.css"><link rel="stylesheet" href="portfolio-footer-figma.css"><link rel="preload" as="font" type="font/woff2" href="assets/realistic-asta.woff2" crossorigin><script src="realistic-type-viewport.js" defer></script><link rel="stylesheet" href="detail-english.a7de4d8fa7a8.css"><link rel="icon" type="image/png" sizes="48x48" href="favicon-v3.png"><link rel="stylesheet" href="detail-link-motion-v1.css"><link rel="stylesheet" href="detail-top-motion-v1.css"><style>
 .realistic-detail .prototype-link:is(:hover, :focus-visible) .detail-proto-arrow {
   animation: detail-arrow-float 1.2s ease-in-out infinite;
 }
@@ -32,6 +32,19 @@
     height: 1.3em;
     flex: none;
     letter-spacing: var(--type-spacing, 2.69em);
+  }
+}
+@media (min-width: 601px) {
+  .realistic-detail .type-poster [data-type-line="caption"] {
+    display: flex;
+    letter-spacing: normal;
+    column-gap: calc((100% - 5em) / 4 * var(--type-spread, 1));
+  }
+  .type-poster [data-type-line="caption"] > span {
+    flex: 0 0 1em;
+  }
+  .type-poster [data-type-line="caption"] > span + span {
+    margin-inline-start: min(0px, var(--type-spacing, 0px));
   }
 }
 @media (max-width: 600px) {
