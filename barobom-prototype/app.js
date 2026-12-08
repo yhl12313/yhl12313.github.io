@@ -1205,6 +1205,8 @@
     if (dt && !dt.disabled) { W.dry.time = Math.max(20, Math.min(240, W.dry.time + 10 * +dt.dataset.dtime)); wRender7(); return; }
     const dw = e.target.closest("[data-dwrinkle]");
     if (dw) { W.dry.wrinkle = dw.dataset.dwrinkle === "1"; wRender7(); if (W.dry.wrinkle) toast(s7, "건조가 끝나도 3시간 동안 5분마다 돌려 줄게요"); return; }
+    const wb = e.target.closest(".w-wd-bars i");
+    if (wb) { W.dry.level = [...wb.parentNode.children].indexOf(wb) + 1; wRender7(); return; }
     if (e.target.closest("[data-wd]")) { W.dry.level = W.dry.level % 4 + 1; wRender7(); return; }
   });
   /* ── 12. 예약 / 13. 위생 관리 / 14. 바라봄 진행 ── */

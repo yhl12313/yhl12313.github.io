@@ -928,3 +928,7 @@ img { display: block; }
 #s7 .w-level-bars, #s7 .w-wd-bars { display: flex; width: 100%; }
 #s7 .w-opt--dtime.is-auto .w-dtime-val span { font-size: 15px; }
 #s7 .w-level-bars button:disabled { opacity: .45; visibility: visible; display: block; }
+/* 건조 단계: 글자 없이 막대(수치)만 — 탈수 막대와 같은 높이 */
+#s7 .w-level-val, #s7 .w-wd .g-text { display: none; }
+#s7 .w-level-bars button, #s7 .w-wd-bars i { height: 28px; border-radius: 3px; }
+#s7 .w-wd-bars i { cursor: pointer; }
