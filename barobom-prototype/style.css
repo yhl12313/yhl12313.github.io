@@ -940,3 +940,7 @@ img { display: block; }
 @supports (text-box: trim-both cap alphabetic) {
   .ws .w-course span { position: static; top: auto; text-box: trim-both cap alphabetic; }
 }
+
+/* 선택된 코스 글자(그라데이션 background-clip:text)가 text-box 트림된 상자 밖에서 잘리던 문제:
+   위아래 여백만큼 배경 칠 영역을 넓히고 같은 양을 음수 마진으로 상쇄 → 위치는 그대로, 글자 전체에 그라데이션 */
+.ws .w-course.is-on span { padding-block: 0.4em; margin-block: -0.4em; }
