@@ -932,3 +932,6 @@ img { display: block; }
 #s7 .w-level-val, #s7 .w-wd .g-text { display: none; }
 #s7 .w-level-bars button, #s7 .w-wd-bars i { height: 28px; border-radius: 3px; }
 #s7 .w-wd-bars i { cursor: pointer; }
+/* 큰 수치(80%): Figma 2026_1207 원본 자간 — 앞자리 -6%(-9.6), 마지막 자리 -3%(-4.8), 단위 -4%
+   CSS는 모든 글자에 같은 자간이 붙으므로 마지막 자리 뒤 여백을 +4.8로 되돌려 단위(%)와의 간격을 원본과 맞춤 */
+.bb-big-num { margin-right: 4.8px; }
