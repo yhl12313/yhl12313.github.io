@@ -850,3 +850,48 @@ img { display: block; }
   clip-path: inset(0 calc((1 - var(--f)) * 100%) 0 0);
   transition: clip-path 600ms linear;
 }
+
+/* ───────────── 7번: 세탁&건조 / 세탁 / 건조 화면 구분 (사이드 메뉴 선택에 따라 #s7[data-nav]) ─────────────
+   세탁&건조(기본) = 세탁 코스 + 수온·헹굼·탈수 (Figma 원본)
+   세탁           = 세탁 코스 + 수온·헹굼·탈수 + 세제(자동 투입 양)  — 건조 없이 세탁만
+   건조           = 건조 코스(표준·AI 맞춤·타월·이불·시간 건조) + 건조 정도·건조 시간·구김 방지
+   (실제 제품 옵션 참고: 삼성 BESPOKE AI 콤보/건조기 — 건조 정도 4단계 다림질용<섬세하게<보송하게<뽀송하게,
+    시간 건조 20~240분, 구김 방지 최대 3시간 / LG 트롬 — 건조정도·시간건조·구김방지 최대 2시간) */
+#s7 .w-courses--dry, #s7 .w-opt--dry, #s7 .w-opt--det { display: none; }
+#s7[data-nav="dry"] .w-courses--wash, #s7[data-nav="dry"] :is(.w-opt--temp, .w-opt--rinse, .w-opt--spin) { display: none; }
+#s7[data-nav="dry"] .w-courses--dry { display: flex; }
+#s7[data-nav="dry"] .w-opt--dry { display: flex; }
+#s7[data-nav="wash"] .w-opt--det { display: flex; }
+
+/* 세탁 전용: 카드 4장 (수온 220 · 헹굼 120 · 탈수 130 · 세제 115) */
+#s7[data-nav="wash"] .w-opt--temp { width: 220px; }
+#s7[data-nav="wash"] .w-opt--temp .w-temp { gap: 8px; }
+#s7[data-nav="wash"] .w-opt--temp .w-temp-val { width: 76px; }
+#s7[data-nav="wash"] .w-opt--rinse { width: 120px; }
+#s7[data-nav="wash"] .w-rinse { gap: 10px; }
+#s7[data-nav="wash"] .w-opt--spin { width: 130px; }
+#s7[data-nav="wash"] .w-spin i { width: 7px; }
+.w-opt--det { width: 115px; gap: 14px; }
+.w-det { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; }
+.w-det .g-text { font-size: 20px; font-weight: 600; line-height: 1.2; letter-spacing: -0.8px; white-space: nowrap; }
+.w-det-sub { font-size: 12px; font-weight: 500; line-height: 1.4; letter-spacing: -0.24px; color: var(--gray-200); white-space: nowrap; }
+
+/* 건조 전용 카드 (건조 정도 205 · 건조 시간 230 · 구김 방지 154) */
+.w-opt--level { width: 205px; gap: 14px; }
+.w-opt--dtime { width: 230px; gap: 14px; }
+.w-opt--wrinkle { width: 154px; gap: 26px; }
+.w-level { display: flex; flex-direction: column; gap: 8px; width: 100%; }
+.w-level-val span { font-size: 20px; font-weight: 600; line-height: 1.2; letter-spacing: -0.8px; white-space: nowrap; }
+.w-level-bars { display: flex; gap: 4px; }
+.w-level-bars button { flex: 1 0 0; height: 20px; border-radius: 4px; background: var(--gray); transition: background-color 280ms var(--m-ease); }
+.w-level-bars button.is-on { background: #3177fe; }
+.w-level-bars button:disabled { cursor: default; }
+.w-opt--dtime .w-temp { gap: 10px; }
+.w-dtime-val { width: 100px; }
+.w-dtime-val span { font-size: 24px; }
+.w-opt--dtime.is-auto .w-dtime-val span { font-size: 16px; font-family: var(--f-kr); font-weight: 600; letter-spacing: -0.64px; }
+.w-wrinkle { display: flex; gap: 16px; }
+.w-wrinkle button { font-size: 20px; font-weight: 600; line-height: 28px; letter-spacing: -0.8px; color: var(--gray); }
+.w-wrinkle button.is-on { background: var(--blue-grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.w-course[data-dcourse="std"] .wi { transform: translateY(-0.9px); }
+.w-course[data-dcourse="towel"] .wi { transform: translateY(-0.8px); }

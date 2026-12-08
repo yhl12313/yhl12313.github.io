@@ -975,6 +975,7 @@
   const fmt = (m) => { const h = Math.floor(m / 60), mm = m % 60; return h ? (mm ? `${h}시간 ${mm}분` : `${h}시간`) : `${mm}분`; };
   // 옵션에 따라 소요 시간을 조금씩 바꿈 (기본값이면 Figma 시간 그대로)
   function wTotal(id = W.course, o = W) {
+    if (o === W && id === W.course && W.nav === "dry" && W.dry) return dryTotal(); // 건조만: 건조 코스·옵션으로 계산
     const c = COURSES[id];
     if (id === "tub") return c.base; // 통세척은 옵션과 상관없이 1시간 20분
     let m = c.base + (o.rinse - c.rinse) * 12 + (o.temp - c.temp) * 6 + (o.spin - c.spin) * 2;
@@ -1025,6 +1026,7 @@
     });
     prev7 = { course: W.course, total, temp: W.temp, rinse: W.rinse, spin: W.spin };
     if (typeof resRender === "function" && W.res !== undefined) try { resRender(); } catch (_) {}
+    if (typeof navRender === "function") navRender();
     $('[data-w-temp="-1"]', s7).disabled = W.temp === 0;
     $('[data-w-temp="1"]', s7).disabled = W.temp === TEMPS.length - 1;
     $$(".w-rinse button", s7).forEach((b) => { const on = +b.dataset.rinse === W.rinse; b.classList.toggle("is-on", on); b.setAttribute("aria-checked", String(on)); });
@@ -1061,7 +1063,7 @@
     $("[data-w-phase]", s8).textContent = paused ? "일시정지됨" : ph.label;
     $("[data-w-phaseicon]", s8).style.setProperty("--i", `var(--ic-${(paused ? "w-pause.svg" : ph.icon).slice(0, -4)})`);
     $("[data-w-left]", s8).textContent = r.done ? "세탁이 끝났어요" : `${fmt(r.left)} 남음`;
-    $("[data-w-runtitle]", s8).textContent = W.course === "tub" ? "통세척" : `${COURSES[W.course].name} ${W.nav === "dry" ? "건조" : "세탁"}`;
+    $("[data-w-runtitle]", s8).textContent = W.course === "tub" ? "통세척" : W.nav === "dry" ? `${DRY[W.dry.course].name} 건조` : `${COURSES[W.course].name} ${W.nav === "dry" ? "건조" : "세탁"}`;
     $("[data-w-pauselabel]", s8).textContent = r.done ? "새 세탁" : r.paused ? "다시 시작" : "일시정지";
     $("[data-w-pauseicon]", s8).style.setProperty("--i", `var(--ic-${r.done ? "w-c-robot-on" : r.paused ? "w-play" : "w-pause"})`);
     run.classList.toggle("is-paused", paused);
@@ -1150,6 +1152,59 @@
     }, 1000);
   }
   window.addEventListener("hashchange", () => wCancelCountdown());
+  /* ── 7번 화면: 세탁&건조 / 세탁 / 건조 구분 ──
+     건조 코스·옵션은 실제 제품 기준: 건조 정도 4단계(다림질용·섬세하게·보송하게·뽀송하게), 시간 건조 20~240분(10분 단위),
+     구김 방지(끝난 뒤 최대 3시간 동안 5분마다 드럼을 돌려 줌). 센서 건조 코스는 건조 시간이 자동 */
+  const DRY = {
+    std:     { name: "표준",    base: 100 },
+    ai:      { name: "AI 맞춤", base: 110 },
+    towel:   { name: "타월",    base: 90 },
+    bedding: { name: "이불",    base: 130 },
+    time:    { name: "시간",    timed: true },
+  };
+  const DRY_LEVEL = ["", "다림질용", "섬세하게", "보송하게", "뽀송하게"];
+  const DET = ["적게", "보통", "많이"];
+  W.dry = { course: "std", level: 3, time: 120, wrinkle: false };
+  W.det = 1;
+  function dryTotal() {
+    const d = W.dry, c = DRY[d.course];
+    return c.timed ? d.time : c.base + (d.level - 3) * 15;
+  }
+  let navShown = "washdry";
+  function navRender() {
+    s7.dataset.nav = W.nav;
+    const d = W.dry, c = DRY[d.course];
+    $$("[data-dcourse]", s7).forEach((b) => { const on = b.dataset.dcourse === d.course; b.classList.toggle("is-on", on); b.setAttribute("aria-checked", String(on)); });
+    $$("[data-dlevel]", s7).forEach((b) => { b.classList.toggle("is-on", +b.dataset.dlevel <= d.level); b.disabled = !!c.timed; });
+    rollText($("[data-w-dlevelval]", s7), c.timed ? "시간대로" : DRY_LEVEL[d.level], 0);
+    const tc = $(".w-opt--dtime", s7);
+    tc.classList.toggle("is-auto", !c.timed);
+    rollText($("[data-w-dtimeval]", s7), c.timed ? fmt(d.time) : "센서가 알아서", 0);
+    $('[data-dtime="-1"]', s7).disabled = !c.timed || d.time <= 20;
+    $('[data-dtime="1"]', s7).disabled = !c.timed || d.time >= 240;
+    $$("[data-dwrinkle]", s7).forEach((b) => { const on = +b.dataset.dwrinkle === (d.wrinkle ? 1 : 0); b.classList.toggle("is-on", on); b.setAttribute("aria-checked", String(on)); });
+    $("[data-w-detval]", s7).textContent = DET[W.det];
+    // 메뉴가 바뀌면 코스 줄·카드가 아래에서 살짝 올라오며 나타남 (같은 화면 안 전환)
+    if (navShown !== W.nav) {
+      navShown = W.nav;
+      if (wReady && !RM.matches && current === 7) {
+        const vis = [...$$(".w-courses, .w-opt", s7)].filter((el) => el.offsetParent);
+        vis.forEach((el) => el.animate([{ opacity: 0, transform: "translateY(8px)" }, { opacity: 1, transform: "none" }], { duration: 450, easing: "cubic-bezier(0, 0, 0.2, 1)" }));
+      }
+    }
+  }
+  document.addEventListener("click", (e) => {
+    if (!e.target.closest("#s7")) return;
+    const dc = e.target.closest("[data-dcourse]");
+    if (dc) { W.dry.course = dc.dataset.dcourse; if (dc.dataset.dcourse === "bedding") W.dry.level = 4; wRender7(); return; }
+    const dl = e.target.closest("[data-dlevel]");
+    if (dl && !dl.disabled) { W.dry.level = +dl.dataset.dlevel; wRender7(); return; }
+    const dt = e.target.closest("[data-dtime]");
+    if (dt && !dt.disabled) { W.dry.time = Math.max(20, Math.min(240, W.dry.time + 10 * +dt.dataset.dtime)); wRender7(); return; }
+    const dw = e.target.closest("[data-dwrinkle]");
+    if (dw) { W.dry.wrinkle = dw.dataset.dwrinkle === "1"; wRender7(); if (W.dry.wrinkle) toast(s7, "건조가 끝나도 3시간 동안 5분마다 돌려 줄게요"); return; }
+    if (e.target.closest("[data-det]")) { W.det = (W.det + 1) % 3; wRender7(); return; }
+  });
   /* ── 12. 예약 / 13. 위생 관리 / 14. 바라봄 진행 ── */
   const NOW_MIN = 9 * 60 + 41; // 화면 시계 09:41 기준
   function fmtClock(m) { m = ((m % 1440) + 1440) % 1440; const h = Math.floor(m / 60), mm = String(m % 60).padStart(2, "0"); return `${h < 12 ? "오전" : "오후"} ${h % 12 || 12}:${mm}`; }
@@ -1165,7 +1220,7 @@
     $('[data-w-end="-1"]', s12).disabled = resEnd <= lo;
     $('[data-w-end="1"]', s12).disabled = resEnd >= hi;
     $("[data-w-endnote]", s12).textContent = resEnd >= 24 * 60 || resEnd < NOW_MIN ? "내일 끝나요 · 30분 단위로 바꿀 수 있어요" : "오늘 끝나요 · 30분 단위로 바꿀 수 있어요";
-    $("[data-w-ressum]", s12).textContent = `${COURSES[W.course].name} · ${fmt(t)}`;
+    $("[data-w-ressum]", s12).textContent = `${W.nav === "dry" ? DRY[W.dry.course].name + " 건조" : COURSES[W.course].name} · ${fmt(t)}`;
     $("[data-w-resstart]", s12).textContent = `${fmtClock(resEnd - t)}에 시작해요`;
     const st = $("[data-w-resstate]", s12);
     st.textContent = W.res ? `${fmtClock(W.res)}에 끝나도록 예약했어요` : "아직 예약하지 않았어요";

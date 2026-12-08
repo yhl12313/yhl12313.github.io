@@ -9,7 +9,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400&family=Noto+Sans+KR:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="style.css?v=20261207zd">
+<link rel="stylesheet" href="style.css?v=20261208a">
 </head>
 <body>
 
@@ -287,12 +287,19 @@
               <button class="w-seg-item" data-val="barabom">바라봄</button>
             </div>
           </div>
-          <div class="w-courses glass" role="radiogroup" aria-label="세탁 코스">
+          <div class="w-courses w-courses--wash glass" role="radiogroup" aria-label="세탁 코스">
             <button class="w-course is-on" data-course="robot" role="radio"><i class="wi" style="--i:var(--ic-w-c-robot-on)"></i><span>바로봇 추천</span></button>
             <button class="w-course" data-course="standard" role="radio"><i class="wi" style="--i:var(--ic-w-c-standard)"></i><span>표준</span></button>
             <button class="w-course" data-course="towel" role="radio"><i class="wi" style="--i:var(--ic-w-c-towel)"></i><span>타월</span></button>
             <button class="w-course" data-course="wool" role="radio"><i class="wi" style="--i:var(--ic-w-c-wool)"></i><span>울·섬세</span></button>
             <button class="w-course" data-course="bedding" role="radio"><i class="wi" style="--i:var(--ic-w-c-bedding)"></i><span>이불</span></button>
+          </div>
+          <div class="w-courses w-courses--dry glass" role="radiogroup" aria-label="건조 코스">
+            <button class="w-course is-on" data-dcourse="std" role="radio"><i class="wi" style="--i:var(--ic-w-c-standard)"></i><span>표준</span></button>
+            <button class="w-course" data-dcourse="ai" role="radio"><i class="wi" style="--i:var(--ic-w-c-robot-on)"></i><span>AI 맞춤</span></button>
+            <button class="w-course" data-dcourse="towel" role="radio"><i class="wi" style="--i:var(--ic-w-c-towel)"></i><span>타월</span></button>
+            <button class="w-course" data-dcourse="bedding" role="radio"><i class="wi" style="--i:var(--ic-w-c-bedding)"></i><span>이불</span></button>
+            <button class="w-course" data-dcourse="time" role="radio"><i class="wi" style="--i:var(--ic-w-nav-timer)"></i><span>시간 건조</span></button>
           </div>
         </div>
         <div class="s7-opts">
@@ -317,6 +324,34 @@
               <p class="w-opt-head"><img src="assets/w-o-spin.svg" width="24" height="24" alt="">탈수</p>
               <div class="w-spin" role="slider" aria-label="탈수 세기" aria-valuemin="1" aria-valuemax="10" aria-valuenow="5" tabindex="0">
                 <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+              </div>
+            </div>
+            <div class="w-opt w-opt--det glass">
+              <p class="w-opt-head"><img src="assets/w-o-rinse.svg" width="24" height="24" alt="">세제</p>
+              <button class="w-det" data-det aria-label="세제 양 바꾸기"><span class="g-text" data-w-detval>보통</span><span class="w-det-sub">자동 투입</span></button>
+            </div>
+            <div class="w-opt w-opt--dry w-opt--level glass">
+              <p class="w-opt-head"><img src="assets/w-nav-dry.svg" width="24" height="24" alt="">건조 정도</p>
+              <div class="w-level">
+                <p class="w-level-val"><span class="g-text" data-w-dlevelval>보송하게</span></p>
+                <div class="w-level-bars" role="radiogroup" aria-label="건조 정도">
+                  <button data-dlevel="1" role="radio" aria-label="다림질용"></button><button data-dlevel="2" role="radio" aria-label="섬세하게"></button><button data-dlevel="3" role="radio" aria-label="보송하게"></button><button data-dlevel="4" role="radio" aria-label="뽀송하게"></button>
+                </div>
+              </div>
+            </div>
+            <div class="w-opt w-opt--dry w-opt--dtime glass">
+              <p class="w-opt-head"><img src="assets/w-nav-timer.svg" width="24" height="24" alt="">건조 시간</p>
+              <div class="w-temp">
+                <button class="w-step" data-dtime="-1" aria-label="10분 줄이기">−</button>
+                <p class="w-temp-val w-dtime-val"><span class="g-text" data-w-dtimeval>2시간</span></p>
+                <button class="w-step" data-dtime="1" aria-label="10분 늘리기">+</button>
+              </div>
+            </div>
+            <div class="w-opt w-opt--dry w-opt--wrinkle glass">
+              <p class="w-opt-head"><img src="assets/w-settings.svg" width="24" height="24" alt="">구김 방지</p>
+              <div class="w-wrinkle" role="radiogroup" aria-label="구김 방지">
+                <button data-dwrinkle="0" role="radio">끄기</button>
+                <button data-dwrinkle="1" role="radio">켜기</button>
               </div>
             </div>
           </div>
@@ -682,6 +717,6 @@
   </nav>
 </template>
 
-<script src="app.js?v=20261207zd"></script>
+<script src="app.js?v=20261208a"></script>
 </body>
 </html>
