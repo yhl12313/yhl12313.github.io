@@ -811,19 +811,13 @@ img { display: block; }
 .w-sum-sub.is-on { background: var(--blue-grad); -webkit-background-clip: text; background-clip: text; color: transparent; font-weight: 600; }
 
 /* 13. 위생 관리 (통세척) */
-.w-opt--tub { width: 320px; }
-.w-opt--tip { flex: 1 0 0; }
+.w-opt--tub { flex: 1 0 0; }
+
 .w-tub-count { display: flex; align-items: baseline; gap: 8px; white-space: nowrap; }
 .w-tub-count .g-text { font-family: var(--f-num); font-weight: 300; font-size: 28px; line-height: 1.1; }
 .w-tub-of { font-size: 14px; font-weight: 500; letter-spacing: -0.56px; color: var(--gray-200); }
 .w-tub-bar { width: 100%; }
 .w-tub-bar .w-bar { display: block; width: 100%; height: 14px; }
-.w-tips { display: flex; flex-direction: column; gap: 10px; padding-left: 0; list-style: none; counter-reset: tip; }
-.w-tips li { counter-increment: tip; display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 500; line-height: 1.4; letter-spacing: -0.56px; white-space: nowrap; }
-.w-tips li::before {
-  content: counter(tip); flex: none; width: 20px; height: 20px; border-radius: 50%;
-  display: grid; place-items: center; font-family: var(--f-num); font-size: 12px; color: var(--white); background: var(--blue-grad);
-}
 
 /* 14. 바라봄 진행: 바라봄 카드(9번)처럼 큰 3D 그림 + 쉬운 말 */
 .wr-card {
@@ -857,24 +851,26 @@ img { display: block; }
    건조           = 건조 코스(표준·AI 맞춤·타월·이불·시간 건조) + 건조 정도·건조 시간·구김 방지
    (실제 제품 옵션 참고: 삼성 BESPOKE AI 콤보/건조기 — 건조 정도 4단계 다림질용<섬세하게<보송하게<뽀송하게,
     시간 건조 20~240분, 구김 방지 최대 3시간 / LG 트롬 — 건조정도·시간건조·구김방지 최대 2시간) */
-#s7 .w-courses--dry, #s7 .w-opt--dry, #s7 .w-opt--det { display: none; }
+#s7 .w-courses--dry, #s7 .w-opt--dry, #s7 .w-opt--wd { display: none; }
 #s7[data-nav="dry"] .w-courses--wash, #s7[data-nav="dry"] :is(.w-opt--temp, .w-opt--rinse, .w-opt--spin) { display: none; }
 #s7[data-nav="dry"] .w-courses--dry { display: flex; }
 #s7[data-nav="dry"] .w-opt--dry { display: flex; }
-#s7[data-nav="wash"] .w-opt--det { display: flex; }
+/* 세탁&건조: 수온·헹굼·탈수 옆에 건조 카드 (수온 220 · 헹굼 120 · 탈수 130 · 건조 115) / 세탁: Figma 원본 3장 그대로 */
+#s7[data-nav="washdry"] .w-opt--wd { display: flex; }
+#s7[data-nav="washdry"] .w-opt--temp { width: 220px; }
+#s7[data-nav="washdry"] .w-opt--temp .w-temp { gap: 8px; }
+#s7[data-nav="washdry"] .w-opt--temp .w-temp-val { width: 76px; }
+#s7[data-nav="washdry"] .w-opt--rinse { width: 120px; }
+#s7[data-nav="washdry"] .w-rinse { gap: 10px; }
+#s7[data-nav="washdry"] .w-opt--spin { width: 130px; }
+#s7[data-nav="washdry"] .w-spin i { width: 7px; }
+.w-opt--wd { width: 115px; gap: 14px; }
+.w-wd { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; width: 100%; text-align: left; }
+.w-wd .g-text { font-size: 20px; font-weight: 600; line-height: 1.2; letter-spacing: -0.8px; white-space: nowrap; }
+.w-wd-bars { display: flex; gap: 3px; width: 100%; }
+.w-wd-bars i { flex: 1 0 0; height: 14px; border-radius: 3px; background: var(--gray); transition: background-color 280ms var(--m-ease); }
+.w-wd-bars i.is-on { background: #3177fe; }
 
-/* 세탁 전용: 카드 4장 (수온 220 · 헹굼 120 · 탈수 130 · 세제 115) */
-#s7[data-nav="wash"] .w-opt--temp { width: 220px; }
-#s7[data-nav="wash"] .w-opt--temp .w-temp { gap: 8px; }
-#s7[data-nav="wash"] .w-opt--temp .w-temp-val { width: 76px; }
-#s7[data-nav="wash"] .w-opt--rinse { width: 120px; }
-#s7[data-nav="wash"] .w-rinse { gap: 10px; }
-#s7[data-nav="wash"] .w-opt--spin { width: 130px; }
-#s7[data-nav="wash"] .w-spin i { width: 7px; }
-.w-opt--det { width: 115px; gap: 14px; }
-.w-det { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; }
-.w-det .g-text { font-size: 20px; font-weight: 600; line-height: 1.2; letter-spacing: -0.8px; white-space: nowrap; }
-.w-det-sub { font-size: 12px; font-weight: 500; line-height: 1.4; letter-spacing: -0.24px; color: var(--gray-200); white-space: nowrap; }
 
 /* 건조 전용 카드 (건조 정도 205 · 건조 시간 230 · 구김 방지 154) */
 .w-opt--level { width: 205px; gap: 14px; }
@@ -895,3 +891,18 @@ img { display: block; }
 .w-wrinkle button.is-on { background: var(--blue-grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .w-course[data-dcourse="std"] .wi { transform: translateY(-0.9px); }
 .w-course[data-dcourse="towel"] .wi { transform: translateY(-0.8px); }
+
+/* 13. 위생 관리: 통세척 주기 카드가 화면 전체를 채움 */
+.w-tub-top { display: flex; justify-content: space-between; align-items: center; width: 100%; }
+.w-tub-every { display: flex; align-items: center; gap: 8px; }
+.w-tub-every-l { font-size: 12px; font-weight: 500; letter-spacing: -0.24px; color: var(--gray-200); margin-right: 2px; }
+.w-tub-every .w-step { width: 32px; height: 32px; font-size: 18px; }
+.w-tub-every-v { display: flex; align-items: baseline; gap: 2px; width: 46px; justify-content: center; font-size: 13px; font-weight: 500; color: var(--gray-200); }
+.w-tub-every-v .g-text { font-family: var(--f-num); font-size: 20px; }
+.w-tub-segs { display: flex; gap: 3px; width: 100%; }
+.w-tub-segs i { flex: 1 0 0; height: 16px; border-radius: 3px; background: var(--gray); }
+.w-tub-segs i.is-on { background: #3177fe; }
+.w-tub-foot { display: flex; gap: 28px; width: 100%; }
+.w-tub-stat { display: flex; align-items: baseline; gap: 6px; white-space: nowrap; }
+.w-tub-stat span { font-size: 12px; font-weight: 500; letter-spacing: -0.24px; color: var(--gray-200); }
+.w-tub-stat b { font-size: 14px; font-weight: 600; letter-spacing: -0.56px; }

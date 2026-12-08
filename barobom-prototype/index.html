@@ -9,7 +9,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400&family=Noto+Sans+KR:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="style.css?v=20261208a">
+<link rel="stylesheet" href="style.css?v=20261208b">
 </head>
 <body>
 
@@ -326,9 +326,9 @@
                 <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
               </div>
             </div>
-            <div class="w-opt w-opt--det glass">
-              <p class="w-opt-head"><img src="assets/w-o-rinse.svg" width="24" height="24" alt="">세제</p>
-              <button class="w-det" data-det aria-label="세제 양 바꾸기"><span class="g-text" data-w-detval>보통</span><span class="w-det-sub">자동 투입</span></button>
+            <div class="w-opt w-opt--wd glass">
+              <p class="w-opt-head"><img src="assets/w-nav-dry.svg" width="24" height="24" alt="">건조</p>
+              <button class="w-wd" data-wd aria-label="건조 정도 바꾸기"><span class="g-text" data-w-wdval>보송하게</span><span class="w-wd-bars"><i></i><i></i><i></i><i></i></span></button>
             </div>
             <div class="w-opt w-opt--dry w-opt--level glass">
               <p class="w-opt-head"><img src="assets/w-nav-dry.svg" width="24" height="24" alt="">건조 정도</p>
@@ -558,18 +558,22 @@
       <div class="w-pane">
         <div class="w-pane-cards">
           <div class="w-opt w-opt--tub glass">
-            <p class="w-opt-head"><img src="assets/w-nav-hygiene.svg" width="24" height="24" alt="">통세척 주기</p>
-            <p class="w-tub-count"><span class="g-text" data-w-tubn>28</span><span class="w-tub-of">/ 30회 세탁</span></p>
-            <div class="w-tub-bar"><span class="w-bar"><span class="w-bar-fill" data-w-tubbar style="--f:.933"></span></span></div>
-            <p class="w-opt-note" data-w-tubnote>2번 더 세탁하면 통세척을 권해요 · 마지막 통세척 23일 전</p>
-          </div>
-          <div class="w-opt w-opt--tip glass">
-            <p class="w-opt-head"><img src="assets/w-o-rinse.svg" width="24" height="24" alt="">시작 전에</p>
-            <ol class="w-tips">
-              <li>세탁물을 모두 꺼내 주세요</li>
-              <li>세제는 넣지 않아도 돼요</li>
-              <li>물로만 1시간 20분 씻어요</li>
-            </ol>
+            <div class="w-tub-top">
+              <p class="w-opt-head"><img src="assets/w-nav-hygiene.svg" width="24" height="24" alt="">통세척 주기</p>
+              <div class="w-tub-every">
+                <span class="w-tub-every-l">알림 주기</span>
+                <button class="w-step" data-tubevery="-1" aria-label="주기 줄이기">−</button>
+                <p class="w-tub-every-v"><span class="g-text" data-w-tubevery>30</span>회</p>
+                <button class="w-step" data-tubevery="1" aria-label="주기 늘리기">+</button>
+              </div>
+            </div>
+            <p class="w-tub-count"><span class="g-text" data-w-tubn>28</span><span class="w-tub-of" data-w-tubof>/ 30회 세탁</span></p>
+            <div class="w-tub-segs" data-w-tubsegs></div>
+            <div class="w-tub-foot">
+              <p class="w-tub-stat"><span>마지막 통세척</span><b>23일 전</b></p>
+              <p class="w-tub-stat"><span>통세척까지</span><b data-w-tubleft>2회 남음</b></p>
+              <p class="w-tub-stat"><span>권장</span><b>한 달에 한 번</b></p>
+            </div>
           </div>
         </div>
         <button class="w-start glass" data-w-tub><span class="g-text">통세척 시작 · 1시간 20분</span></button>
@@ -717,6 +721,6 @@
   </nav>
 </template>
 
-<script src="app.js?v=20261208a"></script>
+<script src="app.js?v=20261208b"></script>
 </body>
 </html>

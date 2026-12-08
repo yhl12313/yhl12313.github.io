@@ -980,6 +980,7 @@
     if (id === "tub") return c.base; // 통세척은 옵션과 상관없이 1시간 20분
     let m = c.base + (o.rinse - c.rinse) * 12 + (o.temp - c.temp) * 6 + (o.spin - c.spin) * 2;
     if (W.nav === "wash") m = Math.round(m * 0.55);
+    if (W.nav === "washdry" && W.dry) m += (W.dry.level - 3) * 15; // 세탁&건조의 건조 정도
     if (W.nav === "dry") m = Math.round(m * 0.5);
     return Math.max(20, m);
   }
@@ -1183,7 +1184,8 @@
     $('[data-dtime="-1"]', s7).disabled = !c.timed || d.time <= 20;
     $('[data-dtime="1"]', s7).disabled = !c.timed || d.time >= 240;
     $$("[data-dwrinkle]", s7).forEach((b) => { const on = +b.dataset.dwrinkle === (d.wrinkle ? 1 : 0); b.classList.toggle("is-on", on); b.setAttribute("aria-checked", String(on)); });
-    $("[data-w-detval]", s7).textContent = DET[W.det];
+    rollText($("[data-w-wdval]", s7), DRY_LEVEL[d.level], 0);
+    $$(".w-wd-bars i", s7).forEach((b, k) => b.classList.toggle("is-on", k < d.level));
     // 메뉴가 바뀌면 코스 줄·카드가 아래에서 살짝 올라오며 나타남 (같은 화면 안 전환)
     if (navShown !== W.nav) {
       navShown = W.nav;
@@ -1203,7 +1205,7 @@
     if (dt && !dt.disabled) { W.dry.time = Math.max(20, Math.min(240, W.dry.time + 10 * +dt.dataset.dtime)); wRender7(); return; }
     const dw = e.target.closest("[data-dwrinkle]");
     if (dw) { W.dry.wrinkle = dw.dataset.dwrinkle === "1"; wRender7(); if (W.dry.wrinkle) toast(s7, "건조가 끝나도 3시간 동안 5분마다 돌려 줄게요"); return; }
-    if (e.target.closest("[data-det]")) { W.det = (W.det + 1) % 3; wRender7(); return; }
+    if (e.target.closest("[data-wd]")) { W.dry.level = W.dry.level % 4 + 1; wRender7(); return; }
   });
   /* ── 12. 예약 / 13. 위생 관리 / 14. 바라봄 진행 ── */
   const NOW_MIN = 9 * 60 + 41; // 화면 시계 09:41 기준
@@ -1233,11 +1235,20 @@
       $$(".w-nav-item", s).forEach((b) => b.classList.toggle("is-on", b.dataset.wnav === on));
     });
   }
+  let tubEvery = 30;
   function tubRender() {
     if (!s13) return;
-    const n = 28, every = 30;
+    const n = 28, every = tubEvery, left = every - n;
     $("[data-w-tubn]", s13).textContent = n;
-    $("[data-w-tubbar]", s13).style.setProperty("--f", (n / every).toFixed(3));
+    $("[data-w-tubevery]", s13).textContent = every;
+    $("[data-w-tubof]", s13).textContent = `/ ${every}회 세탁`;
+    $("[data-w-tubleft]", s13).textContent = left > 0 ? `${left}회 남음` : "지금 권해요";
+    $(".ws-title", s13).textContent = left > 0 ? `통세척까지 ${left}회 남았어요` : "통세척을 할 때가 됐어요";
+    const segs = $("[data-w-tubsegs]", s13);
+    if (segs.children.length !== every) segs.innerHTML = "<i></i>".repeat(every);
+    [...segs.children].forEach((b, k) => b.classList.toggle("is-on", k < n));
+    $('[data-tubevery="-1"]', s13).disabled = every <= 20;
+    $('[data-tubevery="1"]', s13).disabled = every >= 40;
   }
   document.addEventListener("click", (e) => {
     const scr = e.target.closest(".ws");
@@ -1250,6 +1261,8 @@
       resRender(); wRender7();
       return;
     }
+    const te = e.target.closest("[data-tubevery]");
+    if (te && !te.disabled) { tubEvery = Math.max(20, Math.min(40, tubEvery + 5 * +te.dataset.tubevery)); tubRender(); return; }
     if (e.target.closest("[data-w-tub]")) {
       wPickCourse("tub");
       wStart();
