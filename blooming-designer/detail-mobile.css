@@ -59,9 +59,20 @@
   main :is(.section-label, .label, .case-label, .bb-label) {
     font-size: var(--mobile-label);
   }
-  main :is(.bilingual > p, .overview .ko, .story .ko, .copy-ko, .bb-washer-copy > p,
+  main :is(
+    .bilingual > p, .bilingual .ko-lines > p, p.ko, .copy-ko,
+    .bb-washer-copy > p, .bb-flow [data-source-copy],
+    .bb-flow p[class*="text-[0.875rem]"][class*="text-black"],
     .case-heading > p:not(.case-label), .case-intro-copy > p,
-    .mobile-service-copy .service-copy-ko) {
+    .mobile-service-copy .service-copy-ko,
+    [data-node-id="512:235"] > p, [data-node-id="621:9370"],
+    [data-node-id="633:9379"], [data-node-id="751:1036"]
+  ):not([lang="en"]):not(.copy-en) {
+    font-size: var(--mobile-ko);
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+  .gift .scene.copy p.ko {
     font-size: var(--mobile-ko);
   }
   main :is(.bilingual > p[lang="en"], .overview .en, .story .en, .copy-en,
