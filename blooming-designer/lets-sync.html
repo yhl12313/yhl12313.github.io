@@ -209,6 +209,32 @@
 .sync-intro-line { display: block; }
 </style>
 <link rel="stylesheet" href="detail-mobile.css" media="(max-width: 600px)">
+<style>
+@media (min-width: 1280px) {
+  .sync-detail .sync-canvas :is(
+    [data-node-id="512:235"], [data-node-id="621:9370"],
+    [data-node-id="633:9379"], [data-node-id="751:1036"]
+  ) {
+    letter-spacing: -.04em;
+  }
+  .sync-detail .sync-canvas :is(
+    [data-node-id="512:236"], [data-node-id="621:9371"],
+    [data-node-id="633:9380"], [data-node-id="751:1037"]
+  ) {
+    letter-spacing: -.016667em;
+  }
+  .sync-detail .sync-canvas [data-node-id="512:236"] {
+    min-width: 0;
+    letter-spacing: -.02em;
+    max-width: 37.25em;
+  }
+  .sync-detail .sync-canvas :is([data-node-id="621:9370"], [data-node-id="751:1036"]) { max-width: 31.33em; }
+  .sync-detail .sync-canvas [data-node-id="621:9371"] { max-width: 36.478em; }
+  .sync-detail .sync-canvas [data-node-id="633:9379"] { max-width: 27.407em; }
+  .sync-detail .sync-canvas [data-node-id="633:9380"] { max-width: 31.975em; }
+  .sync-detail .sync-canvas [data-node-id="751:1037"] { max-width: 41.083em; }
+}
+</style>
 </head>
 <body data-mobile-detail="lets-sync" class="sync-detail">
 <header class="project-header"><a class="back-link" href="index.html#project-sync" lang="en" data-english-only>Back</a></header>
