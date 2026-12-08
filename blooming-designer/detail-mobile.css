@@ -62,7 +62,7 @@
     margin-block-start: var(--mobile-copy-gap);
   }
   [data-mobile-detail="tomorrow"] .output-grid {
-    gap: var(--mobile-media-gap);
+    gap: 0;
   }
   [data-mobile-detail="tomorrow"] .film-scroll {
     padding-block-start: 0;
@@ -96,10 +96,25 @@
   [data-mobile-detail="barobom"] .bb-canvas > :is(.bb-cover, .bb-label, .bb-washer-frame) + :is(.bb-flow, .bb-washer-frame, .bb-washer-comparison, .bb-washer-description, [data-sec="579:3370"]) {
     margin-block-start: var(--mobile-copy-gap);
   }
-  [data-mobile-detail="barobom"] .bb-canvas > :is([data-sec="586:2058"], [data-sec="586:982"], [data-sec="586:1651"], [data-sec="599:7237"]) {
+  [data-mobile-detail="barobom"] .bb-canvas > :is([data-sec="586:982"], [data-sec="586:1651"], [data-sec="599:7237"]) {
     margin-block-start: var(--mobile-media-gap);
   }
-  [data-mobile-detail="barobom"] .bb-canvas > :is(.bb-washer-comparison, .bb-type-system) {
+  [data-mobile-detail="barobom"] .bb-canvas > [data-sec="586:2058"] {
+    margin-block-start: 20px;
+  }
+  [data-mobile-detail="barobom"] .bb-canvas > .bb-type-system,
+  [data-mobile-detail="barobom"] .bb-type-grid {
+    gap: 20px;
+  }
+  [data-mobile-detail="barobom"] main .bb-type-heading,
+  [data-mobile-detail="barobom"] main .bb-type-label {
+    font-size: 12px !important;
+  }
+  [data-mobile-detail="barobom"] .bb-type-grid .bb-type-sample {
+    font-size: 16px;
+    white-space: normal;
+  }
+  [data-mobile-detail="barobom"] .bb-canvas > .bb-washer-comparison {
     gap: var(--mobile-copy-gap);
   }
   [data-mobile-detail="barobom"] .bb-canvas > .bb-washer-description {
