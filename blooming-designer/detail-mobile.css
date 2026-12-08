@@ -28,6 +28,8 @@
     --mobile-section-gap: 36px;
     --mobile-label-title-gap: 20px;
     --mobile-language-gap: 12px;
+    --mobile-caption-gap: 10px;
+    --mobile-captioned-item-gap: 28px;
   }
 
   main > :is(section, figure, .catchtable-mobile-service) + :is(section, figure, .catchtable-mobile-service),
@@ -101,8 +103,19 @@
   [data-mobile-detail="realistic"] :is(.section-heading, .visual-cards, .motion-story, .type-poster, .examples) {
     margin-block-start: var(--mobile-copy-gap);
   }
-  [data-mobile-detail="realistic"] :is(.image-marquee, .examples, .visual-cards) {
+  [data-mobile-detail="realistic"] :is(.image-marquee, .visual-cards) {
     gap: var(--mobile-media-gap);
+  }
+
+  [data-mobile-detail="realistic"] .examples,
+  [data-mobile-detail="tomorrow"] .objects .object-group {
+    row-gap: var(--mobile-captioned-item-gap);
+  }
+  [data-mobile-detail="realistic"] .examples .example {
+    row-gap: var(--mobile-caption-gap);
+  }
+  [data-mobile-detail="tomorrow"] .objects .object-group figcaption {
+    margin-block-start: var(--mobile-caption-gap);
   }
 
   [data-mobile-detail="catchtable"] main > .case-intro.case-band { padding-block: 0 !important; }
