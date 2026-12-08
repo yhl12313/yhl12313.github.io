@@ -17,7 +17,7 @@
     display: contents;
   }
 
-  [data-mobile-detail] {
+  :is([data-mobile-detail], .gift) {
     --mobile-title: 16px;
     --mobile-ko: 14px;
     --mobile-en: 12px;
@@ -41,6 +41,10 @@
   }
   .gift > .gift-hero + .scene.overview {
     margin-block-start: 20px;
+  }
+
+  .gift > .scene + .scene.copy:has(> h2):not(.overview) {
+    margin-block-start: var(--mobile-section-gap);
   }
 
   main :is(#project-title, .copy-title, .editorial-row > h3, .story h2,
@@ -100,9 +104,12 @@
   }
 
   [data-mobile-detail="catchtable"] main > .case-intro.case-band { padding-block: 0 !important; }
-  [data-mobile-detail="catchtable"] main > .case-intro + #background { margin-block-start: var(--mobile-section-gap); }
-  [data-mobile-detail="catchtable"] .case-positioning {
+  [data-mobile-detail="catchtable"] main > :is(#background, #persona, #direction) {
+    margin-block-start: var(--mobile-section-gap);
+  }
+  [data-mobile-detail="catchtable"] main > .case-positioning {
     padding-block: var(--mobile-copy-gap);
+    margin-block-start: calc(var(--mobile-section-gap) - var(--mobile-copy-gap));
   }
   [data-mobile-detail="catchtable"] :is(.case-intro-image + .case-intro-copy, .case-heading + div) {
     margin-block-start: var(--mobile-copy-gap);
@@ -117,6 +124,9 @@
     margin-block-start: var(--mobile-copy-gap);
   }
 
+  [data-mobile-detail="barobom"] .bb-canvas > .bb-sec.bb-label {
+    margin-block-start: var(--mobile-section-gap);
+  }
   [data-mobile-detail="barobom"] .bb-canvas > .bb-cover + .bb-flow {
     margin-block-start: var(--mobile-overview-gap);
   }
