@@ -934,3 +934,9 @@ img { display: block; }
 /* 큰 수치(80%): Figma 2026_1207 원본 자간 — 앞자리 -6%(-9.6), 마지막 자리 -3%(-4.8), 단위 -4%
    CSS는 모든 글자에 같은 자간이 붙으므로 마지막 자리 뒤 여백을 +4.8로 되돌려 단위(%)와의 간격을 원본과 맞춤 */
 .bb-big-num { margin-right: 4.8px; }
+
+/* 코스 줄 라벨: 폰트 줄높이(ascent/descent) 해석이 OS마다 달라(Windows Chrome vs iPad/iOS WebKit) top 보정이 iPad에서 과하게 내려감
+   → 글자 상자를 대문자 높이~기준선으로 잘라(text-box) 아이콘과 가운데 정렬. 어느 기기에서도 같은 위치 (Windows에서 기존 보정과 동일하게 측정됨) */
+@supports (text-box: trim-both cap alphabetic) {
+  .ws .w-course span { position: static; top: auto; text-box: trim-both cap alphabetic; }
+}
