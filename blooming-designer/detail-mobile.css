@@ -1,4 +1,22 @@
 @media (max-width: 600px) {
+  main :is(
+    .bilingual > p, p.ko, p.en, p.copy-ko, p.copy-en,
+    .case-heading > p:not(.case-label), .case-intro-copy > p,
+    .mobile-service-copy :is(.service-copy-ko, .service-copy-en),
+    .bb-washer-copy > p, .bb-flow :is(p[class*="text-[0.875rem]"], p[class*="text-[0.75rem]"]),
+    [data-node-id="512:235"], [data-node-id="512:236"],
+    [data-node-id="621:9370"], [data-node-id="621:9371"],
+    [data-node-id="633:9379"], [data-node-id="633:9380"],
+    [data-node-id="751:1036"], [data-node-id="751:1037"]
+  ) {
+    white-space: normal;
+    text-wrap: pretty;
+  }
+  main :is(.copy-ko, .copy-en) > .source-line,
+  .bb-washer-copy .bb-source-line {
+    display: contents;
+  }
+
   [data-mobile-detail] {
     --mobile-title: 16px;
     --mobile-ko: 14px;
