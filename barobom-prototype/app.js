@@ -33,7 +33,26 @@
     $$(".ctrl", panel).forEach(syncCtrl);
   });
 
-  /* ───────── 2. Stage scaling ───────── */
+  /* ── 배율이 낮은 화면(태블릿 등)에서도 시각 보정이 유지되도록
+     기기 픽셀이 디자인 1px보다 크거나 비슷하면(배율×DPR < 3) 글자는 픽셀 격자에 맞춰 위아래로 반올림(힌팅)되고
+     아이콘은 소수 위치 그대로 그려져, 0.x px 단위로 맞춘 아이콘·글자 보정이 틀어져 보인다.
+     스테이지를 한 번 3배 해상도로 그려 GPU 레이어로 고정(will-change)한 뒤 실제 크기로 줄여 보여 주면
+     데스크톱 고해상도에서 맞춘 모습 그대로 축소되어 보정이 유지된다. 처음 한 번만 하며 그동안 잠깐 숨긴다. */
+  let hiRaster = false;
+  function hiRes(applyFit) {
+    if (hiRaster || !("willChange" in stage.style)) return;
+    const dpr = window.devicePixelRatio || 1;
+    const maxK = dpr * Math.max(...screens.map((sc) => Math.min(window.innerWidth / +sc.dataset.w, window.innerHeight / +sc.dataset.h)));
+    if (maxK >= 3) return; // 충분히 고해상도면 원래 방식 그대로
+    hiRaster = true;
+    stage.style.visibility = "hidden";
+    stage.style.willChange = "";
+    stage.style.transform = `scale(${3 / dpr})`;
+    requestAnimationFrame(() => {
+      stage.style.willChange = "transform";
+      requestAnimationFrame(() => requestAnimationFrame(() => { applyFit(); stage.style.visibility = ""; }));
+    });
+  }  /* ───────── 2. Stage scaling ───────── */
   let current = 1;
   function fit() {
     const scr = screens[current - 1];
@@ -59,6 +78,7 @@
     stage.style.transform = `translate(${box.x + (box.w - w * s) / 2}px, ${box.y + (box.h - h * s) / 2}px) scale(${s})`;
   }
   window.addEventListener("resize", fit);
+  document.fonts?.ready.then(() => hiRes(fit));
 
   /* ───────── 2-1. Segmented toggles: one sliding pill (300ms, same ease as screen motion) ───────── */
   $$(".seg, .w-seg").forEach((seg) => {
