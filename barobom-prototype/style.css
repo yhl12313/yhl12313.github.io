@@ -857,14 +857,6 @@ img { display: block; }
 #s7[data-nav="dry"] .w-opt--dry { display: flex; }
 /* 세탁&건조: 수온·헹굼·탈수 옆에 건조 카드 (수온 220 · 헹굼 120 · 탈수 130 · 건조 115) / 세탁: Figma 원본 3장 그대로 */
 #s7[data-nav="washdry"] .w-opt--wd { display: flex; }
-#s7[data-nav="washdry"] .w-opt--temp { width: 220px; }
-#s7[data-nav="washdry"] .w-opt--temp .w-temp { gap: 8px; }
-#s7[data-nav="washdry"] .w-opt--temp .w-temp-val { width: 76px; }
-#s7[data-nav="washdry"] .w-opt--rinse { width: 120px; }
-#s7[data-nav="washdry"] .w-rinse { gap: 10px; }
-#s7[data-nav="washdry"] .w-opt--spin { width: 130px; }
-#s7[data-nav="washdry"] .w-spin i { width: 7px; }
-.w-opt--wd { width: 115px; gap: 14px; }
 .w-wd { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; width: 100%; text-align: left; }
 .w-wd .g-text { font-size: 20px; font-weight: 600; line-height: 1.2; letter-spacing: -0.8px; white-space: nowrap; }
 .w-wd-bars { display: flex; gap: 3px; width: 100%; }
@@ -873,9 +865,6 @@ img { display: block; }
 
 
 /* 건조 전용 카드 (건조 정도 205 · 건조 시간 230 · 구김 방지 154) */
-.w-opt--level { width: 205px; gap: 14px; }
-.w-opt--dtime { width: 230px; gap: 14px; }
-.w-opt--wrinkle { width: 154px; gap: 26px; }
 .w-level { display: flex; flex-direction: column; gap: 8px; width: 100%; }
 .w-level-val span { font-size: 20px; font-weight: 600; line-height: 1.2; letter-spacing: -0.8px; white-space: nowrap; }
 .w-level-bars { display: flex; gap: 4px; }
@@ -906,3 +895,36 @@ img { display: block; }
 .w-tub-stat { display: flex; align-items: baseline; gap: 6px; white-space: nowrap; }
 .w-tub-stat span { font-size: 12px; font-weight: 500; letter-spacing: -0.24px; color: var(--gray-200); }
 .w-tub-stat b { font-size: 14px; font-weight: 600; letter-spacing: -0.56px; }
+/* ── 7번 옵션 카드 그리드 (세탁&건조 · 세탁 · 건조 공통) ──
+   전체 폭 597 · 간격 4 · 카드 안쪽 여백 20 · 높이 128
+   1열(수온 / 건조 시간) = 228 고정, 나머지 열은 같은 폭으로 나눔
+   - 세탁&건조: 228 + 119 ×3 (헹굼·탈수·건조)
+   - 세탁·건조: 228 + 180.5 ×2
+   카드 안: 제목 줄(위) + 조작 줄(아래, 높이 44, 왼쪽 정렬) — 모든 카드 같은 기준선 */
+#s7 .s7-cards { display: grid; gap: 4px; width: 597px; grid-template-columns: 228px repeat(2, 1fr); }
+#s7[data-nav="washdry"] .s7-cards { grid-template-columns: 228px repeat(3, 1fr); }
+#s7 .s7-cards .w-opt { width: auto; min-width: 0; height: 128px; padding: 20px; gap: 0; justify-content: space-between; }
+#s7 .s7-cards .w-opt > :last-child { height: 44px; display: flex; align-items: center; width: 100%; }
+#s7 .w-opt--dtime { order: -1; } /* 건조 탭: −/+ 카드를 수온 자리(1열)에 */
+#s7 .w-temp { justify-content: space-between; gap: 0; }
+#s7 .w-temp-val { width: auto; flex: 1 0 0; }
+#s7 .w-dtime-val span { font-size: 22px; }
+#s7 .w-rinse { gap: 0; justify-content: space-between; max-width: 100px; }
+#s7[data-nav="washdry"] .w-rinse { max-width: none; }
+#s7 .w-spin { gap: 2px; }
+#s7 .w-spin i { flex: 1 0 0; width: auto; max-width: 10px; }
+#s7[data-nav="washdry"] .w-spin { justify-content: space-between; }
+#s7 .w-wd { flex-direction: row; align-items: center; height: 44px; }
+#s7 .w-opt--wd .w-wd { flex-direction: column; align-items: flex-start; justify-content: center; gap: 6px; }
+#s7 .w-wd .g-text, #s7 .w-level-val span { font-size: 18px; }
+#s7 .w-wd-bars i { height: 10px; }
+#s7 .w-level { gap: 6px; justify-content: center; flex-direction: column; align-items: stretch; }
+#s7 .w-level-bars button { height: 14px; }
+#s7 .w-wrinkle { gap: 16px; }
+
+/* 13. 통세척: 기존과 같은 일자 바 */
+.w-tub-bar .w-bar { height: 16px; }#s7 .s7-cards .w-opt > :is(.w-level, .w-wd) { flex-direction: column; align-items: stretch; justify-content: center; gap: 6px; text-align: left; }
+#s7 .w-level-val, #s7 .w-wd .g-text { display: block; text-align: left; line-height: 22px; }
+#s7 .w-level-bars, #s7 .w-wd-bars { display: flex; width: 100%; }
+#s7 .w-opt--dtime.is-auto .w-dtime-val span { font-size: 15px; }
+#s7 .w-level-bars button:disabled { opacity: .45; visibility: visible; display: block; }

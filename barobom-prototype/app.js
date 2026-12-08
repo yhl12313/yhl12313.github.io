@@ -1244,9 +1244,7 @@
     $("[data-w-tubof]", s13).textContent = `/ ${every}회 세탁`;
     $("[data-w-tubleft]", s13).textContent = left > 0 ? `${left}회 남음` : "지금 권해요";
     $(".ws-title", s13).textContent = left > 0 ? `통세척까지 ${left}회 남았어요` : "통세척을 할 때가 됐어요";
-    const segs = $("[data-w-tubsegs]", s13);
-    if (segs.children.length !== every) segs.innerHTML = "<i></i>".repeat(every);
-    [...segs.children].forEach((b, k) => b.classList.toggle("is-on", k < n));
+    $("[data-w-tubbar]", s13).style.setProperty("--f", Math.min(1, n / every).toFixed(3));
     $('[data-tubevery="-1"]', s13).disabled = every <= 20;
     $('[data-tubevery="1"]', s13).disabled = every >= 40;
   }
