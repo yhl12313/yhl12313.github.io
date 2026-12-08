@@ -55,7 +55,7 @@
 <style>
 .bb-sub6-stage{position:relative;overflow:hidden;flex:none}
 .bb-sub6-image,.bb-sub6-video{position:absolute;display:block}
-.bb-sub6-image{width:100%;height:100%;object-fit:fill}
+.bb-sub6-image{width:100%;height:100%;max-width:none;object-fit:fill}
 .bb-sub6-video{object-fit:contain;transform:translateX(-50%);left:50%}
 .bb-sub6-intro{width:100%;height:100%}
 .bb-sub6-intro video{width:72.943%;height:64.571%;top:15.123%;border-radius:.33rem}
@@ -66,7 +66,7 @@
 .bb-sec [data-node-id="599:7202"].bb-sub6-room{width:36.875rem;height:auto;aspect-ratio:590/401.037}
 .bb-sub6-room img{width:127.448%;height:130.345%;left:-13.724%;top:-11.752%}
 .bb-sub6-room video{width:93.345%;height:84.509%;top:7.745%;border-radius:.313rem}
-.bb-sec [data-node-id="599:7385"].bb-sub6-guided{position:relative;width:100%;height:100%;zoom:1}
+.bb-sec [data-node-id="599:7385"].bb-sub6-guided{position:relative;width:100%;height:auto;aspect-ratio:2;zoom:1}
 .bb-sub6-guided img{width:93.75%;height:130.345%;left:3.125%;top:-11.752%}
 .bb-sub6-guided video{width:68.774%;height:84.645%;top:7.678%;border-radius:.5rem}
 .bb-sub6-washer{width:100%;aspect-ratio:1200/780;border-radius:1rem}
@@ -75,6 +75,7 @@
 .bb-sub6-washer-mode img{width:113.228%;height:104.146%;left:-8.933%;top:1.504%}
 @media(max-width:1023px){
   .bb-sec [data-node-id="599:7202"].bb-sub6-room,.bb-sub6-washer-mode{width:100%}
+  .bb-sec [data-node-id="599:7430"]:has(.bb-sub6-guided){height:auto!important;aspect-ratio:2}
 }
 </style>
 </head><body data-mobile-detail="barobom" class="barobom-detail"><header class="bb-header"><a href="index.html#project-barobom" lang="en">Back</a></header><main class="bb-canvas" aria-label="바로봄 프로젝트">
