@@ -25,7 +25,9 @@
     --mobile-media-gap: 8px;
     --mobile-copy-gap: 16px;
     --mobile-overview-gap: 20px;
-    --mobile-section-gap: 32px;
+    --mobile-section-gap: 36px;
+    --mobile-label-title-gap: 20px;
+    --mobile-language-gap: 12px;
   }
 
   main > :is(section, figure, .catchtable-mobile-service) + :is(section, figure, .catchtable-mobile-service),
@@ -210,6 +212,51 @@
   [data-mobile-detail="lets-sync"] .sync-canvas > :is(.sync-type-motion + .sync-poster, .sync-closing-motion + .sync-closing-poster) {
     margin-block-start: var(--mobile-media-gap);
   }
+
+  main .bilingual,
+  main .bb-washer-copy,
+  .bb-canvas :has(> [data-source-copy]:not([lang="en"]) + [data-source-copy][lang="en"]),
+  .sync-canvas :is([data-node-id="512:234"], [data-node-id="621:9369"], [data-node-id="633:9378"], [data-node-id="751:1035"]) {
+    row-gap: var(--mobile-language-gap);
+  }
+  .gift .ko + .en {
+    margin-block-start: var(--mobile-language-gap);
+  }
+
+  [data-mobile-detail="suit"] .section-label:has(+ .editorial-row > h3),
+  [data-mobile-detail="catchtable"] main :is(.case-heading, .case-intro-copy) > .case-label:has(+ :is(h2, .editorial-row)),
+  [data-mobile-detail="realistic"] main .section-heading > .section-label,
+  [data-mobile-detail="tomorrow"] .story > .label {
+    margin-block-end: var(--mobile-label-title-gap);
+  }
+
+  [data-mobile-detail] main :is(.editorial-row, .section-heading-row, .heading-row):has(> :is(h2, h3) + .bilingual),
+  .sync-canvas :is([data-node-id="512:231"], [data-node-id="621:9372"], [data-node-id="751:1049"]) {
+    row-gap: var(--mobile-copy-gap);
+  }
+  [data-mobile-detail="realistic"] main .section-heading-row,
+  [data-mobile-detail="tomorrow"] main > .story.pad > .heading-row {
+    row-gap: var(--mobile-copy-gap) !important;
+  }
+  [data-mobile-detail="suit"] main .section-label + .editorial-row:has(> h3) {
+    margin-block-start: var(--mobile-label-title-gap);
+  }
+  [data-mobile-detail] main #project-title + :is(.overview-grid, .overview-row, .intro) {
+    margin-block-start: var(--mobile-copy-gap);
+  }
+  .gift .strategy > h2 {
+    margin-block-end: var(--mobile-label-title-gap);
+  }
+  .gift .strategy-row {
+    row-gap: var(--mobile-copy-gap);
+  }
+  [data-mobile-detail="lets-sync"] .sync-canvas :is(.sync-overview, [data-node-id="751:1050"]):has(> :is([data-node-id="621:9366"], [data-node-id="751:1032"])) {
+    row-gap: var(--mobile-label-title-gap);
+  }
+  .mobile-service-copy .service-copy-stack:has(> .service-copy-title + .service-copy-en) {
+    row-gap: var(--mobile-language-gap);
+  }
+
 }
 
 
