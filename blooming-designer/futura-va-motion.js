@@ -4,6 +4,7 @@
 
   const outline = svg.querySelector('path');
   const slot = svg.parentElement;
+  const copy = slot.nextElementSibling;
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const duration = 6400;
   // The Light and Extra Bold Figma outlines use matching segments for interpolation.
@@ -16,30 +17,41 @@
   ].map(([offset, path, easing]) => ({ offset, d: `path("${path}")`, easing }));
 
   function movementFrames() {
-    // Project the Extra Bold ink origin in the 1599 × 638 Figma motion section.
     const slotStyle = getComputedStyle(slot);
     const svgStyle = getComputedStyle(svg);
+    const slotBounds = slot.getBoundingClientRect();
+    const copyBounds = copy.getBoundingClientRect();
+    const width = parseFloat(svgStyle.width);
     const height = parseFloat(svgStyle.height);
-    const x = slot.clientWidth * (156.72168 / 1599) - parseFloat(svgStyle.marginLeft);
+    const left = slot.clientWidth * (156.72168 / 1599);
+    const x = left - parseFloat(svgStyle.marginLeft);
+    const paddingTop = parseFloat(slotStyle.paddingTop);
     const stageHeight = slot.clientHeight - parseFloat(slotStyle.paddingBottom);
-    const y = stageHeight * (132.76074 / 638) - parseFloat(slotStyle.paddingTop)
-      - height * (8.53024 / 305);
+    const besideCopy = copyBounds.left > slotBounds.left + slot.clientWidth * .3;
+    const availableWidth = copyBounds.left - slotBounds.left - left - slot.clientWidth * .035;
+    const scale = besideCopy ? Math.min(1, availableWidth / (width * 589.348 / 435)) : 1;
+    // The reference aligns the bottom of the bold VA with the bottom of the text.
+    const y = besideCopy
+      ? copyBounds.bottom - slotBounds.top - paddingTop - height * scale * (293.01 / 305)
+      : stageHeight * (132.76074 / 638) - paddingTop - height * (8.53024 / 305);
 
     return [
-      [0, 0, 0, 'ease-in-out'],
-      [.29, x * .88, -height * .02, 'cubic-bezier(.55,.05,.86,.43)'],
-      [.416, x, y, 'ease-out'],
-      [.45, x, y - height * .025, 'ease-in-out'],
-      [.49, x, y],
-      [.55, x, y, 'cubic-bezier(.24,.65,.38,1)'],
-      [.81, x * .16, -height * .067, 'ease-in-out'],
-      [.9, 0, -height * .042, 'ease-in-out'],
-      [1, 0, 0],
-    ].map(([offset, dx, dy, easing]) => ({ offset, transform: `translate(${dx}px, ${dy}px)`, easing }));
+      [0, 0, 0, 1, 'ease-in-out'],
+      [.29, x * .88, -height * .02, scale, 'cubic-bezier(.55,.05,.86,.43)'],
+      [.416, x, y, scale, 'ease-out'],
+      [.45, x, y - height * .025, scale, 'ease-in-out'],
+      [.49, x, y, scale],
+      [.55, x, y, scale, 'cubic-bezier(.24,.65,.38,1)'],
+      [.81, x * .16, -height * .067, 1, 'ease-in-out'],
+      [.9, 0, -height * .042, 1, 'ease-in-out'],
+      [1, 0, 0, 1],
+    ].map(([offset, dx, dy, size, easing]) => ({
+      offset, transform: `translate(${dx}px, ${dy}px) scale(${size})`, easing,
+    }));
   }
 
   const timing = { duration, iterations: Infinity };
-  let visible = false;
+  const visible = new Set();
   let animations = [];
 
   function sync() {
@@ -48,7 +60,7 @@
       animations = [];
       return;
     }
-    if (!visible || document.hidden) {
+    if (!visible.size || document.hidden) {
       animations.forEach(animation => animation.pause());
       return;
     }
@@ -59,15 +71,20 @@
     }
   }
 
-  // Observe the stationary slot so the moving type cannot toggle its own playback.
-  const observer = new IntersectionObserver(([entry]) => {
-    visible = entry.isIntersecting;
+  // Either layout position may be visible, regardless of where the artwork is moving.
+  const observer = new IntersectionObserver(entries => {
+    for (const { target, isIntersecting } of entries) {
+      if (isIntersecting) visible.add(target);
+      else visible.delete(target);
+    }
     sync();
   });
   observer.observe(slot);
+  observer.observe(copy);
   if ('ResizeObserver' in window) {
     const resize = new ResizeObserver(() => animations[1]?.effect.setKeyframes(movementFrames()));
     resize.observe(slot);
+    resize.observe(copy);
   }
   reducedMotion.addEventListener('change', sync);
   document.addEventListener('visibilitychange', sync);
