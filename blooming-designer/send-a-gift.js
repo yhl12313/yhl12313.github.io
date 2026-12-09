@@ -13,6 +13,7 @@ function syncPlayback(video, visible) {
     video.pause();
     return;
   }
+  if (!video.loop && video.ended) return;
   if (!video.getAttribute("src")) video.src = video.dataset.src;
   video.play().catch(() => {
     // The poster remains available if browser policy prevents autoplay.
