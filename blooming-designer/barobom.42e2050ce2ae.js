@@ -16,12 +16,14 @@
   const nearby = new IntersectionObserver(entries => updatePlayback(entries, 0), {
     rootMargin: '200px 0px'
   });
-  const visible = new IntersectionObserver(entries => updatePlayback(entries, 0.01), {
-    threshold: 0.01
+  const visibleRatio = 0.2;
+  const visible = new IntersectionObserver(entries => updatePlayback(entries, visibleRatio), {
+    threshold: visibleRatio
   });
 
   document.querySelectorAll('.bb-video').forEach(video => {
-    const observer = video.closest('.bb-washer-video-stage, .bb-closing-stage') ? visible : nearby;
+    const waitUntilVisible = video.closest('[data-sec="599:7566"], .bb-washer-video-stage, .bb-closing-stage');
+    const observer = waitUntilVisible ? visible : nearby;
     observer.observe(video);
   });
 })();
