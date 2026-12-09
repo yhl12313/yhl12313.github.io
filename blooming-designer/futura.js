@@ -16,6 +16,34 @@
   });
   updateTopButton();
 
+  for (const grid of document.querySelectorAll('.futura-quote-grid')) {
+    const label = grid.querySelector('.reading-choice');
+    if (!label) continue;
+    if (motion.matches || !('IntersectionObserver' in window)) {
+      label.classList.add('is-highlighted');
+      continue;
+    }
+
+    const unread = new Set(grid.querySelectorAll('article'));
+    const highlight = () => {
+      label.classList.add('is-highlighted');
+      readingObserver.disconnect();
+    };
+    const readingObserver = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (entry.isIntersecting && entry.intersectionRect.height > 0) {
+          unread.delete(entry.target);
+          readingObserver.unobserve(entry.target);
+        }
+      }
+      if (!unread.size) highlight();
+    }, { rootMargin: '0px 0px -12% 0px' });
+    unread.forEach(sample => readingObserver.observe(sample));
+    motion.addEventListener('change', event => {
+      if (event.matches) highlight();
+    });
+  }
+
   const families = document.querySelector('.futura-families');
   if (!families || motion.matches || !('IntersectionObserver' in window)) return;
 
