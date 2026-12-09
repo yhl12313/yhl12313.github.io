@@ -14,6 +14,16 @@
   <link rel="stylesheet" href="detail-mobile.css" media="(max-width: 600px)">
   <link rel="stylesheet" href="futura.css?v=source-lines">
   <script src="futura.js" defer></script>
+<style>
+.futura-time-poster .futura-poster-video {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 2048 / 1364;
+  object-fit: contain;
+}
+</style>
+<script src="futura-poster-playback.js" defer></script>
 </head>
 <body class="futura-detail" data-mobile-detail="futura">
   <header class="project-header"><a class="back-link" href="index.html#project-futura" lang="en" data-english-only>Back</a></header>
@@ -153,7 +163,7 @@
     </section>
 
     <figure class="futura-poster futura-time-poster" data-node-id="846:10996">
-      <img src="assets/futura/time-poster.jpg" width="2560" height="1706" alt="콘크리트 벽에 걸린 시간과 숫자 타이포그래피 포스터" loading="lazy" decoding="async">
+      <video class="futura-poster-video" width="2048" height="1364" poster="futura-poster-wall.webp" data-src="futura-poster-wall.webm" preload="none" muted loop playsinline aria-label="콘크리트 벽에 걸린 시간과 숫자 타이포그래피 포스터 영상"></video>
     </figure>
 
     <section class="futura-weight page-padding" aria-labelledby="weight-label" data-node-id="577:347">
