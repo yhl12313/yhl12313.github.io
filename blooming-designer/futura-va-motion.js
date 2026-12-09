@@ -23,12 +23,11 @@
     const copyBounds = copy.getBoundingClientRect();
     const width = parseFloat(svgStyle.width);
     const height = parseFloat(svgStyle.height);
-    const left = slot.clientWidth * (156.72168 / 1599);
-    const x = left - parseFloat(svgStyle.marginLeft);
     const paddingTop = parseFloat(slotStyle.paddingTop);
     const stageHeight = slot.clientHeight - parseFloat(slotStyle.paddingBottom);
     const besideCopy = copyBounds.left > slotBounds.left + slot.clientWidth * .3;
-    const availableWidth = copyBounds.left - slotBounds.left - left - slot.clientWidth * .035;
+    const availableWidth = copyBounds.left - slotBounds.left - parseFloat(svgStyle.marginLeft)
+      - slot.clientWidth * .035;
     const scale = besideCopy ? Math.min(1, availableWidth / (width * 589.348 / 435)) : 1;
     // The reference aligns the bottom of the bold VA with the bottom of the text.
     const y = besideCopy
@@ -36,17 +35,17 @@
       : stageHeight * (132.76074 / 638) - paddingTop - height * (8.53024 / 305);
 
     return [
-      [0, 0, 0, 1, 'ease-in-out'],
-      [.29, x * .88, -height * .02, scale, 'cubic-bezier(.55,.05,.86,.43)'],
-      [.416, x, y, scale, 'ease-out'],
-      [.45, x, y - height * .025, scale, 'ease-in-out'],
-      [.49, x, y, scale],
-      [.55, x, y, scale, 'cubic-bezier(.24,.65,.38,1)'],
-      [.81, x * .16, -height * .067, 1, 'ease-in-out'],
-      [.9, 0, -height * .042, 1, 'ease-in-out'],
-      [1, 0, 0, 1],
-    ].map(([offset, dx, dy, size, easing]) => ({
-      offset, transform: `translate(${dx}px, ${dy}px) scale(${size})`, easing,
+      [0, 0, 1, 'ease-in-out'],
+      [.29, -height * .02, scale, 'cubic-bezier(.55,.05,.86,.43)'],
+      [.416, y, scale, 'ease-out'],
+      [.45, y - height * .025, scale, 'ease-in-out'],
+      [.49, y, scale],
+      [.55, y, scale, 'cubic-bezier(.24,.65,.38,1)'],
+      [.81, -height * .067, 1, 'ease-in-out'],
+      [.9, -height * .042, 1, 'ease-in-out'],
+      [1, 0, 1],
+    ].map(([offset, dy, size, easing]) => ({
+      offset, transform: `translateY(${dy}px) scale(${size})`, easing,
     }));
   }
 
