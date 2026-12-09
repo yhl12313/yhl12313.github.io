@@ -14,8 +14,12 @@
   <link rel="stylesheet" href="detail-mobile.css" media="(max-width: 600px)">
   <link rel="stylesheet" href="futura.css?v=source-lines">
   <script src="futura.js" defer></script>
+  <script src="futura-type-en.js" defer></script>
   <script src="futura-body-reveal.js?v=static-overview" defer></script>
 <style>
+.futura-glyph-letter,.futura-glyph-shape{position:absolute;display:block;width:100%;height:100%;inset:0;pointer-events:none}
+.futura-glyph-shape{width:99.65%;height:99.65%;inset:.175%}
+.futura-letter-box .futura-letter-a[hidden]{display:none}
 .futura-time-poster .futura-poster-video {
   display: block;
   width: 100%;
@@ -63,15 +67,19 @@
 
     <section class="futura-form page-padding" aria-labelledby="form-label" data-node-id="843:8922">
       <h2 class="section-label" id="form-label" lang="en" data-english-only>(01) Typography Form</h2>
-      <div class="futura-glyph-pair">
+      <div class="futura-glyph-pair" role="img" aria-label="FUTURA의 기하학적 구조. A는 삼각형, T와 E는 직사각형, O와 G는 원과 짝을 이룹니다.">
         <figure class="futura-letter-box">
           <img class="guide-horizontal" src="assets/futura/guide-horizontal.svg" width="595" height="595" alt="" loading="lazy" decoding="async">
           <img class="guide-vertical" src="assets/futura/guide-vertical.svg" width="595" height="595" alt="" loading="lazy" decoding="async">
           <img class="guide-diagonal-left" src="assets/futura/guide-diagonal-left.svg" width="597" height="597" alt="" loading="lazy" decoding="async">
           <img class="guide-diagonal-right" src="assets/futura/guide-diagonal-right.svg" width="597" height="597" alt="" loading="lazy" decoding="async">
-          <img class="futura-letter-a" src="assets/futura/letter-a.svg" width="293" height="281" alt="FUTURA 대문자 A의 기하학적 구조" loading="lazy" decoding="async">
+          <img class="futura-letter-a" src="assets/futura/letter-a.svg" width="293" height="281" alt="" loading="lazy" decoding="async">
+          <svg class="futura-glyph-letter" viewBox="0 0 590 590" aria-hidden="true"><use/></svg>
         </figure>
-        <figure class="futura-triangle-box"><img src="assets/futura/triangle-study.svg" width="592" height="592" alt="글자 구조와 비교하는 연두색 삼각형" loading="lazy" decoding="async"></figure>
+        <figure class="futura-triangle-box">
+          <img src="futura-type-grid.svg" width="592" height="592" alt="" loading="lazy" decoding="async">
+          <svg class="futura-glyph-shape" viewBox="0 0 590 590" aria-hidden="true"><use href="futura-type-en.svg#a-1"/></svg>
+        </figure>
       </div>
       <div class="futura-copy futura-form-copy">
           <p data-node-id="577:243" style="--measure: 27.92">1920&#xb144;&#xb300; &#xb3c5;&#xc77c;&#xc758; &#xc804;&#xd1b5; &#xc11c;&#xccb4; Fraktur&#xc758; &#xbcf5;&#xc7a1;&#xd55c; &#xd615;&#xd0dc;&#xc5d0;&#xc11c; &#xbc97;&#xc5b4;&#xb098;&#xace0;&#xc790; &#xd588;&#xb358; <br>
