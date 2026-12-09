@@ -13,11 +13,21 @@
   <link rel="stylesheet" href="detail-top-motion-v1.css">
   <link rel="stylesheet" href="detail-mobile.css" media="(max-width: 600px)">
   <link rel="stylesheet" href="futura.css?v=source-lines">
-  <script src="futura.js" defer></script>
+  <script src="futura.js?v=family-reveal" defer></script>
   <script src="futura-type-en.js" defer></script>
   <script src="futura-va-motion.js?v=vertical-only" defer></script>
   <script src="futura-body-reveal.js?v=static-overview" defer></script>
 <style>
+@media(prefers-reduced-motion:no-preference) {
+  .family-reveal-ready .futura-family-row > figure {opacity:0}
+  .family-reveal-playing .futura-family-row > figure {
+    animation:futura-family-appear 380ms cubic-bezier(.22,1,.36,1) var(--family-reveal-delay) both
+  }
+}
+@keyframes futura-family-appear {
+  from {opacity:0;transform:translateY(10px)}
+  to {opacity:1;transform:translateY(0)}
+}
 .futura-va .futura-va-art{display:block;width:36.25%;height:auto;margin-left:.5%;overflow:visible;transform-origin:top left}
 @media(max-width:600px){.futura-va{padding-bottom:clamp(0px,calc((100vw - 390px) * .045),10px)}.futura-va .futura-va-art{width:40%}}
 .futura-glyph-letter,.futura-glyph-shape{position:absolute;display:block;width:100%;height:100%;inset:0;pointer-events:none}
