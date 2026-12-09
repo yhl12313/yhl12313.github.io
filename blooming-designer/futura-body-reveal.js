@@ -2,7 +2,7 @@
   // Match SUIT's reading area and reveal each paragraph only once.
   const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
   if ("IntersectionObserver" in window && !reducedMotion.matches) {
-    const awaitingReveal = new Set(document.querySelectorAll(".futura-copy > p"));
+    const awaitingReveal = new Set(document.querySelectorAll(".futura-copy:not(.overview-intro) > p"));
     const revealTimers = new Map();
     let readingObserver;
 
