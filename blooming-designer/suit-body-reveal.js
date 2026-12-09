@@ -188,7 +188,7 @@ if(notoSample&&notoSpacingValue){
  const preference=matchMedia('(prefers-reduced-motion: reduce)');
  if(!preference.matches&&'IntersectionObserver' in window){
   const paragraphs=[...document.querySelectorAll('.bilingual > p, .reading-grid > article > p, .line-height-grid > article > p')].filter(p=>
-   !p.closest('.spacing-adjustment,.life-caption')
+   !p.closest('.overview-intro,.spacing-adjustment,.life-caption')
   );
   for(const p of paragraphs){
    p.classList.add('body-copy-reveal');
