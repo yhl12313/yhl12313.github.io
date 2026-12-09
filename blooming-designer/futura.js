@@ -36,7 +36,7 @@
   }, { rootMargin: '0px 0px -64px 0px' });
 
   specimens.forEach((specimen, index) => {
-    specimen.style.setProperty('--family-reveal-delay', `${index * 75}ms`);
+    specimen.style.setProperty('--family-reveal-delay', `${index * 45}ms`);
   });
   families.classList.add('family-reveal-ready');
   observer.observe(families);
