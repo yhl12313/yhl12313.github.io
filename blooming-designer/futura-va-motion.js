@@ -3,6 +3,7 @@
   if (!svg || !('IntersectionObserver' in window) || !CSS.supports('d', 'path("M0 0L1 1")')) return;
 
   const outline = svg.querySelector('path');
+  const slot = svg.parentElement;
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const duration = 6400;
   // The Light and Extra Bold Figma outlines use matching segments for interpolation.
@@ -14,11 +15,28 @@
     [.55, extraBold, 'cubic-bezier(.16,.65,.26,1)'], [.87, light], [1, light],
   ].map(([offset, path, easing]) => ({ offset, d: `path("${path}")`, easing }));
 
-  const movementFrames = [
-    [0, 0, 'ease-in-out'], [.15, -2, 'ease-in'], [.416, 13.5, 'ease-out'],
-    [.455, 10.4, 'ease-in-out'], [.49, 12], [.55, 12, 'cubic-bezier(.24,.65,.38,1)'],
-    [.81, -6.7, 'ease-in-out'], [.9, -4.2, 'ease-in-out'], [1, 0],
-  ].map(([offset, y, easing]) => ({ offset, transform: `translateY(${y}%)`, easing }));
+  function movementFrames() {
+    // Project the Extra Bold ink origin in the 1599 × 638 Figma motion section.
+    const slotStyle = getComputedStyle(slot);
+    const svgStyle = getComputedStyle(svg);
+    const height = parseFloat(svgStyle.height);
+    const x = slot.clientWidth * (156.72168 / 1599) - parseFloat(svgStyle.marginLeft);
+    const stageHeight = slot.clientHeight - parseFloat(slotStyle.paddingBottom);
+    const y = stageHeight * (132.76074 / 638) - parseFloat(slotStyle.paddingTop)
+      - height * (8.53024 / 305);
+
+    return [
+      [0, 0, 0, 'ease-in-out'],
+      [.29, x * .88, -height * .02, 'cubic-bezier(.55,.05,.86,.43)'],
+      [.416, x, y, 'ease-out'],
+      [.45, x, y - height * .025, 'ease-in-out'],
+      [.49, x, y],
+      [.55, x, y, 'cubic-bezier(.24,.65,.38,1)'],
+      [.81, x * .16, -height * .067, 'ease-in-out'],
+      [.9, 0, -height * .042, 'ease-in-out'],
+      [1, 0, 0],
+    ].map(([offset, dx, dy, easing]) => ({ offset, transform: `translate(${dx}px, ${dy}px)`, easing }));
+  }
 
   const timing = { duration, iterations: Infinity };
   let visible = false;
@@ -35,7 +53,7 @@
       return;
     }
     if (!animations.length) {
-      animations = [outline.animate(weightFrames, timing), svg.animate(movementFrames, timing)];
+      animations = [outline.animate(weightFrames, timing), svg.animate(movementFrames(), timing)];
     } else {
       animations.forEach(animation => animation.play());
     }
@@ -46,7 +64,11 @@
     visible = entry.isIntersecting;
     sync();
   });
-  observer.observe(svg.parentElement);
+  observer.observe(slot);
+  if ('ResizeObserver' in window) {
+    const resize = new ResizeObserver(() => animations[1]?.effect.setKeyframes(movementFrames()));
+    resize.observe(slot);
+  }
   reducedMotion.addEventListener('change', sync);
   document.addEventListener('visibilitychange', sync);
 })();
