@@ -41,7 +41,7 @@ controls.hidden = false;
     for(const s of [...p.parentElement?.children||[]]){ if(s!==p&&s.getAttribute('aria-hidden')==='true'&&/backdrop|bg-/.test(s.className)) return true; } }
     return false; };
   /* screen mockups and the graphic keyword band are excluded */
-  const skip='.bb-persona-card,svg,[data-node-id="599:7430"],[data-sec="604:8312"],[data-sec="581:944"],[data-sec="586:958"],[data-sec="586:2058"]';
+  const skip='.bb-project-intro,.bb-persona-card,svg,[data-node-id="599:7430"],[data-sec="604:8312"],[data-sec="581:944"],[data-sec="586:958"],[data-sec="586:2058"]';
   const cands=[...root.querySelectorAll('p,h1,h2,h3,h4,h5,h6,li,dt,dd,figcaption,blockquote')].filter(e=>e.textContent.trim()&&!e.closest(skip));
   const items=cands.filter(e=>!cands.some(o=>o!==e&&o.contains(e))).filter(e=>!boxed(e));
   items.forEach(el=>el.classList.add('bb-text-reveal'));
