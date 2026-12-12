@@ -92,6 +92,7 @@ main .spacing-adjustment .bilingual {
 }
 main .spacing-adjustment .suit-word {
   width: 100%;
+  max-width: none;
   height: auto;
   max-height: none;
   aspect-ratio: 390 / 225;
