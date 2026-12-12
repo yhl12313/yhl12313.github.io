@@ -139,15 +139,29 @@ body[data-detail="suit"] main .weight-spectrum {
   --weight-travel: .65em;
   --weight-inset: 0px;
   --weight-stage-height: 1em;
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  justify-items: center;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
   margin-block-start: 140px;
-  column-gap: 4px;
-  font-size: min(40px, 11.8cqw);
+  padding-inline: 1px;
+  gap: 4px;
+  font-size: calc((100cqw - 10px) / 8.22);
   letter-spacing: .02em;
 }
-main .weight-spectrum .weight-step { position: relative; inset: auto; }
+main .weight-spectrum .weight-step { position: relative; inset: auto; flex: none; }
+
+/* Start aligned. Apply the landing offsets when the existing keyframes begin. */
+main .weight-spectrum.weight-motion-ready:not(.weight-motion-playing) .weight-step {
+  transform: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  main .weight-spectrum:is(.weight-motion-playing, .weight-motion-complete) .weight-step-light {
+    top: calc(-1 * var(--weight-travel));
+  }
+  main .weight-spectrum:is(.weight-motion-playing, .weight-motion-complete) .weight-step-heavy {
+    top: var(--weight-travel);
+  }
+}
 body[data-detail="suit"] main .weight-detail {
   display: flex;
   flex-direction: column;
