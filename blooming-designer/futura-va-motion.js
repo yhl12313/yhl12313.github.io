@@ -35,7 +35,17 @@
     const artTop = slotBounds.top + slot.clientTop + parseFloat(getComputedStyle(slot).paddingTop);
     // Measure from the last visible point of the Extra Bold outline, not the SVG box.
     const boldInkBottom = height * (293.01 / 305);
-    const landingY = copyBounds.top - artTop - boldInkBottom - 32;
+    // When the copy sits beside the Extra Bold ink (desktop), land so the ink bottom lines up with the
+    // bottom of the copy's last text line. Otherwise (copy below the art) keep 32px clear above the copy.
+    const boldInkRight = slotBounds.left + slot.clientLeft + parseFloat(getComputedStyle(slot).paddingLeft)
+      + parseFloat(getComputedStyle(svg).marginLeft) + parseFloat(getComputedStyle(svg).width) * (589.348 / 435);
+    const last = copy.lastElementChild || copy;
+    const lastStyle = getComputedStyle(last);
+    const halfLeading = Math.max(0, ((parseFloat(lastStyle.lineHeight) || 0) - parseFloat(lastStyle.fontSize)) / 2);
+    const besideCopy = copyBounds.left >= boldInkRight + 24;
+    const landingY = besideCopy
+      ? copyBounds.bottom - halfLeading - artTop - boldInkBottom
+      : copyBounds.top - artTop - boldInkBottom - 32;
 
     return [
       [0, 0, 'ease-in-out'],
