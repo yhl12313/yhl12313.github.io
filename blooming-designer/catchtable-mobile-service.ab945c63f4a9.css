@@ -197,3 +197,127 @@
  .mobile-service-recommendation>.mobile-service-art{width:84%;max-width:340px;margin:0 auto}
  .mobile-service-recommendation .service-copy{font-size:calc(min(84vw - 33.6px, 340px) * .0365)!important;line-height:1.4!important;white-space:nowrap}
 }
+/* Compact mobile benchmarking, UI specimens, and Home service composition. */
+@media (max-width: 767px) {
+  .catchtable-detail #benchmarking .benchmark-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .catchtable-detail #benchmarking .benchmark-card {
+    padding: clamp(10px, 3vw, 16px);
+  }
+
+  .catchtable-detail #benchmarking .benchmark-card header {
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .catchtable-detail #benchmarking .benchmark-card header img {
+    width: clamp(28px, 8vw, 40px);
+    height: auto;
+    border-radius: 8px;
+  }
+
+  .catchtable-detail #benchmarking .benchmark-card h3 {
+    font-size: clamp(13px, 3.8vw, 16px);
+    overflow-wrap: anywhere;
+  }
+
+  .catchtable-detail #benchmarking .case-source {
+    font-size: 11px;
+  }
+
+  .catchtable-detail #benchmarking .benchmark-card ul {
+    overflow-wrap: anywhere;
+  }
+
+  .catchtable-detail .case-components .individual-visual {
+    gap: 8px;
+    padding: 20px 12px;
+  }
+
+  .catchtable-detail .case-components .individual-visual >
+    :is(:nth-child(-n+3), :nth-child(8), :nth-child(13), :nth-child(14), :nth-child(n+22):nth-child(-n+26)) {
+    width: 46% !important;
+  }
+
+  .catchtable-detail .case-components .individual-visual >
+    :is(:nth-child(n+4):nth-child(-n+7), :nth-child(n+27)) {
+    width: 23% !important;
+  }
+}
+
+@media (max-width: 767px) {
+  #mobile-service-443-2081 {
+    /* The center panel continues the phone screen into the recommendation artwork. */
+    --home-column: 48%;
+    --home-copy-size: clamp(6px, 1.7vw, 12px);
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) var(--home-column) minmax(0, 1fr);
+    padding-bottom: 20px;
+  }
+
+  #mobile-service-443-2081::before {
+    content: "";
+    grid-area: 2 / 1 / 4 / -1;
+    margin: calc(30px + (100vw - 40px) * .58) -20px -20px;
+    background: #f8f8f8;
+    z-index: -1;
+  }
+
+  #mobile-service-443-2081 .mobile-service-copy {
+    grid-area: 1 / 1 / 2 / -1;
+  }
+
+  #mobile-service-443-2081 .mobile-service-compare {
+    display: contents !important;
+  }
+
+  #mobile-service-443-2081 .mobile-service-compare figure {
+    width: 100%;
+    max-width: none;
+  }
+
+  #mobile-service-443-2081 .mobile-service-compare figure:first-child {
+    grid-area: 2 / 1 / 4 / 2;
+    align-self: start;
+    width: 87%;
+    margin-top: clamp(36px, 15vw, 110px);
+  }
+
+  #mobile-service-443-2081 .mobile-service-compare figure:last-child {
+    grid-area: 2 / 2 / 3 / 3;
+    z-index: 1;
+    clip-path: inset(0 0 10%);
+  }
+
+  #mobile-service-443-2081 .mobile-service-compare figcaption {
+    padding: 2px 8px !important;
+    font-size: 10px !important;
+  }
+
+  #mobile-service-443-2081 .mobile-service-compare figure .mobile-service-art {
+    left: 0;
+    margin: 12px 0 0;
+  }
+
+  #mobile-service-443-2081 .mobile-service-recommendation {
+    grid-area: 3 / 2 / 4 / 3;
+    width: 100% !important;
+    margin: calc((100vw - 40px) * -.104) 0 0 !important;
+    padding: 0;
+    background: none;
+  }
+
+  #mobile-service-443-2081 .mobile-service-recommendation > .mobile-service-art {
+    width: 100%;
+    max-width: none;
+  }
+
+  #mobile-service-443-2081 .mobile-service-recommendation .service-copy {
+    font-size: var(--home-copy-size) !important;
+  }
+}
