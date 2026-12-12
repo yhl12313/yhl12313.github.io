@@ -224,3 +224,35 @@ html:root:root body[data-detail="realistic"] main section.image-section{margin-t
 @media (min-width:601px) and (max-width:767px){html:root:root body[data-detail="futura"] main [data-node-id="577:312"]{margin-top:calc(-13px + (100vw - 660px) * 0.18)!important}}
 @media (min-width:721px) and (max-width:767px){html:root:root body[data-detail="tomorrow"] main section.story.pad{margin-top:6px!important}}
 /* SECTION-SPACING END */
+/* BAROBOM MOBILE SHOWCASE START: stats as stacked rows, icon grid readable */
+@media (max-width:767px){
+html:root:root body[data-detail="barobom"] main [data-sec="581:970"]{height:auto!important}
+html:root:root body[data-detail="barobom"] main [data-node-id="581:969"]{display:grid!important;grid-template-columns:1fr!important;width:100%!important;height:auto!important;gap:0!important;margin-top:40px!important;align-items:stretch!important}
+html:root:root body[data-detail="barobom"] main :is([data-node-id="581:958"],[data-node-id="581:968"],[data-node-id="581:967"]){display:contents!important}
+html:root:root body[data-detail="barobom"] main [data-node-id="579:3874"]{order:1}
+html:root:root body[data-detail="barobom"] main [data-node-id="581:952"]{order:2}
+html:root:root body[data-detail="barobom"] main [data-node-id="579:3883"]{order:3}
+html:root:root body[data-detail="barobom"] main [data-node-id="581:955"]{order:4}
+html:root:root body[data-detail="barobom"] main [data-node-id="580:924"]{order:5}
+html:root:root body[data-detail="barobom"] main [data-node-id="581:951"]{order:6}
+html:root:root body[data-detail="barobom"] main :is([data-node-id="579:3874"],[data-node-id="579:3883"],[data-node-id="580:924"]){display:flex!important;flex-direction:row!important;align-items:baseline!important;justify-content:space-between!important;gap:12px!important;width:100%!important;padding:20px 0 0!important;margin:0!important;border-top:1px solid #e6e6e6!important;border-radius:0!important;position:relative!important;left:auto!important;top:auto!important;transform:none!important}
+html:root:root body[data-detail="barobom"] main [data-node-id="579:3874"]{border-top:0!important;padding-top:0!important}
+html:root:root body[data-detail="barobom"] main :is([data-node-id="579:3874"],[data-node-id="579:3883"],[data-node-id="580:924"]) > p:first-child{order:2;font-size:11px!important;line-height:17.6px!important;color:#bbb!important;margin:0!important}
+html:root:root body[data-detail="barobom"] main :is([data-node-id="579:3871"],[data-node-id="579:3885"],[data-node-id="580:926"]){order:1;font-size:56px!important;line-height:1!important;letter-spacing:-0.03em!important;margin:0!important;white-space:nowrap!important}
+html:root:root body[data-detail="barobom"] main [data-node-id="580:926"] > span{font-size:56px!important;line-height:1!important}
+html:root:root body[data-detail="barobom"] main [data-node-id="580:926"] > span:last-child{font-size:20px!important;margin-left:2px!important}
+html:root:root body[data-detail="barobom"] main :is([data-node-id="581:952"],[data-node-id="581:955"],[data-node-id="581:951"]){display:block!important;width:100%!important;height:auto!important;padding:10px 0 24px!important;margin:0!important;gap:0!important}
+html:root:root body[data-detail="barobom"] main [data-node-id="581:951"]{padding-bottom:0!important}
+html:root:root body[data-detail="barobom"] main :is([data-node-id="581:953"],[data-node-id="581:956"],[data-node-id="581:949"]){display:none!important}
+html:root:root body[data-detail="barobom"] main :is([data-node-id="581:954"],[data-node-id="581:957"],[data-node-id="581:950"]){font-size:13px!important;line-height:20.8px!important;color:#888!important;white-space:normal!important;margin:0!important}
+html:root:root body[data-detail="barobom"] main [data-sec="586:982"]{margin:32px 0 0!important;width:100%!important;min-width:0!important;max-width:100%!important;box-sizing:border-box!important;left:auto!important;right:auto!important;transform:none!important;padding:0 20px!important}
+html:root:root body[data-detail="barobom"] main [data-sec="586:982"] > div{display:grid!important;grid-template-columns:repeat(11,1fr)!important;gap:18px 0!important;width:100%!important;height:auto!important;padding:0!important;box-sizing:border-box!important;justify-items:center!important}
+html:root:root body[data-detail="barobom"] main [data-sec="586:982"] > div > div{width:18px!important;height:18px!important}
+html:root:root body[data-detail="barobom"] main [data-sec="586:982"] > div > div svg{width:100%!important;height:100%!important}
+}
+@media (min-width:601px) and (max-width:767px){
+html:root:root body[data-detail="barobom"] main [data-node-id="581:969"]{grid-template-columns:repeat(3,1fr)!important;grid-template-rows:auto auto!important;grid-auto-flow:column!important;column-gap:24px!important}
+html:root:root body[data-detail="barobom"] main :is([data-node-id="579:3874"],[data-node-id="579:3883"],[data-node-id="580:924"]){border-top:0!important;padding-top:0!important}
+html:root:root body[data-detail="barobom"] main :is([data-node-id="581:952"],[data-node-id="581:955"],[data-node-id="581:951"]){padding-bottom:0!important}
+}
+/* BAROBOM MOBILE SHOWCASE END */
