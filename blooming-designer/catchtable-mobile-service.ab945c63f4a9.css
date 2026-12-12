@@ -13,7 +13,7 @@
  .mobile-service-copy .service-copy-en{font-size:12px;line-height:1.6;letter-spacing:-.01em}
  .mobile-service-copy .service-authored-line{display:inline;white-space:normal}
  .mobile-service-copy .service-authored-line:not(:last-child)::after{content:' '}
- .mobile-service-compare{display:grid;grid-template-columns:minmax(0,.72fr) minmax(0,1fr);gap:20px;align-items:center;width:90%;max-width:560px;margin-inline:auto}
+ .catchtable-detail .mobile-service-section .mobile-service-compare{display:grid;grid-template-columns:minmax(0,.72fr) minmax(0,1fr);gap:20px;align-items:center;width:90%;max-width:560px;margin-inline:auto}
  .mobile-service-compare figure{margin:0;min-width:0}
  .mobile-service-compare figcaption{width:max-content;margin:0 auto 16px;padding:3px 12px;border-radius:999px;color:white;background:#777;font-size:10px;line-height:1.6;letter-spacing:-.01em}
  .mobile-service-compare figure:last-child figcaption{background:#ff511a}
