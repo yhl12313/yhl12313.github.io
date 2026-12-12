@@ -36,6 +36,7 @@ html:root:root body[data-detail="futura"][data-mobile-detail="futura"] main div.
 }
 html:root:root body[data-detail="futura"][data-mobile-detail="futura"] main div.futura-copy > p[data-node-id][lang="en"][data-english-only][data-no-pcbr] {
   --mobile-copy-size: var(--futura-en);
+  font-size: min(var(--mobile-copy-size), calc(100cqw / (var(--mobile-measure) + .8))) !important;
   letter-spacing: -.02em !important;
 }
 html:root:root body.futura-detail main .futura-copy br:not(.futura-desktop-break) { display: inline; }
