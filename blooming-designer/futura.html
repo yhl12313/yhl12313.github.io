@@ -15,10 +15,16 @@
   <link rel="stylesheet" href="futura.css?v=source-lines">
   <script src="futura.js?v=comparison-size-restored" defer></script>
   <script src="futura-type-en.js" defer></script>
+  <script src="futura-intro-reveal.js" defer></script>
   <script src="futura-harmony-motion.js" defer></script>
   <script src="futura-va-motion.js?v=vertical-only" defer></script>
   <script src="futura-body-reveal.js?v=static-overview" defer></script>
 <style>
+.futura-intro-stage{position:relative;width:94.277%}
+.futura-title-art .futura-intro-stage img{display:block;width:100%;height:auto}
+.futura-intro-stage svg{display:none;position:absolute;inset:0;width:100%;height:100%}
+.futura-intro-stage.is-intro-playing svg{display:block}
+.futura-intro-stage.is-intro-playing img{opacity:0}
 .futura-harmony-motion{position:relative;width:98.29%;margin-left:1.38%}
 .futura-harmony .futura-harmony-motion img{display:block;width:100%;margin:0}
 .futura-harmony-motion svg{display:none;position:absolute;inset:0;width:100%;height:100%;overflow:visible}
@@ -82,8 +88,13 @@
     </section>
 
     <figure class="futura-title-art" data-node-id="843:8921">
-      <img src="assets/futura/forever.svg" width="1131" height="195" alt="FOREVER" loading="lazy" decoding="async">
-      <img src="assets/futura/futura.svg" width="996" height="191" alt="FUTURA" loading="lazy" decoding="async">
+      <div class="futura-intro-stage">
+        <img src="futura-intro-final.svg" width="1132" height="438" alt="FOREVER FUTURA" loading="lazy" decoding="async">
+        <svg viewBox="0 0 1132 438" aria-hidden="true">
+          <defs><clipPath id="futura-intro-settled"></clipPath></defs>
+          <image href="futura-intro-final.svg" width="1132" height="438" clip-path="url(#futura-intro-settled)"/>
+        </svg>
+      </div>
     </figure>
 
     <section class="futura-form page-padding" aria-labelledby="form-label" data-node-id="843:8922">
