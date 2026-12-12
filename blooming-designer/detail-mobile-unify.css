@@ -1,0 +1,152 @@
+html:root:root body[data-detail="lets-sync"] main h1{line-height:1.6}
+/* Mobile type & spacing unification for detail pages (<=767px) */
+@media (max-width:767px){
+html html:root:root body[data-detail],html html:root:root body[data-detail] main,html html:root:root body[data-detail] .bb-canvas{--detail-ko:13px!important;--detail-en:10px!important}
+html:root:root body[data-detail="barobom"] main p[lang="ko"] > span.bb-source-line,
+html:root:root body[data-detail="barobom"] main div.content-stretch.flex.flex-col.font-medium.items-start.relative.shrink-0 > p.relative.shrink-0.text-black.bb-text-reveal,
+html:root:root body[data-detail="barobom"] main div.content-stretch.flex.items-center.relative.shrink-0.w-full > p.relative.shrink-0.whitespace-nowrap.bb-text-reveal,
+html:root:root body[data-detail="barobom"] main div.content-stretch.flex.items-center.relative.shrink-0 > p.relative.shrink-0.whitespace-nowrap.bb-text-reveal,
+html:root:root body[data-detail="barobom"] main div.content-stretch.flex.flex-col.font-medium.items-center.relative.shrink-0.text-center.w-full > p.relative.shrink-0.text-black,
+html:root:root body[data-detail="barobom"] main div.absolute.content-stretch.flex.flex-col.font-medium.items-start > p.relative.shrink-0.text-black.bb-text-reveal,
+html:root:root body[data-detail="barobom"] main div.bb-washer-copy > p.bb-text-reveal[lang="ko"]{font-size:13px!important;line-height:20.8px!important}
+html:root:root body[data-detail="barobom"] main p[lang="ko"] > span.bb-source-line *,
+html:root:root body[data-detail="barobom"] main div.content-stretch.flex.flex-col.font-medium.items-start.relative.shrink-0 > p.relative.shrink-0.text-black.bb-text-reveal *,
+html:root:root body[data-detail="barobom"] main div.content-stretch.flex.items-center.relative.shrink-0.w-full > p.relative.shrink-0.whitespace-nowrap.bb-text-reveal *,
+html:root:root body[data-detail="barobom"] main div.content-stretch.flex.items-center.relative.shrink-0 > p.relative.shrink-0.whitespace-nowrap.bb-text-reveal *,
+html:root:root body[data-detail="barobom"] main div.content-stretch.flex.flex-col.font-medium.items-center.relative.shrink-0.text-center.w-full > p.relative.shrink-0.text-black *,
+html:root:root body[data-detail="barobom"] main div.absolute.content-stretch.flex.flex-col.font-medium.items-start > p.relative.shrink-0.text-black.bb-text-reveal *,
+html:root:root body[data-detail="barobom"] main div.bb-washer-copy > p.bb-text-reveal[lang="ko"] *{font-size:inherit!important;line-height:inherit!important}
+html:root:root body[data-detail="barobom"] main p[lang="en"][data-english-only] > span.bb-source-line,
+html:root:root body[data-detail="barobom"] main div.content-stretch.flex.flex-col.font-medium.items-start.relative.shrink-0 > p.min-w-full.relative.shrink-0.bb-text-reveal[lang="en"][data-english-only],
+html:root:root body[data-detail="barobom"] main div.content-stretch.flex.flex-col.font-medium.items-center.relative.shrink-0.text-center.w-full > p.relative.shrink-0[lang="en"][data-english-only],
+html:root:root body[data-detail="barobom"] main div.content-stretch.flex.flex-col.font-medium.items-start.relative.shrink-0 > p.relative.shrink-0.bb-text-reveal[lang="en"][data-english-only],
+html:root:root body[data-detail="barobom"] main div.absolute.content-stretch.flex.flex-col.font-medium.items-start > p.relative.shrink-0.bb-text-reveal[lang="en"][data-english-only],
+html:root:root body[data-detail="barobom"] main div.bb-washer-copy > p.bb-text-reveal[lang="en"]{font-size:10px!important;line-height:16px!important}
+html:root:root body[data-detail="barobom"] main p[lang="en"][data-english-only] > span.bb-source-line *,
+html:root:root body[data-detail="barobom"] main div.content-stretch.flex.flex-col.font-medium.items-start.relative.shrink-0 > p.min-w-full.relative.shrink-0.bb-text-reveal[lang="en"][data-english-only] *,
+html:root:root body[data-detail="barobom"] main div.content-stretch.flex.flex-col.font-medium.items-center.relative.shrink-0.text-center.w-full > p.relative.shrink-0[lang="en"][data-english-only] *,
+html:root:root body[data-detail="barobom"] main div.content-stretch.flex.flex-col.font-medium.items-start.relative.shrink-0 > p.relative.shrink-0.bb-text-reveal[lang="en"][data-english-only] *,
+html:root:root body[data-detail="barobom"] main div.absolute.content-stretch.flex.flex-col.font-medium.items-start > p.relative.shrink-0.bb-text-reveal[lang="en"][data-english-only] *,
+html:root:root body[data-detail="barobom"] main div.bb-washer-copy > p.bb-text-reveal[lang="en"] *{font-size:inherit!important;line-height:inherit!important}
+html:root:root body[data-detail="catchtable"] main div.overview-intro > p,
+html:root:root body[data-detail="catchtable"] main div.bilingual > p,
+html:root:root body[data-detail="catchtable"] main div.ko-lines > p,
+html:root:root body[data-detail="catchtable"] main ul.benchmark-strengths > li,
+html:root:root body[data-detail="catchtable"] main ul.benchmark-limitations > li{font-size:13px!important;line-height:20.8px!important}
+html:root:root body[data-detail="catchtable"] main div.overview-intro > p *,
+html:root:root body[data-detail="catchtable"] main div.bilingual > p *,
+html:root:root body[data-detail="catchtable"] main div.ko-lines > p *,
+html:root:root body[data-detail="catchtable"] main ul.benchmark-strengths > li *,
+html:root:root body[data-detail="catchtable"] main ul.benchmark-limitations > li *{font-size:inherit!important;line-height:inherit!important}
+html:root:root body[data-detail="catchtable"] main div.overview-intro > p[lang="en"][data-english-only],
+html:root:root body[data-detail="catchtable"] main div.bilingual > p[lang="en"][data-english-only],
+html:root:root body[data-detail="catchtable"] main div.service-layer.service-copy-stack > p.service-layer.service-copy.service-copy-en[lang="en"][data-english-only]{font-size:10px!important;line-height:16px!important}
+html:root:root body[data-detail="catchtable"] main div.overview-intro > p[lang="en"][data-english-only] *,
+html:root:root body[data-detail="catchtable"] main div.bilingual > p[lang="en"][data-english-only] *,
+html:root:root body[data-detail="catchtable"] main div.service-layer.service-copy-stack > p.service-layer.service-copy.service-copy-en[lang="en"][data-english-only] *{font-size:inherit!important;line-height:inherit!important}
+html:root:root body[data-detail="lets-sync"] main div.relative.shrink-0.text-black > p.mb-0,
+html:root:root body[data-detail="lets-sync"] main div.relative.shrink-0.text-black > p,
+html:root:root body[data-detail="lets-sync"] main div.content-stretch.flex.flex-col.font-medium.items-start.relative.shrink-0 > p.relative.shrink-0.text-black.sync-reveal,
+html:root:root body[data-detail="lets-sync"] main div.content-stretch.flex.flex-col.items-start.relative.shrink-0 > p.relative.shrink-0.text-black.sync-reveal{font-size:13px!important;line-height:20.8px!important}
+html:root:root body[data-detail="lets-sync"] main div.relative.shrink-0.text-black > p.mb-0 *,
+html:root:root body[data-detail="lets-sync"] main div.relative.shrink-0.text-black > p *,
+html:root:root body[data-detail="lets-sync"] main div.content-stretch.flex.flex-col.font-medium.items-start.relative.shrink-0 > p.relative.shrink-0.text-black.sync-reveal *,
+html:root:root body[data-detail="lets-sync"] main div.content-stretch.flex.flex-col.items-start.relative.shrink-0 > p.relative.shrink-0.text-black.sync-reveal *{font-size:inherit!important;line-height:inherit!important}
+html:root:root body[data-detail="lets-sync"] main div.content-stretch.flex.flex-col.font-medium.items-start.relative.shrink-0 > div.min-w-full.relative.shrink-0,
+html:root:root body[data-detail="lets-sync"] main div.content-stretch.flex.flex-col.font-medium.items-start.relative.shrink-0 > p.relative.shrink-0.sync-reveal,
+html:root:root body[data-detail="lets-sync"] main div.content-stretch.flex.flex-col.items-start.relative.shrink-0 > p.relative.shrink-0.sync-reveal{font-size:10px!important;line-height:16px!important}
+html:root:root body[data-detail="lets-sync"] main div.content-stretch.flex.flex-col.font-medium.items-start.relative.shrink-0 > div.min-w-full.relative.shrink-0 *,
+html:root:root body[data-detail="lets-sync"] main div.content-stretch.flex.flex-col.font-medium.items-start.relative.shrink-0 > p.relative.shrink-0.sync-reveal *,
+html:root:root body[data-detail="lets-sync"] main div.content-stretch.flex.flex-col.items-start.relative.shrink-0 > p.relative.shrink-0.sync-reveal *{font-size:inherit!important;line-height:inherit!important}
+html:root:root body[data-detail="realistic"] main div.bilingual > p.copy.copy-ko,
+html:root:root body[data-detail="realistic"] main div.bilingual > p.copy.copy-ko.reading-reveal{font-size:13px!important;line-height:20.8px!important}
+html:root:root body[data-detail="realistic"] main div.bilingual > p.copy.copy-ko *,
+html:root:root body[data-detail="realistic"] main div.bilingual > p.copy.copy-ko.reading-reveal *{font-size:inherit!important;line-height:inherit!important}
+html:root:root body[data-detail="realistic"] main div.bilingual > p.copy.copy-en[lang="en"][data-english-only],
+html:root:root body[data-detail="realistic"] main div.bilingual > p.copy.copy-en.reading-reveal[lang="en"][data-english-only]{font-size:10px!important;line-height:16px!important}
+html:root:root body[data-detail="realistic"] main div.bilingual > p.copy.copy-en[lang="en"][data-english-only] *,
+html:root:root body[data-detail="realistic"] main div.bilingual > p.copy.copy-en.reading-reveal[lang="en"][data-english-only] *{font-size:inherit!important;line-height:inherit!important}
+html:root:root body[data-detail="tomorrow"] main div.bilingual > p.ko{font-size:13px!important;line-height:20.8px!important}
+html:root:root body[data-detail="tomorrow"] main div.bilingual > p.ko *{font-size:inherit!important;line-height:inherit!important}
+html:root:root body[data-detail="tomorrow"] main div.bilingual > p.en[lang="en"]{font-size:10px!important;line-height:16px!important}
+html:root:root body[data-detail="tomorrow"] main div.bilingual > p.en[lang="en"] *{font-size:inherit!important;line-height:inherit!important}
+html:root:root body[data-detail="suit"] main div.overview-intro.bilingual > p,
+html:root:root body[data-detail="suit"] main div.bilingual > p.body-copy-reveal,
+html:root:root body[data-detail="suit"] main div.bilingual.alignment-copy > p.body-copy-reveal,
+html:root:root body[data-detail="suit"] main div.quotation-source > p,
+html:root:root body[data-detail="suit"] main article > p.body-copy-reveal,
+html:root:root body[data-detail="suit"] main div.bilingual > p,
+html:root:root body[data-detail="suit"] main div.bilingual > p[lang="en"]{font-size:13px!important;line-height:20.8px!important}
+html:root:root body[data-detail="suit"] main div.overview-intro.bilingual > p *,
+html:root:root body[data-detail="suit"] main div.bilingual > p.body-copy-reveal *,
+html:root:root body[data-detail="suit"] main div.bilingual.alignment-copy > p.body-copy-reveal *,
+html:root:root body[data-detail="suit"] main div.quotation-source > p *,
+html:root:root body[data-detail="suit"] main article > p.body-copy-reveal *,
+html:root:root body[data-detail="suit"] main div.bilingual > p *,
+html:root:root body[data-detail="suit"] main div.bilingual > p[lang="en"] *{font-size:inherit!important;line-height:inherit!important}
+html:root:root body[data-detail="suit"] main div.overview-intro.bilingual > p[lang="en"][data-english-only],
+html:root:root body[data-detail="suit"] main div.bilingual > p.body-copy-reveal[lang="en"][data-english-only],
+html:root:root body[data-detail="suit"] main div.bilingual.alignment-copy > p.body-copy-reveal[lang="en"][data-english-only]{font-size:10px!important;line-height:16px!important}
+html:root:root body[data-detail="suit"] main div.overview-intro.bilingual > p[lang="en"][data-english-only] *,
+html:root:root body[data-detail="suit"] main div.bilingual > p.body-copy-reveal[lang="en"][data-english-only] *,
+html:root:root body[data-detail="suit"] main div.bilingual.alignment-copy > p.body-copy-reveal[lang="en"][data-english-only] *{font-size:inherit!important;line-height:inherit!important}
+html:root:root body[data-detail="futura"] main div.futura-copy.overview-intro > p,
+html:root:root body[data-detail="futura"] main div.futura-copy.futura-form-copy > p.body-copy-reveal,
+html:root:root body[data-detail="futura"] main div.futura-copy > p.body-copy-reveal,
+html:root:root body[data-detail="futura"] main div.futura-reading-layout > p.quotation-source,
+html:root:root body[data-detail="futura"] main div.futura-copy.futura-weight-copy > p.body-copy-reveal{font-size:13px!important;line-height:20.8px!important}
+html:root:root body[data-detail="futura"] main div.futura-copy.overview-intro > p *,
+html:root:root body[data-detail="futura"] main div.futura-copy.futura-form-copy > p.body-copy-reveal *,
+html:root:root body[data-detail="futura"] main div.futura-copy > p.body-copy-reveal *,
+html:root:root body[data-detail="futura"] main div.futura-reading-layout > p.quotation-source *,
+html:root:root body[data-detail="futura"] main div.futura-copy.futura-weight-copy > p.body-copy-reveal *{font-size:inherit!important;line-height:inherit!important}
+html:root:root body[data-detail="futura"] main div.futura-copy.overview-intro > p[lang="en"][data-english-only],
+html:root:root body[data-detail="futura"] main div.futura-copy.futura-form-copy > p.body-copy-reveal[lang="en"][data-english-only],
+html:root:root body[data-detail="futura"] main div.futura-copy > p.body-copy-reveal[lang="en"][data-english-only],
+html:root:root body[data-detail="futura"] main div.futura-copy.futura-weight-copy > p.body-copy-reveal[lang="en"][data-english-only]{font-size:10px!important;line-height:16px!important}
+html:root:root body[data-detail="futura"] main div.futura-copy.overview-intro > p[lang="en"][data-english-only] *,
+html:root:root body[data-detail="futura"] main div.futura-copy.futura-form-copy > p.body-copy-reveal[lang="en"][data-english-only] *,
+html:root:root body[data-detail="futura"] main div.futura-copy > p.body-copy-reveal[lang="en"][data-english-only] *,
+html:root:root body[data-detail="futura"] main div.futura-copy.futura-weight-copy > p.body-copy-reveal[lang="en"][data-english-only] *{font-size:inherit!important;line-height:inherit!important}
+html:root:root body[data-detail="send-a-gift"] main div.overview-intro.bilingual > p,
+html:root:root body[data-detail="send-a-gift"] main div > p.ko.body-copy-reveal[lang="ko"],
+html:root:root body[data-detail="send-a-gift"] main div.scene.copy.popup-copy > p.ko.body-copy-reveal[lang="ko"]{font-size:13px!important;line-height:20.8px!important}
+html:root:root body[data-detail="send-a-gift"] main div.overview-intro.bilingual > p *,
+html:root:root body[data-detail="send-a-gift"] main div > p.ko.body-copy-reveal[lang="ko"] *,
+html:root:root body[data-detail="send-a-gift"] main div.scene.copy.popup-copy > p.ko.body-copy-reveal[lang="ko"] *{font-size:inherit!important;line-height:inherit!important}
+html:root:root body[data-detail="send-a-gift"] main div.overview-intro.bilingual > p[lang="en"],
+html:root:root body[data-detail="send-a-gift"] main div > p.en.body-copy-reveal[lang="en"],
+html:root:root body[data-detail="send-a-gift"] main div.scene.copy.popup-copy > p.en.body-copy-reveal[lang="en"]{font-size:10px!important;line-height:16px!important}
+html:root:root body[data-detail="send-a-gift"] main div.overview-intro.bilingual > p[lang="en"] *,
+html:root:root body[data-detail="send-a-gift"] main div > p.en.body-copy-reveal[lang="en"] *,
+html:root:root body[data-detail="send-a-gift"] main div.scene.copy.popup-copy > p.en.body-copy-reveal[lang="en"] *{font-size:inherit!important;line-height:inherit!important}
+/* numbered section labels */
+html:root:root body[data-detail] main :is(p.section-label,h2.section-label,p.label),html:root:root body[data-detail="send-a-gift"] main h2,html:root:root body[data-detail="barobom"] main p.w-\[1\.75rem\],html:root:root body[data-detail="lets-sync"] main div.flex.flex-col.font-medium.justify-center.relative.shrink-0.w-full > p.sync-reveal,html:root:root body[data-detail="lets-sync"] main div.flex.flex-col.justify-center.relative.shrink-0.whitespace-nowrap > p.sync-reveal,html:root:root body[data-detail="lets-sync"] main div.absolute.flex.flex-col.font-medium.justify-center.whitespace-nowrap > p.sync-reveal,html:root:root body[data-detail="lets-sync"] main div.flex.flex-col.font-medium.justify-center.min-w-full.relative.shrink-0 > p.sync-reveal,html:root:root body[data-detail="lets-sync"] main div.sync-stage.sync-application.absolute.content-stretch.flex.flex-col.items-start > div.flex.flex-col.font-medium.justify-center.relative.shrink-0.w-full{font-size:11px!important;line-height:17.6px!important}
+/* project title */
+html:root:root body[data-detail] main h1{line-height:20.8px!important}
+/* back button */
+html:root:root body[data-detail] :is(.back-link,.bb-header a,.project-header a,.gift-header a){font-size:12px!important;line-height:19.2px!important}
+/* catchtable numbered headings */
+html:root:root body[data-detail="catchtable"] main :is(.case-number,.case-number ~ h3,.case-number + h3){font-size:16px!important;line-height:20.8px!important}
+/* intro KR -> EN gap */
+html:root:root body[data-detail] main .overview-intro{row-gap:12px!important}
+/* futura: authored nowrap lines reflow at fixed size */
+html:root:root body[data-detail="futura"] main p.body-copy-reveal{white-space:normal!important;word-break:keep-all!important}
+html:root:root body[data-detail="futura"] main p.body-copy-reveal br{display:none}
+/* title -> intro 32px */
+html:root:root body[data-detail="barobom"] main h1{margin-bottom:32px!important}
+html:root:root body[data-detail="realistic"] main h1,html:root:root body[data-detail="tomorrow"] main h1{margin-bottom:32px!important}html:root:root body[data-detail="lets-sync"] main :has(> h1){margin-bottom:16px!important}
+html:root:root body[data-detail="send-a-gift"] main h1{margin-bottom:32px!important}
+/* hero -> title 20px */
+html:root:root body[data-detail="barobom"] main .bb-project-intro{margin-top:0!important}
+/* back button top 16px */
+html:root:root body[data-detail="realistic"] .project-header{padding-top:16px!important}
+html:root:root body[data-detail="tomorrow"] .project-header,html:root:root body[data-detail="tomorrow"] header:has(a){padding-top:14px!important}
+html:root:root body[data-detail="barobom"] .bb-header{padding-top:15px!important}
+/* keep LET'S SYNC section titles */
+html:root:root body[data-detail="lets-sync"] main :is([data-node-id="621:9368"],[data-node-id="751:1047"])[data-node-id][data-node-id] > p.sync-reveal.sync-reveal.sync-reveal.sync-reveal{font-size:16px!important;line-height:20.8px!important}
+/* catchtable issue cards */
+html:root:root body[data-detail="catchtable"] main .problem-fit .issue-card h3{font-size:16px!important;line-height:20.8px!important}
+html:root:root body[data-detail="catchtable"] main .problem-fit .issue-card .bilingual > p:not([lang="en"]){font-size:13px!important;line-height:20.8px!important}
+html:root:root body[data-detail="catchtable"] main .problem-fit .issue-card .bilingual > p[lang="en"]{font-size:10px!important;line-height:16px!important}
+}
