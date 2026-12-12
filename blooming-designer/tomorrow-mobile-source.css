@@ -166,25 +166,21 @@
     width: 100% !important; height: auto !important; aspect-ratio: 16 / 9 !important; object-fit: cover !important;
   }
 
-  /* ---------- Film: same scroll-driven expansion as PC ----------
-     Start state = Figma box 375 x 213.9 (#F8F8F8) with video 291.8 x 164.1 centered (77.8125%).
-     The box pins just above where the 200px footer will arrive while the section scrolls; the video grows to full width
-     (--progress 0 -> 1, set by tomorrow-visible-output-v4.js) and plays once fully expanded. */
+  /* ---------- Film: static Figma layout (no expansion on mobile) ----------
+     Box 375 x 213.9 (#F8F8F8) with video 291.8 x 164.1 centered (77.8125%). Plays when in view. */
   html:root:root:root body[data-detail="tomorrow"][data-mobile-detail="tomorrow"] main section.film-scroll {
     --tm-film-box: calc(100vw * 213.9 / 375);
     position: relative !important; display: block !important; margin: 0 !important;
-    height: calc(var(--tm-film-box) + 100vh) !important; padding: 0 !important; background: transparent !important;
+    height: var(--tm-film-box) !important; padding: 0 !important; background: transparent !important;
   }
   html:root:root:root body[data-detail="tomorrow"][data-mobile-detail="tomorrow"] main section.film-scroll > .film-stage {
-    position: sticky !important;
-    top: max(0px, calc(100vh - 200px - var(--tm-film-box))) !important;
-    top: max(0px, calc(100svh - 200px - var(--tm-film-box))) !important; /* pinned box ends flush on the 200px footer */
+    position: relative !important; top: auto !important;
     display: grid !important; place-items: center !important; width: 100% !important;
     height: var(--tm-film-box) !important; overflow: hidden !important; background: #f8f8f8 !important;
   }
   html:root:root:root body[data-detail="tomorrow"][data-mobile-detail="tomorrow"] main section.film-scroll > .film-stage > iframe {
-    width: calc(77.8125% + 22.1875% * var(--progress, 0)) !important; height: auto !important; aspect-ratio: 16 / 9 !important;
-    max-height: 100% !important; border: 0 !important;
+    width: 77.8125% !important; height: auto !important; aspect-ratio: 16 / 9 !important;
+    max-height: 100% !important; border: 0 !important; transform: none !important;
     background: #000 url("assets/tomorrow-img0100008-2k.webp") center / cover no-repeat !important;
   }
 }
