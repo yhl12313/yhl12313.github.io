@@ -13,7 +13,7 @@
  .mobile-service-copy .service-copy-en{font-size:12px;line-height:1.6;letter-spacing:-.01em}
  .mobile-service-copy .service-authored-line{display:inline;white-space:normal}
  .mobile-service-copy .service-authored-line:not(:last-child)::after{content:' '}
- .mobile-service-compare{display:grid;grid-template-columns:.64fr 1fr;gap:24px;align-items:center;width:100%;max-width:560px;margin-inline:auto}
+ .mobile-service-compare{display:grid;grid-template-columns:minmax(0,.72fr) minmax(0,1fr);gap:20px;align-items:center;width:90%;max-width:560px;margin-inline:auto}
  .mobile-service-compare figure{margin:0;min-width:0}
  .mobile-service-compare figcaption{width:max-content;margin:0 auto 16px;padding:3px 12px;border-radius:999px;color:white;background:#777;font-size:10px;line-height:1.6;letter-spacing:-.01em}
  .mobile-service-compare figure:last-child figcaption{background:#ff511a}
@@ -77,9 +77,7 @@
 
 /* ===== Mobile service comparisons and component boards ===== */
 @media(max-width:767px){
- .mobile-service-compare{grid-template-columns:minmax(0,.64fr) minmax(0,1fr);gap:clamp(8px,3vw,24px)}
  .mobile-service-compare::after{content:none!important}
- .mobile-service-compare figure:last-child{width:80%;max-width:380px}
  .catchtable-mobile-service{overflow-x:clip}
  .mobile-service-section .mobile-service-copy::after{content:none!important}
  .mobile-service-section .mobile-service-copy{margin-bottom:40px!important}
@@ -183,14 +181,12 @@
 /* Mobile AS IS / TO BE: center visible images, 20px caption gap, gray band behind recommendation */
 @media(max-width:767px){
  .mobile-service-compare figcaption{margin-bottom:0!important}
- #mobile-service-443-2081 .mobile-service-compare figure:first-child .mobile-service-art{margin-top:calc(20px + 0%);margin-bottom:-1.553%;left:0.7813%}
- #mobile-service-443-2081 .mobile-service-compare figure:last-child .mobile-service-art{margin-top:calc(20px + 2.8784%);margin-bottom:6.3645%;left:0.0447%}
- #mobile-service-443-2073 .mobile-service-compare figure:first-child .mobile-service-art{margin-top:calc(20px + 0%);margin-bottom:0%;left:0.7813%}
- #mobile-service-443-2073 .mobile-service-compare figure:last-child .mobile-service-art{margin-top:calc(20px + 5.1202%);margin-bottom:8.4899%;left:0%}
- #mobile-service-443-1995 .mobile-service-compare figure:first-child .mobile-service-art{margin-top:calc(20px + -23.6558%);margin-bottom:-0.0051%;left:17.027%}
- #mobile-service-443-1995 .mobile-service-compare figure:last-child .mobile-service-art{margin-top:calc(20px + 5.7449%);margin-bottom:9.6969%;left:-0.9917%}
- #mobile-service-444-2121 .mobile-service-compare figure:first-child .mobile-service-art{margin-top:calc(20px + -23.6559%);margin-bottom:-0.0049%;left:0.7813%}
- #mobile-service-444-2121 .mobile-service-compare figure:last-child .mobile-service-art{margin-top:calc(20px + -3.297%);margin-bottom:-1.6485%;left:-0.8264%}
+ #mobile-service-443-2073 .mobile-service-compare figure:first-child .mobile-service-art{margin-top:calc(20px + 0%);margin-bottom:0%}
+ #mobile-service-443-2073 .mobile-service-compare figure:last-child .mobile-service-art{margin-top:calc(20px + 5.1202%);margin-bottom:8.4899%}
+ #mobile-service-443-1995 .mobile-service-compare figure:first-child .mobile-service-art{margin-top:calc(20px + -23.6558%);margin-bottom:-0.0051%}
+ #mobile-service-443-1995 .mobile-service-compare figure:last-child .mobile-service-art{margin-top:calc(20px + 5.7449%);margin-bottom:9.6969%}
+ #mobile-service-444-2121 .mobile-service-compare figure:first-child .mobile-service-art{margin-top:calc(20px + -23.6559%);margin-bottom:-0.0049%}
+ #mobile-service-444-2121 .mobile-service-compare figure:last-child .mobile-service-art{margin-top:calc(20px + -3.297%);margin-bottom:-1.6485%}
  .mobile-service-recommendation{width:auto!important;max-width:none!important;margin:56px -20px 0!important;padding:48px 0;background:#f8f8f8}
  .mobile-service-recommendation>.mobile-service-art{width:84%;max-width:340px;margin:0 auto}
  .mobile-service-recommendation .service-copy{font-size:calc(min(84vw - 33.6px, 340px) * .0365)!important;line-height:1.4!important;white-space:nowrap}
@@ -253,7 +249,7 @@
     position: relative;
     isolation: isolate;
     display: grid;
-    grid-template-columns: 8% 23% 11% 40% 18%;
+    grid-template-columns: minmax(0, .72fr) 20px minmax(0, 1fr) 18%;
     padding-bottom: 20px;
   }
 
@@ -279,15 +275,14 @@
   }
 
   #mobile-service-443-2081 .mobile-service-compare figure:first-child {
-    grid-area: 2 / 2 / 4 / 3;
+    grid-area: 2 / 1 / 4 / 2;
     align-self: start;
     margin-top: clamp(40px, 20vw, 145px);
   }
 
   #mobile-service-443-2081 .mobile-service-compare figure:last-child {
-    grid-area: 2 / 4 / 3 / 5;
-    z-index: 1;
-    clip-path: inset(0 0 10%);
+    grid-area: 2 / 3 / 3 / 4;
+    align-self: start;
   }
 
   #mobile-service-443-2081 .mobile-service-compare figcaption {
@@ -296,14 +291,20 @@
   }
 
   #mobile-service-443-2081 .mobile-service-compare figure .mobile-service-art {
-    left: 0;
     margin: 12px 0 0;
+    isolation: auto;
+  }
+
+  #mobile-service-443-2081 [data-mobile-node="444:2103"] {
+    border-radius: 8.7% 8.7% 0 0;
   }
 
   #mobile-service-443-2081 .mobile-service-recommendation {
-    grid-area: 3 / 4 / 4 / 5;
+    grid-area: 3 / 3 / 4 / 4;
     width: 100% !important;
-    margin: calc((100vw - 40px) * -.086) 0 0 !important;
+    /* Match the desktop overlap: 12.46% of the phone artwork height. */
+    margin: -27% 0 0 !important;
+    z-index: 1;
     padding: 0;
     background: none;
   }
@@ -314,7 +315,7 @@
   }
 
   #mobile-service-443-2081 .mobile-service-home-callout {
-    grid-area: 3 / 5 / 4 / 6;
+    grid-area: 3 / 4 / 4 / 5;
     display: block;
     width: 100%;
     height: auto;
