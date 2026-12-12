@@ -43,10 +43,13 @@
         const animation = sample.animate([
           { opacity: 0, transform: 'translateY(18px)' },
           { opacity: 1, transform: 'translateY(0)' },
-        ], { duration: 500, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'both' });
-        await animation.finished.catch(() => {});
-        sample.classList.add('comparison-visible');
-        animation.cancel();
+        ], { duration: 500, easing: 'ease-in-out', fill: 'both' });
+        const completed = animation.finished.catch(() => {}).then(() => {
+          sample.classList.add('comparison-visible');
+          animation.cancel();
+        });
+        if (next === samples.length) await completed;
+        else await new Promise(resolve => setTimeout(resolve, 250));
       }
       playing = false;
       if (next === samples.length || motion.matches) finish();
