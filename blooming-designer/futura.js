@@ -25,6 +25,7 @@
     }
 
     const samples = [...grid.querySelectorAll('article > blockquote')];
+    if (getComputedStyle(grid).flexDirection === 'column-reverse') samples.reverse();
     let next = 0;
     let through = -1;
     let playing = false;
