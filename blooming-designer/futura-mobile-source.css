@@ -85,9 +85,9 @@ html:root:root body[data-detail="futura"] main > :is(.futura-title-art, .futura-
 .futura-quote picture { display: block; width: min(100%, var(--mobile-quote-width)); }
 .futura-detail .futura-quote picture img { width: 100%; aspect-ratio: var(--mobile-quote-ratio); }
 
-.futura-detail .futura-harmony { margin-top: 44px; padding-top: 0; min-height: 0; }
+.futura-detail .futura-harmony { margin-top: 44px; padding-top: 0; min-height: 67px; }
 .futura-harmony .futura-harmony-motion { width: 100%; margin-inline: 0; }
-.futura-detail .futura-va { margin-top: 80px; padding: 0; min-height: 0; }
+.futura-detail .futura-va { margin-top: 80px; padding: 0; min-height: 153px; }
 .futura-va .futura-va-art { width: 47%; margin-left: 0; }
 .futura-detail .futura-weight-copy { width: min(100%, 282px); margin: 120px 0 0 auto; }
 .futura-detail .futura-geometric-poster { aspect-ratio: 375 / 231.2; margin-bottom: 0; }
