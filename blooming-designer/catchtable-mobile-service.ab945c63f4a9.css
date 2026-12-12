@@ -14,7 +14,6 @@
  .mobile-service-copy .service-authored-line{display:inline;white-space:normal}
  .mobile-service-copy .service-authored-line:not(:last-child)::after{content:' '}
  .mobile-service-compare{display:grid;grid-template-columns:.64fr 1fr;gap:24px;align-items:center;width:100%;max-width:560px;margin-inline:auto}
- #mobile-service-443-2081 .mobile-service-compare{padding-right:32px}
  .mobile-service-compare figure{margin:0;min-width:0}
  .mobile-service-compare figcaption{width:max-content;margin:0 auto 16px;padding:3px 12px;border-radius:999px;color:white;background:#777;font-size:10px;line-height:1.6;letter-spacing:-.01em}
  .mobile-service-compare figure:last-child figcaption{background:#ff511a}
@@ -76,11 +75,10 @@
  .mobile-service-status .service-copy{font-size:13px!important;line-height:1.4!important;white-space:nowrap}
 }
 
-/* ===== Mobile: AS IS / TO BE stacked vertically ===== */
+/* ===== Mobile service comparisons and component boards ===== */
 @media(max-width:767px){
- .mobile-service-compare,#mobile-service-443-2081 .mobile-service-compare{display:flex!important;flex-direction:column;align-items:center;gap:56px;overflow:visible!important;scroll-snap-type:none!important;margin:0 auto!important;padding:0!important;width:100%!important;max-width:none!important}
+ .mobile-service-compare{grid-template-columns:minmax(0,.64fr) minmax(0,1fr);gap:clamp(8px,3vw,24px)}
  .mobile-service-compare::after{content:none!important}
- .mobile-service-compare figure{flex:none!important;width:62%;max-width:300px}
  .mobile-service-compare figure:last-child{width:80%;max-width:380px}
  .catchtable-mobile-service{overflow-x:clip}
  .mobile-service-section .mobile-service-copy::after{content:none!important}
@@ -250,20 +248,19 @@
 
 @media (max-width: 767px) {
   #mobile-service-443-2081 {
-    /* The center panel continues the phone screen into the recommendation artwork. */
-    --home-column: 48%;
-    --home-copy-size: clamp(6px, 1.7vw, 12px);
+    /* Keep the recommendation artwork aligned to the TO BE phone. */
+    --home-copy-size: clamp(5px, 1.45vw, 11px);
     position: relative;
     isolation: isolate;
     display: grid;
-    grid-template-columns: minmax(0, 1fr) var(--home-column) minmax(0, 1fr);
+    grid-template-columns: 8% 23% 11% 40% 18%;
     padding-bottom: 20px;
   }
 
   #mobile-service-443-2081::before {
     content: "";
     grid-area: 2 / 1 / 4 / -1;
-    margin: calc(30px + (100vw - 40px) * .58) -20px -20px;
+    margin: calc(30px + (100vw - 40px) * .48) -20px -20px;
     background: #f8f8f8;
     z-index: -1;
   }
@@ -282,14 +279,13 @@
   }
 
   #mobile-service-443-2081 .mobile-service-compare figure:first-child {
-    grid-area: 2 / 1 / 4 / 2;
+    grid-area: 2 / 2 / 4 / 3;
     align-self: start;
-    width: 87%;
-    margin-top: clamp(36px, 15vw, 110px);
+    margin-top: clamp(40px, 20vw, 145px);
   }
 
   #mobile-service-443-2081 .mobile-service-compare figure:last-child {
-    grid-area: 2 / 2 / 3 / 3;
+    grid-area: 2 / 4 / 3 / 5;
     z-index: 1;
     clip-path: inset(0 0 10%);
   }
@@ -305,9 +301,9 @@
   }
 
   #mobile-service-443-2081 .mobile-service-recommendation {
-    grid-area: 3 / 2 / 4 / 3;
+    grid-area: 3 / 4 / 4 / 5;
     width: 100% !important;
-    margin: calc((100vw - 40px) * -.104) 0 0 !important;
+    margin: calc((100vw - 40px) * -.086) 0 0 !important;
     padding: 0;
     background: none;
   }
@@ -315,6 +311,16 @@
   #mobile-service-443-2081 .mobile-service-recommendation > .mobile-service-art {
     width: 100%;
     max-width: none;
+  }
+
+  #mobile-service-443-2081 .mobile-service-home-callout {
+    grid-area: 3 / 5 / 4 / 6;
+    display: block;
+    width: 100%;
+    height: auto;
+    margin-top: 8px;
+    transform: translateX(-5%);
+    z-index: 2;
   }
 
   #mobile-service-443-2081 .mobile-service-recommendation .service-copy {
