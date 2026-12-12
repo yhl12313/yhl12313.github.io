@@ -6,7 +6,7 @@ body[data-detail="suit"] main > img.cover-image + .overview { padding-block: 32p
   margin: 0;
   font-family: "Asta Section", "Asta Sans", sans-serif;
   font-weight: 600 !important;
-  line-height: 1.6;
+  line-height: 1.375;
   text-box: normal;
 }
 .overview .overview-grid { gap: 32px; }
@@ -35,7 +35,7 @@ body[data-detail="suit"] main .form-section > .type-specimen {
 .type-specimen .specimen-mobile-break { display: initial !important; }
 html:root:root body[data-detail="suit"] main .form-section > #form-label { margin-block-start: var(--suit-mobile-section-gap) !important; }
 main .section-label { font-size: 11px; line-height: 1.6; }
-main .editorial-row > h3 { font-size: 16px; line-height: 1.6; }
+main .editorial-row > h3 { font-size: 16px; line-height: 1.375; }
 main .section-label + :is(.form-intro, .spacing-intro, .section-intro) {
   margin-block-start: 20px;
   min-height: 0;
@@ -62,7 +62,7 @@ html:root:root body[data-detail="suit"] main :is(section.spacing-section, sectio
   margin-top: var(--suit-mobile-section-gap) !important;
 }
 .structure-row { min-height: 0; row-gap: 32px; }
-body[data-detail="suit"] main .glyph-pair { gap: 16px; }
+body[data-detail="suit"] main .glyph-pair { gap: 8px; }
 .alignment-copy { margin: 0; padding: 0; }
 
 main .font-comparison {
@@ -135,17 +135,22 @@ html:root:root body[data-detail="suit"] main .line-height-grid article:nth-child
 
 main .weight-section .section-intro p:first-child { max-width: 257px !important; }
 main .weight-section .section-intro p[lang="en"] { max-width: 287px !important; }
+main .weight-section {
+  --suit-weight-size: calc((100cqw - 10px) / 8.22);
+  --suit-weight-travel-ratio: 1.5;
+  --suit-weight-space: max(var(--suit-mobile-section-gap), calc(var(--suit-weight-size) * var(--suit-weight-travel-ratio) + 8px));
+}
 body[data-detail="suit"] main .weight-spectrum {
-  --weight-travel: 1.5em;
+  --weight-travel: calc(var(--suit-weight-travel-ratio) * 1em);
   --weight-inset: 0px;
   --weight-stage-height: 1em;
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  margin-block-start: 140px;
+  margin-block-start: var(--suit-weight-space);
   padding-inline: 1px;
   gap: 4px;
-  font-size: calc((100cqw - 10px) / 8.22);
+  font-size: var(--suit-weight-size);
   letter-spacing: .02em;
 }
 main .weight-spectrum .weight-step { position: relative; inset: auto; flex: none; }
@@ -166,7 +171,7 @@ body[data-detail="suit"] main .weight-detail {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  margin-block-start: 140px;
+  margin-block-start: var(--suit-weight-space);
   gap: 16px;
 }
 main .weight-glyph {
