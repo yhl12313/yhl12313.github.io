@@ -25,17 +25,18 @@
 .futura-overview .project-prototype { margin-top: 8px; padding-block: 12px 0; min-height: 52px; }
 
 html:root:root body.futura-detail main .futura-copy { gap: 8px !important; }
-html:root:root body[data-detail="futura"] main div.futura-copy > p[data-no-pcbr] {
+html:root:root body[data-detail="futura"][data-mobile-detail="futura"] main div.futura-copy > p[data-node-id][data-no-pcbr] {
   --mobile-copy-size: var(--futura-ko);
-  font-size: min(var(--mobile-copy-size), calc(100cqw / (var(--mobile-measure) + .3))) !important;
+  font-size: min(var(--mobile-copy-size), calc(100cqw / (var(--mobile-measure) + .8))) !important;
   line-height: 1.6 !important;
   white-space: nowrap !important;
   text-wrap: nowrap;
   word-break: normal !important;
   overflow-wrap: normal;
 }
-html:root:root body[data-detail="futura"] main div.futura-copy > p[lang="en"][data-no-pcbr] {
+html:root:root body[data-detail="futura"][data-mobile-detail="futura"] main div.futura-copy > p[data-node-id][lang="en"][data-english-only][data-no-pcbr] {
   --mobile-copy-size: var(--futura-en);
+  letter-spacing: -.02em !important;
 }
 html:root:root body.futura-detail main .futura-copy br:not(.futura-desktop-break) { display: inline; }
 html:root:root body.futura-detail main .futura-copy .futura-desktop-break { display: none; }
