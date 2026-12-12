@@ -49,7 +49,13 @@
           animation.cancel();
         });
         if (next === samples.length) await completed;
-        else await new Promise(resolve => setTimeout(resolve, 250));
+        else await new Promise(resolve => {
+          function waitForMidpoint() {
+            if (animation.playState === 'idle' || animation.currentTime >= 250) resolve();
+            else requestAnimationFrame(waitForMidpoint);
+          }
+          requestAnimationFrame(waitForMidpoint);
+        });
       }
       playing = false;
       if (next === samples.length || motion.matches) finish();
