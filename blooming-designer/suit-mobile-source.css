@@ -136,7 +136,7 @@ html:root:root body[data-detail="suit"] main .line-height-grid article:nth-child
 main .weight-section .section-intro p:first-child { max-width: 257px !important; }
 main .weight-section .section-intro p[lang="en"] { max-width: 287px !important; }
 body[data-detail="suit"] main .weight-spectrum {
-  --weight-travel: .65em;
+  --weight-travel: 1.5em;
   --weight-inset: 0px;
   --weight-stage-height: 1em;
   display: flex;
