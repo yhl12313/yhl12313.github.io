@@ -17,13 +17,6 @@
   updateTopButton();
 
   for (const grid of document.querySelectorAll('.futura-quote-grid')) {
-    const copy = grid.closest('section').querySelector('.futura-copy p[lang="en"]');
-    if (copy) {
-      const syncSize = () => grid.style.setProperty('--comparison-copy-size', getComputedStyle(copy).fontSize);
-      syncSize();
-      if ('ResizeObserver' in window) new ResizeObserver(syncSize).observe(copy);
-    }
-
     const label = grid.querySelector('.reading-choice');
     if (!label) continue;
     if (motion.matches || !('IntersectionObserver' in window)) {
