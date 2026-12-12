@@ -21,9 +21,14 @@ main section.overview .project-facts { min-height: 86px; }
 main section.overview :is(dt, dd, .caption, .prototype-row) { text-box: normal !important; }
 .overview .project-prototype { margin-top: 8px; padding-block: 12px 0; min-height: 52px; }
 
+main :is(.form-section, .weight-section) { container-type: inline-size; }
+
 body[data-detail="suit"] main .form-section > .type-specimen {
   margin-block-start: var(--suit-mobile-section-gap);
-  font-size: clamp(36px, 11.7333vw, 44px);
+  font-size: min(44px, 13.7cqw);
+  white-space: nowrap;
+  overflow-wrap: normal;
+  word-break: normal;
   line-height: 1.1;
 }
 .type-specimen .specimen-desktop-break { display: none; }
@@ -86,10 +91,10 @@ main .spacing-adjustment .bilingual {
   align-self: flex-end;
 }
 main .spacing-adjustment .suit-word {
-  width: min(100%, 245px);
+  width: 100%;
   height: auto;
   max-height: none;
-  aspect-ratio: 245 / 132;
+  aspect-ratio: 390 / 225;
 }
 main .spacing-intro .bilingual p:first-child { max-width: 292px !important; }
 main .spacing-intro .bilingual p[lang="en"] { max-width: 280px !important; }
@@ -137,8 +142,9 @@ body[data-detail="suit"] main .weight-spectrum {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   justify-items: center;
   margin-block-start: 140px;
-  font-size: clamp(30px, 10.6667vw, 40px);
-  letter-spacing: -.1em;
+  column-gap: 4px;
+  font-size: min(40px, 11.8cqw);
+  letter-spacing: .02em;
 }
 main .weight-spectrum .weight-step { position: relative; inset: auto; }
 body[data-detail="suit"] main .weight-detail {
