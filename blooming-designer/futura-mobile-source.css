@@ -47,7 +47,7 @@ html:root:root body[data-detail="futura"] main > :is(.futura-title-art, .futura-
 }
 .futura-title-art .futura-intro-stage { width: 100%; }
 .futura-detail .section-label { font-size: 11px; line-height: 1.6; }
-.futura-glyph-pair { margin-top: 20px; gap: 16px; }
+.futura-glyph-pair { margin-top: 20px; gap: 8px; }
 /* Both mobile panels use the same scaled guide and hairline artwork. */
 .futura-glyph-pair .futura-letter-box {
   border: 0;
