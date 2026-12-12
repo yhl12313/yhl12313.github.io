@@ -48,6 +48,12 @@ html:root:root body[data-detail="futura"] main > :is(.futura-title-art, .futura-
 .futura-title-art .futura-intro-stage { width: 100%; }
 .futura-detail .section-label { font-size: 11px; line-height: 1.6; }
 .futura-glyph-pair { margin-top: 20px; gap: 16px; }
+/* Both mobile panels use the same scaled guide and hairline artwork. */
+.futura-glyph-pair .futura-letter-box {
+  border: 0;
+  background: url("futura-type-grid.svg") center / 100% 100% no-repeat;
+}
+.futura-glyph-pair .futura-letter-box > img:not(.futura-letter-a) { display: none; }
 .futura-form-copy { margin-top: 32px; }
 .futura-section-intro { margin-top: 20px; gap: 16px; }
 .futura-section-intro > h3 { font-size: 16px; line-height: 1.375; }
