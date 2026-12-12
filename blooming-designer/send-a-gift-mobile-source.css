@@ -1,0 +1,166 @@
+/* SEND A GIFT mobile layout (<=767px), matched to Figma sub-8-mobile (952:2457, 375 x 7884).
+   Loaded with media="(max-width: 767px)" after detail-mobile-unify.css. Desktop is untouched. */
+@media (max-width: 767px) {
+  /* ---------- Section rhythm: margin-top of each main child, from the Figma gap table ---------- */
+  html:root:root body[data-detail="send-a-gift"]:not(#sg-m) main.gift.gift > * { margin: 0 !important; }
+  html:root:root body[data-detail="send-a-gift"]:not(#sg-m) main.gift.gift > .scene.inset,
+  html:root:root body[data-detail="send-a-gift"]:not(#sg-m) main.gift.gift > .scene.copy {
+    width: calc(100% - 40px) !important;
+    margin-inline: 20px !important;
+  }
+  html:root:root body[data-detail="send-a-gift"]:not(#sg-m) main.gift.gift > :is(:nth-child(3), :nth-child(5), :nth-child(7), :nth-child(20)) { margin-top: 80px !important; }
+  html:root:root body[data-detail="send-a-gift"]:not(#sg-m) main.gift.gift > :is(:nth-child(4), :nth-child(13), :nth-child(16), :nth-child(17), :nth-child(18), :nth-child(23), :nth-child(24)) { margin-top: 8px !important; }
+  html:root:root body[data-detail="send-a-gift"]:not(#sg-m) main.gift.gift > :nth-child(6) { margin-top: 64px !important; }
+  html:root:root body[data-detail="send-a-gift"]:not(#sg-m) main.gift.gift > :nth-child(8) { margin-top: 20px !important; }
+  html:root:root body[data-detail="send-a-gift"]:not(#sg-m) main.gift.gift > :is(:nth-child(12), :nth-child(14), :nth-child(15), :nth-child(19), :nth-child(22), :nth-child(25)) { margin-top: 32px !important; }
+  html:root:root body[data-detail="send-a-gift"]:not(#sg-m) main.gift.gift + footer { margin-top: 0 !important; }
+
+  /* ---------- Shared type tokens (Figma: 13/21, 11/18, H 16/22) ---------- */
+  html:root:root body[data-detail="send-a-gift"]:not(#sg-m) main.gift.gift :is(.overview-intro, .strategy-row > div, .popup-copy) > p {
+    white-space: normal !important;
+    overflow-wrap: break-word !important;
+    margin: 0 !important;
+  }
+  html:root:root body[data-detail="send-a-gift"]:not(#sg-m) main.gift.gift :is(.overview-intro, .strategy-row > div, .popup-copy) > p br { display: none !important; }
+  html:root:root body[data-detail="send-a-gift"]:not(#sg-m) main.gift.gift :is(.overview-intro > p:not([lang="en"]), .strategy-row p.ko, .popup-copy p.ko) {
+    font-size: 13px !important;
+    line-height: 21px !important;
+    letter-spacing: -.04em !important;
+    color: #000 !important;
+  }
+  html:root:root body[data-detail="send-a-gift"]:not(#sg-m) main.gift.gift :is(.overview-intro > p[lang="en"], .strategy-row p.en, .popup-copy p.en) {
+    font-size: 11px !important;
+    line-height: 18px !important;
+    letter-spacing: -.02em !important;
+    color: #bbb !important;
+  }
+  html:root:root body[data-detail="send-a-gift"]:not(#sg-m) main.gift.gift :is(.overview-intro, .strategy-row > div, .popup-copy) > p + p { margin-top: 8px !important; }
+  html:root:root body[data-detail="send-a-gift"]:not(#sg-m) main.gift.gift :is(.overview h1, .strategy h3) {
+    font-size: 16px !important;
+    line-height: 22px !important;
+    font-weight: 600 !important;
+    letter-spacing: -.04em !important;
+    text-box: normal !important;
+    margin: 0 !important;
+  }
+  html:root:root body[data-detail="send-a-gift"]:not(#sg-m) main.gift.gift :is(.copy h2, .overview dt, .overview .caption) {
+    font-size: 11px !important;
+    line-height: 18px !important;
+    letter-spacing: -.02em !important;
+    color: #bbb !important;
+    text-box: normal !important;
+  }
+
+  /* ---------- [B] Intro / meta ---------- */
+  html:root:root body[data-detail="send-a-gift"]:not(#sg-m) main.gift.gift > .overview {
+    position: relative !important;
+    inset: auto !important;
+    min-height: 0 !important;
+    padding: 32px 20px 0 !important;
+  }
+  html:root:root body[data-detail="send-a-gift"]:not(#sg-m) main.gift.gift .overview h1 { margin-bottom: 16px !important; }
+  html:root:root body[data-detail="send-a-gift"]:not(#sg-m) main.gift.gift .overview-grid {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 32px !important;
+  }
+  html:root:root body[data-detail="send-a-gift"]:not(#sg-m) main.gift.gift .overview-intro {
+    display: block !important;
+    width: 100% !important;
+  }
+  html:root:root body[data-detail="send-a-gift"]:not(#sg-m) main.gift.gift .overview-intro > p { max-width: 292.8px !important; }
+  html:root:root body[data-detail="send-a-gift"]:not(#sg-m) main.gift.gift .project-details { width: 100% !important; }
+  html:root:root body[data-detail="send-a-gift"]:not(#sg-m) main.gift.gift .project-facts {
+    display: grid !important;
+    grid-template-columns: 183px 82px !important;
+    justify-content: space-between !important;
+    gap: 8px 20px !important;
+    margin: 0 !important;
+  }
+  html:root:root body[data-detail="send-a-gift"]:not(#sg-m) main.gift.gift .project-facts > div { min-width: 0; gap: 0 !important; row-gap: 0 !important; }
+  html:root:root body[data-detail="send-a-gift"]:not(#sg-m) main.gift.gift .project-facts dd,
+  html:root:root body[data-detail="send-a-gift"]:not(#sg-m) main.gift.gift .prototype-row {
+    margin: 0 !important;
+    font-size: 13px !important;
+    line-height: 21px !important;
+    letter-spacing: -.04em !important;
+    color: #000 !important;
+    white-space: nowrap !important;
+    text-box: normal !important;
+  }
+  html:root:root body[data-detail="send-a-gift"]:not(#sg-m) main.gift.gift .project-prototype {
+    display: block !important;
+    margin-top: 8px !important;
+    padding: 12px 0 0 !important;
+    border-top: 1px solid #000 !important;
+  }
+  html:root:root body[data-detail="send-a-gift"]:not(#sg-m) main.gift.gift .project-prototype .caption { display: block !important; }
+
+  /* ---------- [D] Campaign Strategy / [J] popup copy ---------- */
+  html:root:root body[data-detail="send-a-gift"]:not(#sg-m) main.gift.gift > .scene.copy {
+    position: relative !important;
+    height: auto !important;
+    aspect-ratio: auto !important;
+    left: auto !important;
+    top: auto !important;
+  }
+  html:root:root body[data-detail="send-a-gift"]:not(#sg-m) main.gift.gift .strategy > h2 { margin: 0 0 20px !important; }
+  html:root:root body[data-detail="send-a-gift"]:not(#sg-m) main.gift.gift .strategy-row {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 16px !important;
+  }
+  html:root:root body[data-detail="send-a-gift"]:not(#sg-m) main.gift.gift :is(.strategy-row p.ko, .popup-copy p) { max-width: 335px !important; }
+  html:root:root body[data-detail="send-a-gift"]:not(#sg-m) main.gift.gift .strategy-row p.en { max-width: 296.7px !important; }
+  html:root:root body[data-detail="send-a-gift"]:not(#sg-m) main.gift.gift .design-heading h2 { margin: 0 !important; }
+
+  /* ---------- [E] Colour bands: visible 70.2 / 174 / 240 ---------- */
+  html:root:root body[data-detail="send-a-gift"]:not(#sg-m) main.gift.gift > .palette {
+    width: 100% !important;
+    height: 484.2px !important;
+    aspect-ratio: auto !important;
+  }
+  html:root:root body[data-detail="send-a-gift"]:not(#sg-m) main.gift.gift .swatch {
+    display: flex !important;
+    justify-content: space-between !important;
+    align-items: flex-start !important;
+    padding: 20px 40px !important;
+    font-size: 16px !important;
+    line-height: 22.4px !important;
+    font-weight: 400 !important;
+    letter-spacing: -.014em !important;
+  }
+  html:root:root body[data-detail="send-a-gift"]:not(#sg-m) main.gift.gift .swatch span { width: auto !important; }
+  html:root:root body[data-detail="send-a-gift"]:not(#sg-m) main.gift.gift .swatch.pink { top: 0 !important; height: 300px !important; bottom: auto !important; }
+  html:root:root body[data-detail="send-a-gift"]:not(#sg-m) main.gift.gift .swatch.pink span + span { font-family: Helvetica, Arial, sans-serif !important; }
+  html:root:root body[data-detail="send-a-gift"]:not(#sg-m) main.gift.gift .swatch.blue { top: 70.2px !important; height: 300px !important; bottom: auto !important; }
+  html:root:root body[data-detail="send-a-gift"]:not(#sg-m) main.gift.gift .swatch.lime { top: 244.2px !important; height: 240px !important; bottom: auto !important; }
+}
+@media (max-width: 767px) and (prefers-reduced-motion: no-preference) {
+  /* Same rise as desktop (399 / 603.82 of the palette height). */
+  html:root:root body[data-detail="send-a-gift"]:not(#sg-m) main.gift.gift .palette.is-ready .swatch { transform: translateY(320px) !important; }
+  html:root:root body[data-detail="send-a-gift"]:not(#sg-m) main.gift.gift .palette.is-ready.is-playing .swatch { transform: translateY(0) !important; }
+}
+@media (max-width: 767px) {
+  /* ---------- Media sizes that differ from the desktop ratios ---------- */
+  html:root:root body[data-detail="send-a-gift"]:not(#sg-m) main.gift.gift .scene.media-pair { gap: 8px !important; }
+  html:root:root body[data-detail="send-a-gift"]:not(#sg-m) main.gift.gift .media-pair > *,
+  html:root:root body[data-detail="send-a-gift"]:not(#sg-m) main.gift.gift .rounded { border-radius: 4px !important; }
+  html:root:root body[data-detail="send-a-gift"]:not(#sg-m) main.gift.gift > .social { aspect-ratio: 335.4 / 199.8 !important; height: auto !important; }
+  html:root:root body[data-detail="send-a-gift"]:not(#sg-m) main.gift.gift > .stories {
+    aspect-ratio: 335.4 / 201 !important;
+    height: auto !important;
+    padding: 0 calc((100% - 40px) * .12195) !important;
+    column-gap: 3.51% !important;
+    align-items: center !important;
+    align-content: center !important;
+  }
+  html:root:root body[data-detail="send-a-gift"]:not(#sg-m) main.gift.gift > .stories video {
+    width: 100% !important;
+    height: auto !important;
+    aspect-ratio: 78.5 / 139.5 !important;
+    object-fit: cover !important;
+  }
+  html:root:root body[data-detail="send-a-gift"]:not(#sg-m) main.gift.gift > .popup-pair { aspect-ratio: 335 / 122 !important; height: auto !important; }
+  html:root:root body[data-detail="send-a-gift"]:not(#sg-m) main.gift.gift > .merch-pair { aspect-ratio: 335 / 199.4 !important; height: auto !important; }
+}

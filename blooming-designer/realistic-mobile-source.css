@@ -1,0 +1,341 @@
+/* Realistic mobile (<=767px) — Figma sub-4-mobile (952:1582), 375 x 4794.
+   Linked with media="(max-width: 767px)"; desktop is untouched.
+   Line heights use Figma's rendered integer line boxes (13px -> 21, 11px -> 18, 16px -> 22)
+   so every block lands on the Figma y-positions at 375. */
+@media (max-width: 767px) {
+  html:root:root body[data-detail="realistic"].realistic-detail main:not(#rm-x) {
+    --rm-gap: 80px;
+    overflow-x: clip;
+  }
+
+  /* ---------- Hero 375 x 210.9 ---------- */
+  html:root:root body[data-detail="realistic"].realistic-detail main:not(#rm-x) > section.hero {
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  html:root:root body[data-detail="realistic"].realistic-detail main:not(#rm-x) > section.hero > img {
+    display: block;
+    width: 100% !important;
+    height: auto !important;
+    aspect-ratio: 375 / 210.9 !important;
+    object-fit: cover;
+  }
+
+  /* ---------- Intro ---------- */
+  html:root:root body[data-detail="realistic"].realistic-detail main:not(#rm-x) > section.project-overview {
+    margin: 0 !important;
+    padding: 32px 20px 0 !important;
+    min-height: 0 !important;
+  }
+  html:root:root body[data-detail="realistic"].realistic-detail main:not(#rm-x) #project-title {
+    margin: 0 !important;
+    font-size: 16px !important;
+    font-weight: 600 !important;
+    line-height: 22px !important;
+    letter-spacing: -0.04em !important;
+    color: #000 !important;
+  }
+  html:root:root body[data-detail="realistic"].realistic-detail main:not(#rm-x) section.project-overview .overview-row {
+    display: block !important;
+    margin: 16px 0 0 !important;
+  }
+  html:root:root body[data-detail="realistic"].realistic-detail main:not(#rm-x) section.project-overview .overview-row > .bilingual {
+    width: 100% !important;
+  }
+
+  /* shared bilingual blocks: KR 13/160%/-4% #000, EN 11/160%/-2% #BBB, gap 8 */
+  html:root:root body[data-detail="realistic"].realistic-detail main:not(#rm-x) div.bilingual {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 8px !important;
+    row-gap: 8px !important;
+    margin: 0 !important;
+  }
+  html:root:root body[data-detail="realistic"].realistic-detail main:not(#rm-x) div.bilingual > p.copy {
+    margin: 0 !important;
+    width: auto !important;
+    font-weight: 500 !important;
+    word-break: normal !important;
+    overflow-wrap: normal !important;
+  }
+  html:root:root body[data-detail="realistic"].realistic-detail main:not(#rm-x) div.bilingual > p.copy.copy-ko {
+    font-size: 13px !important;
+    line-height: 21px !important;
+    letter-spacing: -0.04em !important;
+    color: #000 !important;
+  }
+  html:root:root body[data-detail="realistic"].realistic-detail main:not(#rm-x) div.bilingual > p.copy.copy-en {
+    font-size: 11px !important;
+    line-height: 18px !important;
+    letter-spacing: -0.02em !important;
+    color: #bbb !important;
+  }
+  /* Figma fixed text widths (line breaks at 375) */
+  html:root:root body[data-detail="realistic"].realistic-detail main:not(#rm-x) section.project-overview div.bilingual > p.copy-ko { max-width: 332px !important; }
+  html:root:root body[data-detail="realistic"].realistic-detail main:not(#rm-x) section.project-overview div.bilingual > p.copy-en { max-width: 309.3px !important; }
+  html:root:root body[data-detail="realistic"].realistic-detail main:not(#rm-x) section.image-section .section-heading div.bilingual > p.copy-ko { max-width: 286.6px !important; }
+  html:root:root body[data-detail="realistic"].realistic-detail main:not(#rm-x) section.image-section .section-heading div.bilingual > p.copy-en { max-width: 335px !important; }
+  html:root:root body[data-detail="realistic"].realistic-detail main:not(#rm-x) section.visual-section .section-heading div.bilingual > p.copy-ko { max-width: 257.9px !important; }
+  html:root:root body[data-detail="realistic"].realistic-detail main:not(#rm-x) section.visual-section .section-heading div.bilingual > p.copy-en { max-width: 226.9px !important; }
+  html:root:root body[data-detail="realistic"].realistic-detail main:not(#rm-x) .motion-story div.bilingual > p.copy-ko { max-width: 283.5px !important; }
+  html:root:root body[data-detail="realistic"].realistic-detail main:not(#rm-x) .motion-story div.bilingual > p.copy-en { max-width: 288.5px !important; }
+
+  /* meta: Type | Output (right column x=273, w 82), Term under Output */
+  html:root:root body[data-detail="realistic"].realistic-detail main:not(#rm-x) section.project-overview .project-facts {
+    width: 100% !important;
+    margin: 32px 0 0 !important;
+    font-size: 13px !important;
+  }
+  html:root:root body[data-detail="realistic"].realistic-detail main:not(#rm-x) section.project-overview .project-facts dl {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) 82px !important;
+    column-gap: 20px !important;
+    row-gap: 8px !important;
+    gap: 8px 20px !important;
+    margin: 0 !important;
+  }
+  html:root:root body[data-detail="realistic"].realistic-detail main:not(#rm-x) section.project-overview .project-facts dl > div {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 0 !important;
+    margin: 0 !important;
+  }
+  html:root:root body[data-detail="realistic"].realistic-detail main:not(#rm-x) section.project-overview .project-facts .term {
+    grid-column: 2 !important;
+  }
+  html:root:root body[data-detail="realistic"].realistic-detail main:not(#rm-x) section.project-overview .project-facts dt,
+  html:root:root body[data-detail="realistic"].realistic-detail main:not(#rm-x) section.project-overview .prototype-link .meta-label {
+    margin: 0 !important;
+    font-size: 11px !important;
+    line-height: 18px !important;
+    letter-spacing: -0.02em !important;
+    color: #bbb !important;
+    text-box-trim: none !important;
+    text-box-edge: auto !important;
+  }
+  html:root:root body[data-detail="realistic"].realistic-detail main:not(#rm-x) section.project-overview .project-facts dd,
+  html:root:root body[data-detail="realistic"].realistic-detail main:not(#rm-x) section.project-overview .prototype-link .prototype-name {
+    margin: 0 !important;
+    font-size: 13px !important;
+    line-height: 21px !important;
+    letter-spacing: -0.04em !important;
+    color: #000 !important;
+    text-box-trim: none !important;
+    text-box-edge: auto !important;
+  }
+  html:root:root body[data-detail="realistic"].realistic-detail main:not(#rm-x) section.project-overview .prototype-link {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 0 !important;
+    margin: 8px 0 0 !important;
+    padding: 12px 0 0 !important;
+    border-top: 1px solid #000 !important;
+  }
+  html:root:root body[data-detail="realistic"].realistic-detail main:not(#rm-x) section.project-overview .prototype-link .prototype-name {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+  }
+  html:root:root body[data-detail="realistic"].realistic-detail main:not(#rm-x) section.project-overview .prototype-link .detail-proto-arrow {
+    width: 10px !important;
+    height: 10px !important;
+    margin: 0 !important;
+    top: 5.5px !important; /* Figma icon 10x10 centred in the 21px row (y 586.4) */
+  }
+
+  /* ---------- Section headings ---------- */
+  html:root:root body[data-detail="realistic"].realistic-detail main:not(#rm-x) section.image-section,
+  html:root:root body[data-detail="realistic"].realistic-detail main:not(#rm-x) section.visual-section {
+    margin: var(--rm-gap) 0 0 !important;
+    padding: 0 !important;
+  }
+  html:root:root body[data-detail="realistic"].realistic-detail main:not(#rm-x) .section-heading {
+    margin: 0 !important;
+    padding: 0 20px !important;
+  }
+  html:root:root body[data-detail="realistic"].realistic-detail main:not(#rm-x) .section-heading > .section-label {
+    margin: 0 0 20px !important;
+    font-size: 11px !important;
+    line-height: 18px !important;
+    letter-spacing: -0.02em !important;
+    color: #bbb !important;
+  }
+  html:root:root body[data-detail="realistic"].realistic-detail main:not(#rm-x) .section-heading-row {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 16px !important;
+    row-gap: 16px !important;
+    margin: 0 !important;
+  }
+  html:root:root body[data-detail="realistic"].realistic-detail main:not(#rm-x) .section-heading-row > h2.copy-title {
+    width: auto !important;
+    margin: 0 !important;
+    font-size: 16px !important;
+    font-weight: 600 !important;
+    line-height: 22px !important;
+    letter-spacing: -0.04em !important;
+    color: #000 !important;
+  }
+
+  /* ---------- Marquee strip: full-bleed 280.1 x 209.1 tiles, gap 0, running like PC ---------- */
+  html:root:root body[data-detail="realistic"].realistic-detail main:not(#rm-x) .image-marquee {
+    margin: var(--rm-gap) 0 0 !important;
+    padding: 0 !important;
+    width: 100% !important;
+    overflow: hidden !important;
+    scroll-snap-type: none !important;
+    gap: 0 !important;
+  }
+  html:root:root body[data-detail="realistic"].realistic-detail main:not(#rm-x) .image-marquee .marquee-track {
+    display: flex !important;
+    gap: 0 !important;
+    animation: photo-marquee 72s linear infinite !important;
+  }
+  html:root:root body[data-detail="realistic"].realistic-detail main:not(#rm-x) .image-marquee .marquee-group,
+  html:root:root body[data-detail="realistic"].realistic-detail main:not(#rm-x) .image-marquee .marquee-group[aria-hidden] {
+    display: flex !important;
+    gap: 0 !important;
+  }
+  html:root:root body[data-detail="realistic"].realistic-detail main:not(#rm-x) .image-marquee .marquee-group > img {
+    flex: 0 0 auto !important;
+    width: calc(100vw * 280.1 / 375) !important;
+    height: calc(100vw * 209.1 / 375) !important;
+    object-fit: cover !important;
+    scroll-snap-align: none !important;
+  }
+
+  /* ---------- Gallery: image 335 x 250.9 + 8 + caption, 32 between ---------- */
+  html:root:root body[data-detail="realistic"].realistic-detail main:not(#rm-x) .examples {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 32px !important;
+    row-gap: 32px !important;
+    margin: 64px 0 0 !important;
+    padding: 0 20px !important;
+  }
+  html:root:root body[data-detail="realistic"].realistic-detail main:not(#rm-x) .examples .example {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 8px !important;
+    row-gap: 8px !important;
+    width: 100% !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  html:root:root body[data-detail="realistic"].realistic-detail main:not(#rm-x) .examples .example > img {
+    order: 0 !important;
+    width: 100% !important;
+    height: auto !important;
+    aspect-ratio: 335 / 250.9 !important;
+    object-fit: cover !important;
+    margin: 0 !important;
+  }
+  html:root:root body[data-detail="realistic"].realistic-detail main:not(#rm-x) .examples .example > p.copy {
+    order: 1 !important;
+    width: auto !important;
+    max-width: none !important;
+    margin: 0 !important;
+    text-align: left !important;
+    font-size: 13px !important;
+    font-weight: 500 !important;
+    line-height: 21px !important;
+    letter-spacing: -0.04em !important;
+    color: #000 !important;
+  }
+
+  /* ---------- Brick section: 2 tiles (163.4 x 142.1, gap 8) ---------- */
+  html:root:root body[data-detail="realistic"].realistic-detail main:not(#rm-x) .visual-cards {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr !important;
+    gap: 8px !important;
+    margin: 32px 0 0 !important;
+    padding: 0 20px !important;
+    align-items: stretch !important;
+  }
+  html:root:root body[data-detail="realistic"].realistic-detail main:not(#rm-x) .visual-cards > .visual-card {
+    position: relative !important;
+    margin: 0 !important;
+    width: auto !important;
+    aspect-ratio: 163.4 / 142.1 !important;
+    overflow: hidden !important;
+    border-radius: 0 !important;
+  }
+  html:root:root body[data-detail="realistic"].realistic-detail main:not(#rm-x) .visual-cards > .brick-card { background: #f8f8f8 !important; }
+  html:root:root body[data-detail="realistic"].realistic-detail main:not(#rm-x) .visual-cards > .structure-card { background: #f5f5f5 !important; }
+  html:root:root body[data-detail="realistic"].realistic-detail main:not(#rm-x) .visual-cards > .visual-card > img {
+    position: absolute !important;
+    margin: 0 !important;
+    max-width: none !important;
+    height: auto !important;
+    aspect-ratio: 1 / 1 !important;
+    object-fit: cover !important;
+    border-radius: 0 !important;
+  }
+  /* Figma: 104 x 111 brick rotated 16.7deg, centred in the 163.4 x 142.1 tile (same as desktop rule) */
+  html:root:root body[data-detail="realistic"].realistic-detail main:not(#rm-x) .visual-cards > .brick-card > img {
+    width: calc(100% * 104 / 163.4) !important;
+    height: calc(100% * 111 / 142.1) !important;
+    aspect-ratio: auto !important;
+    left: 50% !important;
+    top: 50% !important;
+    object-fit: fill !important;
+    transform: translate(-50%, -50%) rotate(16.67deg) !important;
+  }
+  /* Figma: 199.5 square image at (-18, -28.7) inside the clipped tile */
+  html:root:root body[data-detail="realistic"].realistic-detail main:not(#rm-x) .visual-cards > .structure-card > img {
+    width: calc(100% * 199.5 / 163.4) !important;
+    left: calc(100% * -18 / 163.4) !important;
+    top: calc(-28.7 / 142.1 * 100% ) !important;
+  }
+
+  /* video 335 x 335, 16 below tiles; copy 32 below video */
+  html:root:root body[data-detail="realistic"].realistic-detail main:not(#rm-x) .motion-story {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 32px !important;
+    width: auto !important;
+    margin: 16px 0 0 !important;
+    padding: 0 20px !important;
+  }
+  html:root:root body[data-detail="realistic"].realistic-detail main:not(#rm-x) .motion-story > video {
+    display: block !important;
+    width: 100% !important;
+    max-width: none !important;
+    height: auto !important;
+    aspect-ratio: 1 / 1 !important;
+    object-fit: cover !important;
+    margin: 0 !important;
+  }
+
+  /* ---------- Big type: 40px ExtraBold, ls 1em, block 335 x 126.3 ---------- */
+  html:root:root body[data-detail="realistic"].realistic-detail main:not(#rm-x) .visual-section .type-poster {
+    margin: var(--rm-gap) 0 0 !important;
+    margin-block-start: var(--rm-gap) !important;
+    padding: 0 20px !important;
+    font-size: 40px !important;
+    height: calc(2.6em + 22.26px) !important;
+    gap: 0 !important;
+    row-gap: calc(var(--type-gap, 1em) * 0.5565) !important;
+  }
+  html:root:root body[data-detail="realistic"].realistic-detail main:not(#rm-x) .visual-section .type-poster [data-type-line] {
+    font-size: inherit !important;
+    font-weight: 800 !important;
+    line-height: 1.3 !important;
+    height: 1.3em !important;
+    width: 100% !important;
+    margin: 0 !important;
+  }
+
+  /* ---------- Poster mockup full-bleed 375 x 225.2 (desktop crop has the same ratio), footer directly below ---------- */
+  html:root:root body[data-detail="realistic"].realistic-detail main:not(#rm-x) > section.final-poster {
+    margin: var(--rm-gap) 0 0 !important;
+    margin-block-start: var(--rm-gap) !important;
+    padding: 0 !important;
+    aspect-ratio: 375 / 225.2 !important;
+  }
+  html:root:root body[data-detail="realistic"].realistic-detail > footer.site-footer {
+    margin-top: 0 !important;
+  }
+}
