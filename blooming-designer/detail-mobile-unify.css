@@ -1,7 +1,7 @@
 html:root:root body[data-detail="lets-sync"] main h1{line-height:1.6}
 /* Mobile type & spacing unification for detail pages (<=767px) */
 @media (max-width:767px){
-html html:root:root body[data-detail],html html:root:root body[data-detail] main,html html:root:root body[data-detail] .bb-canvas{--detail-ko:13px!important;--detail-en:10px!important}
+html:root:root body[data-detail],html:root:root body[data-detail] main,html:root:root body[data-detail] .bb-canvas{--detail-ko:13px!important;--detail-en:10px!important}
 html:root:root body[data-detail="barobom"] main p[lang="ko"] > span.bb-source-line,
 html:root:root body[data-detail="barobom"] main div.content-stretch.flex.flex-col.font-medium.items-start.relative.shrink-0 > p.relative.shrink-0.text-black.bb-text-reveal,
 html:root:root body[data-detail="barobom"] main div.content-stretch.flex.items-center.relative.shrink-0.w-full > p.relative.shrink-0.whitespace-nowrap.bb-text-reveal,
