@@ -13,7 +13,7 @@
  .mobile-service-copy .service-copy-en{font-size:12px;line-height:1.6;letter-spacing:-.01em}
  .mobile-service-copy .service-authored-line{display:inline;white-space:normal}
  .mobile-service-copy .service-authored-line:not(:last-child)::after{content:' '}
- .catchtable-detail .mobile-service-section .mobile-service-compare{display:grid;grid-template-columns:minmax(0,.72fr) minmax(0,1fr);gap:20px;align-items:center;width:90%;max-width:560px;margin-inline:auto}
+ .catchtable-detail .mobile-service-section .mobile-service-compare{display:grid;grid-template-columns:minmax(0,.72fr) minmax(0,1fr);gap:20px;align-items:center;width:82%;margin-inline:auto}
  .mobile-service-compare figure{margin:0;min-width:0}
  .mobile-service-compare figcaption{width:max-content;margin:0 auto 16px;padding:3px 12px;border-radius:999px;color:white;background:#777;font-size:10px;line-height:1.6;letter-spacing:-.01em}
  .mobile-service-compare figure:last-child figcaption{background:#ff511a}
@@ -172,10 +172,35 @@
 @font-face{font-family:'Asta Service';src:url(https://fonts.gstatic.com/s/astasans/v3/XoH32Y74XaWovvhMb0c3tN_dRqdT9zveoyr4mVyHv4ZnJdOUc8ogFqOWKh4ActDdbA.112.woff2) format('woff2');font-weight:100 900;font-display:swap;unicode-range:U+B9F5}
 @font-face{font-family:'Asta Service';src:url(https://fonts.gstatic.com/s/astasans/v3/XoH32Y74XaWovvhMb0c3tN_dRqdT9zveoyr4mVyHv4ZnJdOUc8ogFqOWKh4ActDdbA.115.woff2) format('woff2');font-weight:100 900;font-display:swap;unicode-range:U+C558}
 
-/* AS IS frames: fixed corner radius instead of stretched % radius */
-@media(max-width:767px){
- .mobile-service-art [data-mobile-node="443:1958"]{border-radius:20px!important;overflow:hidden}
- .mobile-service-art [data-mobile-node="443:1962"]{border-radius:20px!important}
+/* Round the AS IS screens while leaving the enlarged callouts visible. */
+@media (max-width: 767px) {
+  .mobile-service-compare figure:first-child .mobile-service-art {
+    --as-is-radius: clamp(9px, 3.3vw, 16px);
+  }
+
+  .mobile-service-art :is([data-mobile-node="443:1958"], [data-mobile-node="443:1971"], [data-mobile-node="443:1977"], [data-mobile-node="443:1982"]) {
+    border-radius: var(--as-is-radius) !important;
+    overflow: hidden;
+  }
+
+  .mobile-service-art [data-mobile-node="443:1962"] { border-radius: inherit !important; }
+
+  #mobile-service-443-1995 [data-mobile-node="443:1977"] { left: 2.5237% !important; }
+  #mobile-service-443-1995 [data-mobile-node="443:1978"] { left: 0 !important; }
+
+  /* Each image has different transparent side padding. Match the visible frame width. */
+  #mobile-service-443-2073 .mobile-service-compare figure:last-child .mobile-service-art {
+    width: 98.6%;
+    margin-inline: auto;
+  }
+  #mobile-service-443-1995 .mobile-service-compare figure:last-child .mobile-service-art {
+    width: 97.9%;
+    margin-inline: auto;
+  }
+  #mobile-service-444-2121 .mobile-service-compare figure:last-child .mobile-service-art {
+    width: 117.7%;
+    inset-inline-start: -8.85%;
+  }
 }
 
 /* Mobile AS IS / TO BE: center visible images, 20px caption gap, gray band behind recommendation */
@@ -191,39 +216,11 @@
  .mobile-service-recommendation>.mobile-service-art{width:84%;max-width:340px;margin:0 auto}
  .mobile-service-recommendation .service-copy{font-size:calc(min(84vw - 33.6px, 340px) * .0365)!important;line-height:1.4!important;white-space:nowrap}
 }
-/* Compact mobile benchmarking, UI specimens, and Home service composition. */
+/* Mobile benchmarking and UI specimens. */
 @media (max-width: 767px) {
   .catchtable-detail #benchmarking .benchmark-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: minmax(0, 1fr);
     gap: 8px;
-  }
-
-  .catchtable-detail #benchmarking .benchmark-card {
-    padding: clamp(10px, 3vw, 16px);
-  }
-
-  .catchtable-detail #benchmarking .benchmark-card header {
-    gap: 8px;
-    margin-bottom: 12px;
-  }
-
-  .catchtable-detail #benchmarking .benchmark-card header img {
-    width: clamp(28px, 8vw, 40px);
-    height: auto;
-    border-radius: 8px;
-  }
-
-  .catchtable-detail #benchmarking .benchmark-card h3 {
-    font-size: clamp(13px, 3.8vw, 16px);
-    overflow-wrap: anywhere;
-  }
-
-  .catchtable-detail #benchmarking .case-source {
-    font-size: 11px;
-  }
-
-  .catchtable-detail #benchmarking .benchmark-card ul {
-    overflow-wrap: anywhere;
   }
 
   .catchtable-detail .case-components .individual-visual {
