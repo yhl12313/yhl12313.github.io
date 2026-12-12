@@ -17,36 +17,25 @@
   ].map(([offset, path, easing]) => ({ offset, d: `path("${path}")`, easing }));
 
   function movementFrames() {
-    const slotStyle = getComputedStyle(slot);
-    const svgStyle = getComputedStyle(svg);
     const slotBounds = slot.getBoundingClientRect();
     const copyBounds = copy.getBoundingClientRect();
-    const width = parseFloat(svgStyle.width);
-    const height = parseFloat(svgStyle.height);
-    const paddingTop = parseFloat(slotStyle.paddingTop);
-    const stageHeight = slot.clientHeight - parseFloat(slotStyle.paddingBottom);
-    const besideCopy = copyBounds.left > slotBounds.left + slot.clientWidth * .3;
-    const availableWidth = copyBounds.left - slotBounds.left - parseFloat(svgStyle.marginLeft)
-      - slot.clientWidth * .035;
-    const scale = besideCopy ? Math.min(1, availableWidth / (width * 589.348 / 435)) : 1;
-    // The reference aligns the bottom of the bold VA with the bottom of the text.
-    const y = besideCopy
-      ? copyBounds.bottom - slotBounds.top - paddingTop - height * scale * (293.01 / 305)
-      : stageHeight * (132.76074 / 638) - paddingTop - height * (8.53024 / 305);
+    const height = parseFloat(getComputedStyle(svg).height);
+    const artTop = slotBounds.top + slot.clientTop + parseFloat(getComputedStyle(slot).paddingTop);
+    // Measure from the last visible point of the Extra Bold outline, not the SVG box.
+    const boldInkBottom = height * (293.01 / 305);
+    const landingY = copyBounds.top - artTop - boldInkBottom - 32;
 
     return [
-      [0, 0, 1, 'ease-in-out'],
-      [.29, -height * .02, scale, 'cubic-bezier(.55,.05,.86,.43)'],
-      [.416, y, scale, 'ease-out'],
-      [.45, y - height * .025, scale, 'ease-in-out'],
-      [.49, y, scale],
-      [.55, y, scale, 'cubic-bezier(.24,.65,.38,1)'],
-      [.81, -height * .067, 1, 'ease-in-out'],
-      [.9, -height * .042, 1, 'ease-in-out'],
-      [1, 0, 1],
-    ].map(([offset, dy, size, easing]) => ({
-      offset, transform: `translateY(${dy}px) scale(${size})`, easing,
-    }));
+      [0, 0, 'ease-in-out'],
+      [.29, -height * .02, 'cubic-bezier(.55,.05,.86,.43)'],
+      [.416, landingY, 'ease-out'],
+      [.45, landingY - height * .025, 'ease-in-out'],
+      [.49, landingY],
+      [.55, landingY, 'cubic-bezier(.24,.65,.38,1)'],
+      [.81, -height * .067, 'ease-in-out'],
+      [.9, -height * .042, 'ease-in-out'],
+      [1, 0],
+    ].map(([offset, y, easing]) => ({ offset, transform: `translateY(${y}px)`, easing }));
   }
 
   const timing = { duration, iterations: Infinity };
