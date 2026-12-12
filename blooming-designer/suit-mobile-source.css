@@ -1,12 +1,13 @@
 /* SUIT mobile layout — Figma sub-1-mobile (952:533). */
 :root { --suit-mobile-section-gap: 80px; }
 
-body[data-detail="suit"] main .overview { padding-block: 32px 0; }
+body[data-detail="suit"] main > img.cover-image + .overview { padding-block: 32px 0; }
 .overview #project-title {
   margin: 0;
   font-family: "Asta Section", "Asta Sans", sans-serif;
   font-weight: 600 !important;
   line-height: 1.6;
+  text-box: normal;
 }
 .overview .overview-grid { gap: 32px; }
 main .overview #project-title + .overview-grid { margin-block-start: 16px; }
@@ -16,8 +17,9 @@ main .overview .overview-intro > p[lang="en"] { max-width: 299px !important; }
 .overview .project-facts { grid-template-columns: minmax(0, 1fr) minmax(82px, 24.5%); gap: 8px 16px; }
 main section.overview .project-facts > div,
 main section.overview a.project-prototype { gap: 0 !important; }
+main section.overview .project-facts { min-height: 86px; }
 main section.overview :is(dt, dd, .caption, .prototype-row) { text-box: normal !important; }
-.overview .project-prototype { margin-top: 8px; padding-block: 12px 0; }
+.overview .project-prototype { margin-top: 8px; padding-block: 12px 0; min-height: 52px; }
 
 body[data-detail="suit"] main .form-section > .type-specimen {
   margin-block-start: var(--suit-mobile-section-gap);
@@ -26,7 +28,7 @@ body[data-detail="suit"] main .form-section > .type-specimen {
 }
 .type-specimen .specimen-desktop-break { display: none; }
 .type-specimen .specimen-mobile-break { display: initial !important; }
-body[data-detail="suit"] main .form-section > #form-label { margin-block-start: var(--suit-mobile-section-gap) !important; }
+html:root:root body[data-detail="suit"] main .form-section > #form-label { margin-block-start: var(--suit-mobile-section-gap) !important; }
 main .section-label { font-size: 11px; line-height: 1.6; }
 main .editorial-row > h3 { font-size: 16px; line-height: 1.6; }
 main .section-label + :is(.form-intro, .spacing-intro, .section-intro) {
@@ -51,7 +53,7 @@ main .alignment-copy p[lang="en"] { max-width: 285px !important; }
 body[data-detail="suit"] main :is(.structure-row, .font-comparison, .poster-final, .life-story, .motion-cover) {
   margin-block-start: var(--suit-mobile-section-gap);
 }
-body[data-detail="suit"] main :is(section.spacing-section, section.line-height-section, section.weight-section).page-padding {
+html:root:root body[data-detail="suit"] main :is(section.spacing-section, section.line-height-section, section.weight-section).page-padding {
   margin-top: var(--suit-mobile-section-gap) !important;
 }
 .structure-row { min-height: 0; row-gap: 32px; }
@@ -70,7 +72,7 @@ main .font-comparison {
 }
 .comparison-row .sample-label { font-size: 13px; line-height: 1.6; }
 .comparison-row .sample-label small { font-size: 11px; }
-.font-comparison .comparison-type > p { font-size: clamp(15px, 5.333vw, 20px); }
+.font-comparison .comparison-type > p { font-size: clamp(15px, 5.333vw, 20px); text-box: cap alphabetic; }
 .font-comparison .measure { margin-top: 16px; }
 body[data-detail="suit"] main .spacing-adjustment {
   display: flex;
@@ -166,8 +168,10 @@ main .weight-copy-medium { padding: 0; }
 main .weight-copy-bold { max-width: 146px; }
 main .weight-copy p:first-child { letter-spacing: -.04em; }
 
-main .life-story { width: 100%; margin-inline: 0; }
+main .life-story { width: calc(100% + 2 * var(--gutter)); margin-inline: calc(-1 * var(--gutter)); }
 main .life-dissolve { aspect-ratio: 375 / 248; }
 main .life-dissolve .life-original { transform: translateY(14%) rotate(1.98deg) scale(1.247); }
 main .life-story .life-caption { width: auto; margin: 32px var(--gutter) 0; }
-main .motion-cover { margin-bottom: 0; }
+body[data-detail="suit"] main .weight-section + .motion-cover {
+  margin-block: var(--suit-mobile-section-gap) 0;
+}
