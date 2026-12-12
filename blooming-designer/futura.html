@@ -13,11 +13,12 @@
   <link rel="stylesheet" href="detail-top-motion-v1.css">
   <link rel="stylesheet" href="detail-mobile.css" media="(max-width: 600px)">
   <link rel="stylesheet" href="futura.css?v=source-lines">
-  <script src="futura.js?v=reading-choice" defer></script>
+  <script src="futura.js?v=comparison-reveal" defer></script>
   <script src="futura-type-en.js" defer></script>
   <script src="futura-va-motion.js?v=vertical-only" defer></script>
   <script src="futura-body-reveal.js?v=static-overview" defer></script>
 <style>
+@media(prefers-reduced-motion:no-preference){.comparison-reveal blockquote:not(.comparison-visible){opacity:0}}
 .futura-quote .reading-choice::before{background:#78FF7D;top:50%;bottom:auto;height:calc(1.5 * var(--detail-ko) + 4px);translate:0 -50%}
 @media(prefers-reduced-motion:no-preference) {
   .family-reveal-ready .futura-family-row > figure {opacity:0}

@@ -24,23 +24,50 @@
       continue;
     }
 
-    const unread = new Set(grid.querySelectorAll('article'));
-    const highlight = () => {
-      label.classList.add('is-highlighted');
+    const samples = [...grid.querySelectorAll('article > blockquote')];
+    let next = 0;
+    let through = -1;
+    let playing = false;
+
+    function finish() {
       readingObserver.disconnect();
-    };
+      grid.classList.remove('comparison-reveal');
+      label.classList.add('is-highlighted');
+    }
+
+    async function reveal() {
+      if (playing) return;
+      playing = true;
+      while (next <= through && !motion.matches) {
+        const sample = samples[next++];
+        const animation = sample.animate([
+          { opacity: 0, transform: 'translateY(18px)' },
+          { opacity: 1, transform: 'translateY(0)' },
+        ], { duration: 500, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'both' });
+        await animation.finished.catch(() => {});
+        sample.classList.add('comparison-visible');
+        animation.cancel();
+      }
+      playing = false;
+      if (next === samples.length || motion.matches) finish();
+    }
+
     const readingObserver = new IntersectionObserver(entries => {
       for (const entry of entries) {
         if (entry.isIntersecting && entry.intersectionRect.height > 0) {
-          unread.delete(entry.target);
+          through = Math.max(through, samples.indexOf(entry.target));
           readingObserver.unobserve(entry.target);
         }
       }
-      if (!unread.size) highlight();
-    }, { rootMargin: '0px 0px -12% 0px' });
-    unread.forEach(sample => readingObserver.observe(sample));
+      void reveal();
+    }, { rootMargin: `0px 0px -${Math.round(innerHeight * .12)}px 0px` });
+    grid.classList.add('comparison-reveal');
+    samples.forEach(sample => readingObserver.observe(sample));
     motion.addEventListener('change', event => {
-      if (event.matches) highlight();
+      if (event.matches) {
+        finish();
+        samples.forEach(sample => sample.getAnimations().forEach(animation => animation.cancel()));
+      }
     });
   }
 
