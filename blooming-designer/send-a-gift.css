@@ -137,7 +137,9 @@ h1, h2, h3, p { margin: 0; }
   letter-spacing: -.014em;
 }
 .palette { overflow: hidden; background: #fff; }
-.palette .swatch > span { font-size: 11px; }
+@media (max-width: 767px) {
+  .palette .swatch > span { font-size: 11px; }
+}
 .swatch { position: absolute; inset-inline: 0; }
 .swatch.pink { top: 0; height: 49.685%; background: #ff41a3; color: #3530d5; }
 .swatch.blue { top: 17.19%; height: 49.685%; background: #3530d5; color: #cfff56; --swatch-delay: 100ms; }
