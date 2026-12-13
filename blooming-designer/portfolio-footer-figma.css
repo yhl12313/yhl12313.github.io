@@ -73,7 +73,7 @@
 
 @media (max-width: 767px) {
   .site-footer {
-    --footer-gutter: clamp(24px, 10.6667vw, 40px);
+    --footer-gutter: 20px;
     --footer-contact-top: 45.25px;
   }
 }
