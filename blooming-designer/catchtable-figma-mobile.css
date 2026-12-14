@@ -147,11 +147,11 @@
     --ct-art-radius: 4px;
   }
   .catchtable-detail .ct-problem-art:first-child { margin-top: 0; }
-  html:root:root body[data-detail="catchtable"] main #problem :is(.issue-01,.issue-02,.issue-06) {
+  html:root:root body[data-detail="catchtable"] main #problem .problem-analysis .issue-card:is(.issue-01,.issue-02,.issue-06) {
     width: min(100%,205px) !important;
     justify-self: end;
   }
-  html:root:root body[data-detail="catchtable"] main #problem :is(.issue-02,.issue-05) { margin-top: 32px !important; }
+  html:root:root body[data-detail="catchtable"] main #problem .problem-analysis .issue-card:is(.issue-02,.issue-05) { margin-top: 32px !important; }
 
   .catchtable-detail .direction-card,
   .catchtable-detail .benchmark-card { border-radius: 8px; }
@@ -337,9 +337,6 @@
   .catchtable-detail #design-system .icon-sheet .individual-visual > :nth-child(22) { grid-area: 2 / 9; }
   .catchtable-detail #design-system .icon-sheet .individual-visual > :nth-child(23) { grid-area: 2 / 10; }
 
-  .catchtable-detail .mobile-service-section .mobile-service-compare {
-    width: min(100%, max(90.45%, calc(100% - 32px)));
-  }
 }
 @media (max-width: 374px) {
   html:root:root body[data-detail="catchtable"] main :is(
@@ -353,5 +350,37 @@
   ) p[data-no-pcbr][lang="en"] {
     font-size: min(11px, 2.93vw) !important;
     line-height: 1.6 !important;
+  }
+}
+
+@media (max-width: 767px) {
+  html:root:root body[data-detail="catchtable"] main .overview .overview-intro { gap: 0 !important; }
+  html:root:root body[data-detail="catchtable"] main .overview .project-facts { min-height: 80px; }
+  html:root:root body[data-detail="catchtable"] main .overview .project-prototype { min-height: 49px; }
+
+  html:root:root body[data-detail="catchtable"] main #problem .problem-analysis .issue-card.issue-02 .bilingual { gap: 16px; }
+  html:root:root body[data-detail="catchtable"] main #problem .problem-analysis .issue-card .bilingual > p {
+    margin-top: 0 !important;
+  }
+  html:root:root body[data-detail="catchtable"] main .case-insight .case-label {
+    font-size: 13px !important;
+    margin-bottom: 20px !important;
+  }
+  html:root:root body[data-detail="catchtable"] main .case-insight .bilingual { gap: 8px !important; }
+  html:root:root body[data-detail="catchtable"] main .case-insight .bilingual > p {
+    margin-top: 0 !important;
+    max-width: none !important;
+  }
+
+  .catchtable-detail #benchmarking .benchmark-card ul { margin-bottom: 0; }
+  .catchtable-detail #design-system .wanted-specimen p { font-size: 14px; }
+  .catchtable-detail #design-system .wanted-specimen { display: flow-root; }
+  .catchtable-detail #design-system .type-token-table :is(th,td) { padding-bottom: 7px; }
+
+  .catchtable-detail #mobile-service-443-2081 .mobile-service-copy { margin-inline: calc(19px - max(20px,9.33vw)); }
+}
+@media (max-width: 359px) {
+  html:root:root body[data-detail="catchtable"] main .mobile-service-copy .service-copy-title {
+    font-size: min(16px, 4.27vw) !important;
   }
 }
