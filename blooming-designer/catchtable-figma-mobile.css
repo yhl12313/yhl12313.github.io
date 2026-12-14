@@ -347,21 +347,6 @@
   .catchtable-detail #design-system .icon-sheet .individual-visual > :nth-child(23) { grid-area: 2 / 10; }
 
 }
-@media (max-width: 374px) {
-  html:root:root body[data-detail="catchtable"] main :is(
-    .overview-intro,.case-heading,.case-intro-copy,.issue-card
-  ) p[data-no-pcbr]:not([lang="en"]) {
-    font-size: min(13px, 3.47vw) !important;
-    line-height: 1.6 !important;
-  }
-  html:root:root body[data-detail="catchtable"] main :is(
-    .overview-intro,.case-heading,.case-intro-copy,.issue-card,.mobile-service-copy
-  ) p[data-no-pcbr][lang="en"] {
-    font-size: min(11px, 2.93vw) !important;
-    line-height: 1.6 !important;
-  }
-}
-
 @media (max-width: 767px) {
   html:root:root body[data-detail="catchtable"] main .overview .overview-intro { gap: 0 !important; }
   html:root:root body[data-detail="catchtable"] main .overview .project-facts { min-height: 80px; }
@@ -394,16 +379,7 @@
   }
 }
 
-/* Maintain the authored line count when there is less room than the Figma frame. */
 @media (max-width: 374px) {
-  html:root:root body[data-detail="catchtable"] main p[data-no-pcbr] .ct-mobile-copy .ct-mobile-line {
-    font-size: min(13px, calc(13px - (375px - 100vw) * .055)) !important;
-    line-height: 1.6 !important;
-  }
-  html:root:root body[data-detail="catchtable"] main p[data-no-pcbr][lang="en"][data-english-only] .ct-mobile-copy .ct-mobile-line {
-    font-size: min(11px, calc(11px - (375px - 100vw) * .055)) !important;
-    line-height: 1.6 !important;
-  }
   html:root:root body[data-detail="catchtable"] main .mobile-service-copy p.service-copy-title[data-no-pcbr] .ct-mobile-copy .ct-mobile-line {
     font-size: min(16px, calc(16px - (375px - 100vw) * .055)) !important;
     line-height: 1.4 !important;
@@ -486,4 +462,52 @@
 @media (prefers-reduced-motion: reduce) {
   .catchtable-detail .ct-mobile-components.ct-components-ready > .ct-figma-art { visibility: visible; }
   .catchtable-detail .ct-mobile-components.ct-components-ready > .ct-component-tile { display: none; }
+}
+
+/* Use the site Asta subset for editorial text, then the service subset
+   for syllables found only in the service titles. Keep UI specimens separate. */
+html:root:root body[data-detail="catchtable"] main :is(
+  .overview, .case-intro-copy, .case-heading, .issue-card, .benchmark-card, .case-insight,
+  .mobile-service-copy, .mobile-service-compare
+) :is(h1,h2,h3,p,li,dt,dd,figcaption,.case-label,.ct-mobile-line,.service-authored-line) {
+  font-family: "Asta Sans", "Asta Service", sans-serif !important;
+}
+@media (min-width: 768px) and (max-width: 1023px) {
+  .catchtable-detail .overview .project-facts { grid-template-columns: 1fr minmax(86px,max-content); }
+}
+@media (min-width: 1280px) {
+  .catchtable-detail #design-system .wanted-specimen { container-type: inline-size; }
+  .catchtable-detail #design-system .wanted-specimen p { font-size: min(var(--app-line), 5.65cqi); }
+}
+@media (max-width: 767px) {
+  .catchtable-detail #mobile-service-443-2081 .mobile-service-compare figcaption {
+    font-size: 11px !important;
+  }
+  html:root:root body[data-detail="catchtable"] main aside.case-insight {
+    padding-inline: clamp(12px, calc((100% - 292px) / 2), 20px);
+  }
+  html:root:root body[data-detail="catchtable"] main .case-insight .bilingual p[data-no-pcbr] {
+    white-space: normal !important;
+  }
+}
+/* On narrow phones, let the full paragraph reflow instead of shrinking
+   individual lines to 8px or breaking a single authored line twice. */
+@media (max-width: 374px) {
+  html:root:root body[data-detail="catchtable"] main :is(.overview-intro,.case-heading,.case-intro-copy,.issue-card,.case-insight,.mobile-service-copy) p[data-no-pcbr]:not(.service-copy-title) {
+    font-size: 13px !important;
+    line-height: 1.6 !important;
+    white-space: normal !important;
+    text-wrap: pretty !important;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+  html:root:root body[data-detail="catchtable"] main :is(.overview-intro,.case-heading,.case-intro-copy,.issue-card,.case-insight,.mobile-service-copy) p[data-no-pcbr][lang="en"][data-english-only]:not(.service-copy-title) {
+    font-size: 11px !important;
+  }
+  html:root:root body[data-detail="catchtable"] main p[data-no-pcbr]:not(.service-copy-title) .ct-mobile-copy .ct-mobile-line {
+    display: inline !important;
+    font-size: inherit !important;
+    line-height: inherit !important;
+    white-space: normal !important;
+  }
 }
