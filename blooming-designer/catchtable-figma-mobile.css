@@ -464,13 +464,19 @@
   .catchtable-detail .ct-mobile-components.ct-components-ready > .ct-component-tile { display: none; }
 }
 
-/* Use the site Asta subset for editorial text, then the service subset
-   for syllables found only in the service titles. Keep UI specimens separate. */
+/* Editorial copy uses the site subset. Service headings use one complete subset below. */
 html:root:root body[data-detail="catchtable"] main :is(
   .overview, .case-intro-copy, .case-heading, .issue-card, .benchmark-card, .case-insight,
   .mobile-service-copy, .mobile-service-compare
 ) :is(h1,h2,h3,p,li,dt,dd,figcaption,.case-label,.ct-mobile-line,.service-authored-line) {
   font-family: "Asta Sans", "Asta Service", sans-serif !important;
+}
+html:root:root body[data-detail="catchtable"] main :is(.catchtable-service-complete, .catchtable-mobile-service) p.service-copy-title,
+html:root:root body[data-detail="catchtable"] main :is(.catchtable-service-complete, .catchtable-mobile-service) p.service-copy-title span {
+  font-family: "Asta Service", sans-serif !important;
+  font-weight: 600 !important;
+  font-variation-settings: "wght" 600;
+  font-synthesis: none;
 }
 @media (min-width: 768px) and (max-width: 1023px) {
   .catchtable-detail .overview .project-facts { grid-template-columns: 1fr minmax(86px,max-content); }
