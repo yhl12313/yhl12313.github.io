@@ -400,3 +400,75 @@
     line-height: 1.4 !important;
   }
 }
+.ct-chart-window, .ct-component-tile { display: none; }
+
+@media (max-width: 767px) {
+  .catchtable-detail .ct-mobile-research {
+    position: relative;
+    margin: 0;
+  }
+  .ct-reference-motion .ct-mobile-research .ct-chart-window {
+    display: block;
+    position: absolute;
+    inset: auto;
+    background: white;
+    pointer-events: none;
+  }
+  .ct-reference-motion .ct-chart-sprite {
+    display: block;
+    width: 100%;
+    height: 100%;
+    background: var(--ct-art) no-repeat;
+    background-size: var(--ct-sprite-size);
+    background-position: var(--ct-sprite-position);
+  }
+
+  .catchtable-detail figure.case-components:has(> .ct-mobile-components) {
+    padding: 0;
+    margin: 40px 0 0;
+  }
+  .catchtable-detail .ct-mobile-components > .ct-figma-art {
+    width: 100% !important;
+    max-width: none;
+    height: auto;
+  }
+  .catchtable-detail .ct-mobile-components {
+    position: relative;
+    isolation: isolate;
+    background: #f6f6f6;
+  }
+  .catchtable-detail .ct-component-tile { display: none; }
+  .catchtable-detail .ct-mobile-components.ct-components-ready > .ct-figma-art {
+    /* The full image still reserves the board's exact height. */
+    visibility: hidden;
+  }
+  .catchtable-detail .ct-mobile-components.ct-components-ready > .ct-component-tile {
+    display: block;
+    position: absolute;
+    background-image: var(--ct-board-art);
+    background-repeat: no-repeat;
+    transform: translate(var(--component-gather-x,0px),var(--component-gather-y,0px)) scale(.72);
+    transform-origin: center;
+  }
+  .catchtable-detail .ct-mobile-components.ct-components-ready.ct-components-spreading > .ct-component-tile {
+    animation: ct-component-spread 1200ms cubic-bezier(.22,1,.36,1) both;
+  }
+
+  .catchtable-detail #positioning .positioning-grid {
+    position: relative;
+  }
+  .catchtable-detail #positioning .positioning-grid::after {
+    display: block;
+    inset: auto 0 auto;
+    top: calc(100% * var(--ct-positioning-divider, .43));
+    width: 100%;
+    height: 0;
+    border: 0;
+    border-top: 1px solid #bbb;
+    pointer-events: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .catchtable-detail .ct-mobile-components.ct-components-ready > .ct-figma-art { visibility: visible; }
+  .catchtable-detail .ct-mobile-components.ct-components-ready > .ct-component-tile { display: none; }
+}
