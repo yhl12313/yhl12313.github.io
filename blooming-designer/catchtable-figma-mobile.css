@@ -267,7 +267,16 @@
     margin-inline: calc(18px - max(20px,9.33vw));
   }
   .catchtable-detail #mobile-service-443-2081 .mobile-service-compare figure:first-child { margin-top: min(45px,12vw); }
-  .catchtable-detail #mobile-service-443-2081 .mobile-service-compare figure .mobile-service-art { margin-top: 8px; }
+  /* Keep the visible gap independent of the transparent phone-frame insets. */
+  .catchtable-detail .mobile-service-compare { --ct-label-gap: 18px; }
+  .catchtable-detail #mobile-service-443-2081 .mobile-service-compare figure:first-child .mobile-service-art { margin-top: var(--ct-label-gap); }
+  .catchtable-detail #mobile-service-443-2081 .mobile-service-compare figure:last-child .mobile-service-art { margin-top: calc(var(--ct-label-gap) + 3.297%); }
+  .catchtable-detail #mobile-service-443-2073 .mobile-service-compare figure:first-child .mobile-service-art { margin-top: calc(var(--ct-label-gap) + 0%); }
+  .catchtable-detail #mobile-service-443-2073 .mobile-service-compare figure:last-child .mobile-service-art { margin-top: calc(var(--ct-label-gap) + 5.1202%); }
+  .catchtable-detail #mobile-service-443-1995 .mobile-service-compare figure:first-child .mobile-service-art { margin-top: calc(var(--ct-label-gap) - 23.6558%); }
+  .catchtable-detail #mobile-service-443-1995 .mobile-service-compare figure:last-child .mobile-service-art { margin-top: calc(var(--ct-label-gap) + 5.7449%); }
+  .catchtable-detail #mobile-service-444-2121 .mobile-service-compare figure:first-child .mobile-service-art { margin-top: calc(var(--ct-label-gap) - 23.6559%); }
+  .catchtable-detail #mobile-service-444-2121 .mobile-service-compare figure:last-child .mobile-service-art { margin-top: calc(var(--ct-label-gap) - 3.297%); }
   .catchtable-detail #mobile-service-443-2081::before {
     margin: calc(100% * .738) calc(-1 * max(20px,9.33vw)) -24px;
   }
