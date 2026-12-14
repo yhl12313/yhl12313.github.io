@@ -450,8 +450,14 @@
     transform: translate(var(--component-gather-x,0px),var(--component-gather-y,0px)) scale(.72);
     transform-origin: center;
   }
+  /* The desktop spread keyframes are scoped to min-width: 768px.
+     Start from the tile's measured gathering transform. */
+  @keyframes ct-mobile-component-spread {
+    from { transform: translate(var(--component-gather-x, 0px), var(--component-gather-y, 0px)) scale(.72); }
+    to { transform: translate(0, 0) scale(1); }
+  }
   .catchtable-detail .ct-mobile-components.ct-components-ready.ct-components-spreading > .ct-component-tile {
-    animation: ct-component-spread 1200ms cubic-bezier(.22,1,.36,1) both;
+    animation: ct-mobile-component-spread 1200ms cubic-bezier(.22,1,.36,1) both;
   }
 
   .catchtable-detail #positioning .positioning-grid {
