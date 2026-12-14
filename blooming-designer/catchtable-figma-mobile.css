@@ -471,9 +471,17 @@ html:root:root body[data-detail="catchtable"] main :is(
 ) :is(h1,h2,h3,p,li,dt,dd,figcaption,.case-label,.ct-mobile-line,.service-authored-line) {
   font-family: "Asta Sans", "Asta Service", sans-serif !important;
 }
+/* Isolate heading glyphs from legacy per-character Asta Service overrides. */
+@font-face {
+  font-family: "Catchtable Service Heading";
+  src: url("assets/catchtable-service-asta.woff2") format("woff2");
+  font-weight: 300 800;
+  font-style: normal;
+  font-display: swap;
+}
 html:root:root body[data-detail="catchtable"] main :is(.catchtable-service-complete, .catchtable-mobile-service) p.service-copy-title,
 html:root:root body[data-detail="catchtable"] main :is(.catchtable-service-complete, .catchtable-mobile-service) p.service-copy-title span {
-  font-family: "Asta Service", sans-serif !important;
+  font-family: "Catchtable Service Heading", sans-serif !important;
   font-weight: 600 !important;
   font-variation-settings: "wght" 600;
   font-synthesis: none;
