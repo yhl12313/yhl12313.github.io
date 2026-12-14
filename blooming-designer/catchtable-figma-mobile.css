@@ -1,0 +1,357 @@
+/* Catchtable mobile layout from Figma sub-5-mobile (962:3787). */
+.ct-mobile-only { display: none; }
+
+@media (max-width: 767px) {
+  .ct-mobile-only { display: block; }
+  .ct-desktop-only { display: none !important; }
+
+  html:root:root body[data-detail="catchtable"] main {
+    --ct-mobile-gutter: 20px;
+    --ct-mobile-section: 80px;
+    --ct-mobile-copy-gap: 16px;
+  }
+
+  .catchtable-detail .ct-desktop-copy { display: none !important; }
+  .catchtable-detail .ct-mobile-copy { display: inline; }
+  .catchtable-detail .ct-mobile-line { display: block !important; }
+  .catchtable-detail .ct-mobile-line + .ct-mobile-line::before { content: none; }
+
+  html:root:root body[data-detail="catchtable"] main .overview {
+    margin-top: 0 !important;
+    padding: 32px var(--ct-mobile-gutter) 0 !important;
+  }
+  html:root:root body[data-detail="catchtable"] main .overview h1 {
+    font-size: 16px !important;
+    line-height: 1.4 !important;
+    margin: 0 0 20px !important;
+  }
+  html:root:root body[data-detail="catchtable"] main .overview-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 32px !important;
+  }
+  html:root:root body[data-detail="catchtable"] main :is(.overview-intro, .project-details) {
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+  }
+  html:root:root body[data-detail="catchtable"] main div.overview-intro > p + p {
+    margin-top: 16px !important;
+  }
+  html:root:root body[data-detail="catchtable"] main .overview .project-facts {
+    grid-template-columns: 1fr minmax(82px, 24.48%) !important;
+    grid-template-rows: auto auto;
+    justify-content: stretch;
+    gap: 8px !important;
+  }
+  html:root:root body[data-detail="catchtable"] main .overview .project-facts .fact-term {
+    grid-column: 2 !important;
+    grid-row: 2 !important;
+  }
+  html:root:root body[data-detail="catchtable"] main .overview .project-facts > div { gap: 8px; }
+  html:root:root body[data-detail="catchtable"] main .overview .project-prototype {
+    margin-top: 8px !important;
+    padding: 8px 0 0 !important;
+    gap: 8px !important;
+  }
+
+  html:root:root body[data-detail="catchtable"] main :is(
+    section.case-intro.case-band, #background, #problem, #persona,
+    #direction, #benchmarking, #positioning, #design-system
+  ) { margin-top: var(--ct-mobile-section) !important; }
+  html:root:root body[data-detail="catchtable"] main :is(#background,#problem,#persona,#direction,#benchmarking,#design-system) {
+    width: auto !important;
+    padding: 0 !important;
+    margin-inline: var(--ct-mobile-gutter) !important;
+  }
+  html:root:root body[data-detail="catchtable"] main :is(.case-heading, .case-intro-copy) .case-label {
+    font-size: 11px !important;
+    line-height: 18px !important;
+    margin: 0 !important;
+  }
+  html:root:root body[data-detail="catchtable"] main :is(.case-heading,.case-intro-copy) h2 {
+    font-size: 16px !important;
+    line-height: 1.4 !important;
+    margin: 0 !important;
+  }
+  .catchtable-detail .case-heading .editorial-row {
+    gap: 16px;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  html:root:root body[data-detail="catchtable"] main .case-section .case-heading,
+  html:root:root body[data-detail="catchtable"] main #positioning .case-heading {
+    display: grid;
+    gap: 20px;
+    min-height: 0 !important;
+    height: auto !important;
+    margin: 0 0 32px !important;
+  }
+  html:root:root body[data-detail="catchtable"] main #background .case-heading {
+    margin-bottom: 64px !important;
+  }
+  html:root:root body[data-detail="catchtable"] main section.case-intro.case-band {
+    min-height: 520px;
+    padding: 32px var(--ct-mobile-gutter);
+  }
+  .catchtable-detail .case-intro-copy { text-align: center; }
+  html:root:root body[data-detail="catchtable"] main .case-intro-copy h2 { margin: 20px 0 16px !important; }
+  html:root:root body[data-detail="catchtable"] main .case-intro-copy .bilingual { gap: 16px !important; }
+  .catchtable-detail .case-intro-copy .bilingual > p { margin-inline: auto; }
+
+  .catchtable-detail :is(.research-grid,.persona-grid,.direction-grid,.benchmark-grid) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px !important;
+  }
+  .catchtable-detail .ct-figma-art {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: var(--ct-art-radius,8px);
+  }
+  .catchtable-detail .persona-frame-export { width: 100%; }
+  .catchtable-detail .persona-frame-export:nth-child(2) { margin-top: 0; }
+  .catchtable-detail .persona-frame-export:first-child { --ct-art-radius: 4px; }
+  .catchtable-detail .research-export .ct-figma-art { aspect-ratio: 335 / 272; }
+
+  html:root:root body[data-detail="catchtable"] main #problem .problem-analysis .issues-list {
+    position: static !important;
+    display: grid !important;
+    grid-template-columns: minmax(0,1fr);
+    gap: 0 !important;
+    width: 100% !important;
+    margin: 0 !important;
+  }
+  html:root:root body[data-detail="catchtable"] main #problem .problem-analysis .issue-card {
+    position: static !important;
+    display: grid !important;
+    width: 100% !important;
+    max-width: none !important;
+    gap: 16px !important;
+    border: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+  html:root:root body[data-detail="catchtable"] main #problem .issue-title {
+    gap: 8px;
+    margin: 0;
+  }
+  html:root:root body[data-detail="catchtable"] main #problem .issue-card .bilingual { gap: 8px; }
+  html:root:root body[data-detail="catchtable"] main #problem .issue-card .bilingual > p:not([lang]) { color: #777 !important; }
+  html:root:root body[data-detail="catchtable"] main #problem .issue-card .bilingual > p[lang="en"] { color: #bbb !important; }
+  html:root:root body[data-detail="catchtable"] main #problem .issue-card .issue-visual.ct-desktop-only {
+    display: none !important;
+  }
+  .catchtable-detail .ct-problem-art {
+    margin: 64px 0 32px;
+    --ct-art-radius: 4px;
+  }
+  .catchtable-detail .ct-problem-art:first-child { margin-top: 0; }
+  html:root:root body[data-detail="catchtable"] main #problem :is(.issue-01,.issue-02,.issue-06) {
+    width: min(100%,205px) !important;
+    justify-self: end;
+  }
+  html:root:root body[data-detail="catchtable"] main #problem :is(.issue-02,.issue-05) { margin-top: 32px !important; }
+
+  .catchtable-detail .direction-card,
+  .catchtable-detail .benchmark-card { border-radius: 8px; }
+  .catchtable-detail .direction-card { padding: 20px; min-height: 230px; }
+  .catchtable-detail .direction-card:last-child { min-height: 212px; }
+  .catchtable-detail .direction-card .bilingual { gap: 12px; }
+  .catchtable-detail .direction-card :is(.direction-top,.ko-lines) { margin-bottom: 8px; }
+  .catchtable-detail #benchmarking .benchmark-card { padding: 20px 32px; min-height: 206px; }
+  .catchtable-detail .benchmark-card header { gap: 8px; margin-bottom: 16px; }
+  .catchtable-detail .benchmark-card header img { width: 54px; height: 54px; border-radius: 12px; }
+  .catchtable-detail .benchmark-card li + li { margin-top: 3px; }
+  html:root:root body[data-detail="catchtable"] main aside.case-insight {
+    margin-top: 8px !important;
+    border-radius: 8px;
+    min-height: 220px;
+    padding: 20px;
+  }
+
+  .catchtable-detail #positioning { padding: 20px 18px !important; }
+  .catchtable-detail #positioning .positioning-grid {
+    display: grid;
+    grid-template-columns: minmax(0,1fr);
+    margin: 0 !important;
+    gap: 32px;
+    height: auto;
+  }
+  .catchtable-detail #positioning .positioning-grid > figure { transform: none; }
+  .catchtable-detail #positioning .positioning-grid::after { display: none; }
+
+  .catchtable-detail #design-system .primary-palette { gap: 8px; }
+  .catchtable-detail #design-system .secondary-palette {
+    display: grid;
+    grid-template-columns: minmax(0,1fr);
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .catchtable-detail #design-system :is(.neutral-palette,.semantic-palette) { gap: 0; border-radius: 8px; overflow: hidden; }
+  .catchtable-detail #design-system .color-swatch {
+    min-width: 0;
+    min-height: 0;
+    height: 93px;
+    border-radius: 0;
+    padding: 10px 8px;
+    font-size: clamp(8px, 2.93vw, 11px);
+  }
+  .catchtable-detail #design-system .primary-palette .color-swatch { height: 133px; border-radius: 8px; }
+  .catchtable-detail #design-system .semantic-palette .color-swatch { height: 92px; }
+  .catchtable-detail #design-system .type-system-grid {
+    grid-template-columns: minmax(0,1fr);
+    gap: 32px;
+    margin-top: 64px;
+  }
+  .catchtable-detail #design-system .wanted-specimen h3 { font-size: 32px; margin-bottom: 20px; }
+  .catchtable-detail #design-system .type-token-table { width: 100%; }
+  .catchtable-detail #design-system .icon-sheet { margin-top: 64px; }
+  .catchtable-detail #design-system .icon-sheet .individual-visual {
+    display: grid !important;
+    grid-template-columns: repeat(10,minmax(0,1fr));
+    grid-template-rows: repeat(3,auto);
+    gap: 2px;
+    padding: 0;
+  }
+  .catchtable-detail #design-system .icon-sheet .individual-visual > * { order: 0; max-width: none !important; }
+  .catchtable-detail .case-components .ct-figma-art { border-radius: 0; }
+  .catchtable-detail figure.case-components:has(>.ct-figma-art) { padding: 0; margin: 40px 0 0; }
+  .catchtable-detail .catchtable-mobile-service { margin-top: 0; }
+
+  .catchtable-detail .mobile-service-section { margin-top: 80px; }
+  .catchtable-detail .mobile-service-section .mobile-service-copy { margin-bottom: 32px !important; }
+  .catchtable-detail .mobile-service-copy .service-copy-stack { gap: 8px; }
+  .catchtable-detail .mobile-service-copy .service-copy-stack .service-copy-stack { gap: 20px; }
+  html:root:root body[data-detail="catchtable"] main .mobile-service-copy .service-copy-title {
+    font-size: 16px !important;
+    line-height: 1.4 !important;
+  }
+  html:root:root body[data-detail="catchtable"] main .mobile-service-copy [data-mobile-node="443:1887"] {
+    font-size: 11px !important;
+    line-height: 18px !important;
+    color: #bbb !important;
+  }
+  .catchtable-detail .mobile-service-section .mobile-service-compare {
+    --ct-compare-offset: min(83px, 22vw);
+    width: min(100%, max(90.45%, calc(100% - 32px)));
+    grid-template-columns: minmax(0,105fr) minmax(0,166fr);
+    gap: min(32px,8.53vw);
+    align-items: start;
+  }
+  .catchtable-detail .mobile-service-compare figcaption {
+    box-sizing: border-box;
+    display: grid;
+    place-items: center;
+    height: 24px;
+    min-width: 52px;
+    padding: 0 8px !important;
+    font-size: 11px !important;
+    border-radius: 30px;
+  }
+  .catchtable-detail .mobile-service-section:not(#mobile-service-443-2081) .mobile-service-compare figure:first-child {
+    margin-top: var(--ct-compare-offset);
+  }
+  .catchtable-detail #mobile-service-443-2073 .mobile-service-compare {
+    grid-template-columns: minmax(0,166fr) minmax(0,105fr);
+  }
+  .catchtable-detail #mobile-service-443-2073 .mobile-service-compare figure:first-child { grid-area: 1 / 2; }
+  .catchtable-detail #mobile-service-443-2073 .mobile-service-compare figure:last-child { grid-area: 1 / 1; }
+
+  .catchtable-detail #mobile-service-443-2081 {
+    grid-template-columns: minmax(0,106fr) min(32px,8.53vw) minmax(0,167fr);
+    padding-inline: max(20px,9.33%);
+    padding-bottom: 24px;
+  }
+  .catchtable-detail #mobile-service-443-2081 .mobile-service-copy {
+    margin-inline: calc(18px - max(20px,9.33vw));
+  }
+  .catchtable-detail #mobile-service-443-2081 .mobile-service-compare figure:first-child { margin-top: min(45px,12vw); }
+  .catchtable-detail #mobile-service-443-2081 .mobile-service-compare figure .mobile-service-art { margin-top: 8px; }
+  .catchtable-detail #mobile-service-443-2081::before {
+    margin: calc(100% * .738) calc(-1 * max(20px,9.33vw)) -24px;
+  }
+  .catchtable-detail #mobile-service-443-2081 .mobile-service-home-callout { display: none; }
+  .catchtable-detail #mobile-service-443-2081 [data-mobile-node="443:1958"] { --as-is-radius: 10.67px; }
+  .catchtable-detail #mobile-service-443-2073 [data-mobile-node="443:1971"] { --as-is-radius: 10.6px; }
+  .catchtable-detail #mobile-service-443-1995 [data-mobile-node="443:1977"] { --as-is-radius: 10.88px; }
+  .catchtable-detail #mobile-service-444-2121 [data-mobile-node="443:1982"] { --as-is-radius: 11.71px; }
+  .catchtable-detail #mobile-service-443-2073 {
+    display: grid;
+    grid-template-columns: minmax(0,1fr) minmax(0,113px);
+    column-gap: 8px;
+  }
+  .catchtable-detail #mobile-service-443-2073 .mobile-service-copy { grid-area: 1 / 1; }
+  .catchtable-detail #mobile-service-443-2073 .mobile-service-compare { grid-area: 2 / 1 / 3 / -1; }
+  .catchtable-detail #mobile-service-443-2073 .mobile-service-status {
+    grid-area: 1 / 2;
+    align-self: end;
+    margin: 0 0 6px !important;
+  }
+  .catchtable-detail .mobile-service-status [data-mobile-node="443:1985"] {
+    display: grid;
+    grid-template-columns: max-content;
+    gap: 6px;
+  }
+  .catchtable-detail .mobile-service-status [data-mobile-node="443:1986"] {
+    display: flex;
+    gap: 4px;
+  }
+  .catchtable-detail .mobile-service-status [data-mobile-node="443:1985"] [data-mobile-node^="443:"]:not([data-mobile-node="443:1986"]) {
+    width: max-content !important;
+    gap: 3px;
+    padding: 2px 4px !important;
+  }
+  .catchtable-detail .mobile-service-status .service-copy { font-size: 8px !important; }
+  .catchtable-detail .mobile-service-status .service-layer:not(p):empty { width: 5px !important; height: 5px !important; }
+  .catchtable-detail .mobile-service-ending .ct-figma-art { border-radius: 0; }
+}
+@media (max-width: 359px) {
+  .catchtable-detail .mobile-service-status .service-copy { font-size: 7px !important; }
+  .catchtable-detail #mobile-service-443-2073 { grid-template-columns: minmax(0,1fr) minmax(0,90px); }
+}
+
+@media (max-width: 767px) {
+  html:root:root body[data-detail="catchtable"] main :is(
+    .overview-intro,.case-heading,.case-intro-copy,.issue-card
+  ) p[data-no-pcbr] {
+    max-width: none !important;
+    text-wrap: wrap;
+  }
+  .catchtable-detail .persona-frame-export img { border-radius: var(--ct-art-radius,8px); }
+  .catchtable-detail .case-components > .individual-visual.ct-desktop-only { display: none !important; }
+  .catchtable-detail .case-components > .ct-figma-art { width: 100% !important; max-width: none; height: auto; }
+
+  .catchtable-detail #design-system .icon-sheet .individual-visual > :nth-child(11) { grid-area: 3 / 1; }
+  .catchtable-detail #design-system .icon-sheet .individual-visual > :nth-child(12) { grid-area: 3 / 2; }
+  .catchtable-detail #design-system .icon-sheet .individual-visual > :nth-child(24) { grid-area: 3 / 3; }
+  .catchtable-detail #design-system .icon-sheet .individual-visual > :nth-child(13) { grid-area: 3 / 4; }
+  .catchtable-detail #design-system .icon-sheet .individual-visual > :nth-child(14) { grid-area: 1 / 6; }
+  .catchtable-detail #design-system .icon-sheet .individual-visual > :nth-child(15) { grid-area: 1 / 7; }
+  .catchtable-detail #design-system .icon-sheet .individual-visual > :nth-child(16) { grid-area: 1 / 8; }
+  .catchtable-detail #design-system .icon-sheet .individual-visual > :nth-child(17) { grid-area: 1 / 9; }
+  .catchtable-detail #design-system .icon-sheet .individual-visual > :nth-child(18) { grid-area: 1 / 10; }
+  .catchtable-detail #design-system .icon-sheet .individual-visual > :nth-child(19) { grid-area: 2 / 6; }
+  .catchtable-detail #design-system .icon-sheet .individual-visual > :nth-child(20) { grid-area: 2 / 7; }
+  .catchtable-detail #design-system .icon-sheet .individual-visual > :nth-child(21) { grid-area: 2 / 8; }
+  .catchtable-detail #design-system .icon-sheet .individual-visual > :nth-child(22) { grid-area: 2 / 9; }
+  .catchtable-detail #design-system .icon-sheet .individual-visual > :nth-child(23) { grid-area: 2 / 10; }
+
+  .catchtable-detail .mobile-service-section .mobile-service-compare {
+    width: min(100%, max(90.45%, calc(100% - 32px)));
+  }
+}
+@media (max-width: 374px) {
+  html:root:root body[data-detail="catchtable"] main :is(
+    .overview-intro,.case-heading,.case-intro-copy,.issue-card
+  ) p[data-no-pcbr]:not([lang="en"]) {
+    font-size: min(13px, 3.47vw) !important;
+    line-height: 1.6 !important;
+  }
+  html:root:root body[data-detail="catchtable"] main :is(
+    .overview-intro,.case-heading,.case-intro-copy,.issue-card,.mobile-service-copy
+  ) p[data-no-pcbr][lang="en"] {
+    font-size: min(11px, 2.93vw) !important;
+    line-height: 1.6 !important;
+  }
+}
