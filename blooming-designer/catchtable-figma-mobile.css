@@ -384,3 +384,19 @@
     font-size: min(16px, 4.27vw) !important;
   }
 }
+
+/* Maintain the authored line count when there is less room than the Figma frame. */
+@media (max-width: 374px) {
+  html:root:root body[data-detail="catchtable"] main p[data-no-pcbr] .ct-mobile-copy .ct-mobile-line {
+    font-size: min(13px, calc(13px - (375px - 100vw) * .055)) !important;
+    line-height: 1.6 !important;
+  }
+  html:root:root body[data-detail="catchtable"] main p[data-no-pcbr][lang="en"][data-english-only] .ct-mobile-copy .ct-mobile-line {
+    font-size: min(11px, calc(11px - (375px - 100vw) * .055)) !important;
+    line-height: 1.6 !important;
+  }
+  html:root:root body[data-detail="catchtable"] main .mobile-service-copy p.service-copy-title[data-no-pcbr] .ct-mobile-copy .ct-mobile-line {
+    font-size: min(16px, calc(16px - (375px - 100vw) * .055)) !important;
+    line-height: 1.4 !important;
+  }
+}
