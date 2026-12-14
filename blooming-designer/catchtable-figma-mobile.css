@@ -308,7 +308,7 @@
 }
 @media (max-width: 359px) {
   .catchtable-detail .mobile-service-status .service-copy { font-size: 7px !important; }
-  .catchtable-detail #mobile-service-443-2073 { grid-template-columns: minmax(0,1fr) minmax(0,90px); }
+  .catchtable-detail #mobile-service-443-2073 { grid-template-columns: minmax(0,1fr) minmax(0,82px); }
 }
 
 @media (max-width: 767px) {
