@@ -230,7 +230,7 @@
   html:root:root body[data-detail="catchtable"] main .mobile-service-copy [data-mobile-node="443:1887"] {
     font-size: 11px !important;
     line-height: 18px !important;
-    color: #bbb !important;
+    color: #ff511a !important;
   }
   .catchtable-detail .mobile-service-section .mobile-service-compare {
     --ct-compare-offset: min(83px, 22vw);
