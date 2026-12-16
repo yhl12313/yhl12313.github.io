@@ -1,0 +1,60 @@
+/* sub-6-mobile (989:1158). Each em on the section grid is one Figma unit. */
+.bm-mobile {display:none}
+@media (max-width:767px) {
+  html:root:root body.barobom-detail main.bb-canvas {display:none!important}
+  .barobom-detail .bm-mobile {display:flow-root;container-type:inline-size;overflow:hidden;width:100%;font-family:'Asta Sans',sans-serif;text-size-adjust:none;-webkit-text-size-adjust:none}
+  .bm-section {position:relative;width:100%;font-size:calc(100vw / 375);font-size:calc(100cqw / 375);line-height:1}
+  .bm-mobile :where(div,a,button) {font-size:inherit}
+  .bm-slot {position:absolute}
+  .bm-mobile :is(img,video) {display:block;width:100%;height:100%;max-width:none;object-fit:fill}
+  .bm-mobile .bm-text > * {margin:0;padding:0;white-space:nowrap;font-family:inherit}
+  .bm-text span {display:block;white-space:pre;transform-origin:left center}
+  .bm-insight .bm-text span {transform-origin:center}
+  .bm-intro a {position:absolute;inset:294em 20em 0;border-top:1px solid black}
+  .bm-intro a .bm-slot {translate:-20em calc(-294em - 1px)}
+  .bm-arrow {transition:transform .3s}
+  .bm-intro a:is(:hover,:focus-visible) .bm-arrow {transform:translate(2em,-2em)}
+  .bm-stat {display:flex;justify-content:flex-end;align-items:baseline;font-weight:300;line-height:.79}
+  .bm-stat span {font-size:64em;letter-spacing:-.08em;padding-right:.06em}
+  .bm-stat small {font-size:20em;font-weight:600}
+  .bm-person {transition:opacity .5s}
+  .bm-person[aria-hidden=true] {opacity:0;visibility:hidden}
+  .bm-person .bm-photo img {object-fit:cover;object-position:28% center}
+  .bm-tabs {position:absolute;right:20em;top:58em;display:flex;gap:4em}
+  .bm-tabs button {box-sizing:border-box;width:20em;height:20em;border:1px solid white;border-radius:4em;background:transparent;padding:0;cursor:pointer}
+  .bm-tabs button[aria-pressed=true] {background:#fcfbff}
+  .bm-mobile :is(.bm-insight,.bm-bg)>video {object-fit:cover}
+  .bm-glass {border-radius:4em;background:#ffffffbd;backdrop-filter:blur(10em);box-shadow:0 0 30em #8ba7be16}
+  .bm-keywords {overflow:hidden;background:#fff}
+  .bm-keywords i {position:absolute;filter:blur(55em);background:#99baff;border-radius:50%;width:634em;height:349em;left:40em;top:39em;animation:bm-blue 4s ease-in-out infinite}
+  .bm-keywords i+i {left:-409em;top:-164em;width:687em;height:378em;animation-name:bm-light;background:#9fc4ff}
+  .bm-keywords:before,.bm-keywords:after {content:"";position:absolute;z-index:1;inset:76em auto auto 114em;width:409em;height:161em;border-radius:26em;box-shadow:inset 0 0 12em #ffffff85;background:#ffffff14;border:.6em solid #ffffff80}
+  .bm-keywords:before {top:-32em;left:-146em}
+  .bm-words {display:flex;justify-content:space-between;color:white;z-index:2}
+  .bm-words b,.bm-words small {display:block;font-weight:500;letter-spacing:-.02em}
+  .bm-words b {font-size:11em;line-height:1.6}
+  .bm-words small {font-size:6em}
+  .bm-device,.bm-pair {overflow:hidden;border-radius:4em}
+  .bm-pair {border-radius:8em}
+  .bm-mobile .bm-device :is(img,video) {position:absolute;max-width:none}
+  .bm-mobile .bm-device video {object-fit:contain}
+  .bm-mobile .bm-overview img {height:115.863%;top:-7.932%}
+  .bm-mobile .bm-overview video {left:13.5335%;width:72.933%;height:74.803%;top:9.3%;border-radius:3em}
+  .bm-mobile .bm-tablet img {width:127.448%;height:130.345%;left:-13.724%;top:-11.752%}
+  .bm-mobile .bm-tablet video {width:93.345%;left:3.3275%;height:84.509%;top:7.745%;border-radius:3em}
+  .bm-mobile .bm-front video {width:109.269%;height:125.751%;left:-9.269%;top:-8.051%}
+  .bm-mobile .bm-back video {width:103.933%;height:129.578%;left:-3.933%;top:-14.789%}
+  .bm-controls {outline:1.4em solid black}
+  .bm-close {border-radius:0}
+  .bm-mobile .bm-close video {left:43.49%;top:29.286%;width:41.675%;height:41.033%;border-radius:1.17em}
+  @keyframes bm-blue {50% {transform:translate(43.666em,-158.581em)}}
+  @keyframes bm-light {50% {transform:translate(90.021em,179.878em)}}
+  @keyframes bm-rise {from {opacity:0;transform:translateY(12em)}}
+  @keyframes bm-draw {from {transform:scaleX(0)}}
+  @media (prefers-reduced-motion:no-preference) {
+    .bm-enter .bm-text,.bm-enter .bm-board,.bm-enter.bm-logo .bm-slot {animation:bm-rise .7s ease-out both}
+    .bm-slogan.bm-enter .bm-rule {animation:bm-draw .6s .25s both;transform-origin:left}
+    .bm-slogan.bm-enter .bm-text:last-child {animation-delay:.75s}
+  }
+  @media (prefers-reduced-motion:reduce) {.bm-keywords i {animation:none}}
+}
