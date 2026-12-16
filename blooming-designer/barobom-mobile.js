@@ -73,7 +73,20 @@
   const slogan=root.querySelector('.bm-slogan');
   const insight=root.querySelector('.bm-insight');
   once(slogan.querySelector('.bm-text'),()=>slogan.classList.add('bm-on'),.5);
-  once(insight,()=>insight.classList.add('bm-on'),.45);
+  // Watch the unscaled card centre, even in a short landscape viewport.
+  const midpoint=insight.querySelector('.bm-insight-frame');
+  const enter=new IntersectionObserver(entries=>{
+    for (const entry of entries) {
+      if (entry.isIntersecting && media.matches) insight.classList.add('bm-on');
+    }
+  });
+  enter.observe(midpoint);
+  const exit=new IntersectionObserver(entries=>{
+    for (const entry of entries) {
+      if (!entry.isIntersecting) insight.classList.remove('bm-on');
+    }
+  });
+  exit.observe(insight);
   root.classList.add('bm-armed');
 
   // Same five text groups as desktop: title, profile, pain point, needs, goal.

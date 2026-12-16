@@ -59,7 +59,8 @@
     mask-image:linear-gradient(245deg,#0003,#000e)
   }
   .bm-glass {
-    border:1px solid white;border-radius:4em;background:rgba(255,255,255,.5);
+    position:absolute;inset:-143em 0 auto;height:286em;
+    outline:1px solid white;outline-offset:-1px;border-radius:4em;background:rgba(255,255,255,.5);
     -webkit-backdrop-filter:blur(20em);backdrop-filter:blur(20em);
     box-shadow:inset 10em 10em 25em #ffffff14,2em 2em 50em #4981dd0d
   }
@@ -91,10 +92,17 @@
     .bm-armed .bm-slogan .bm-text:last-child {transition-delay:1.25s}
     .bm-armed .bm-slogan.bm-on .bm-text {opacity:1;translate:none}
     .bm-armed .bm-slogan.bm-on .bm-rule {clip-path:inset(0)}
-    .bm-armed .bm-glass {opacity:0;transform:scale(.22);transition:transform 1s cubic-bezier(.22,1,.36,1),opacity .5s ease}
-    .bm-armed .bm-insight .bm-text {opacity:0;translate:0 10px;transition:opacity .6s ease .85s,translate .6s cubic-bezier(.22,1,.36,1) .85s}
-    .bm-armed .bm-insight .bm-text:last-child {transition-delay:1s}
-    .bm-armed .bm-insight.bm-on :is(.bm-glass,.bm-text) {opacity:1;transform:none;translate:none}
+    .bm-armed .bm-insight.bm-on .bm-glass {
+      animation:bm-insight-zoom 1s cubic-bezier(.22,1,.36,1) both,bm-insight-fade .5s ease both
+    }
+    .bm-armed .bm-insight.bm-on .bm-text {
+      animation:bm-insight-rise .6s cubic-bezier(.22,1,.36,1) 1s both,bm-insight-fade .6s ease 1s both
+    }
+    .bm-armed .bm-insight.bm-on .bm-text:first-child {animation-delay:.85s}
+    .bm-armed .bm-insight:not(.bm-on) .bm-glass {opacity:0}
+    @keyframes bm-insight-zoom {from {transform:scale(.22)} to {transform:scale(1)}}
+    @keyframes bm-insight-fade {from {opacity:0} to {opacity:1}}
+    @keyframes bm-insight-rise {from {transform:translateY(10px)} to {transform:translateY(0)}}
   }
   @media (prefers-reduced-motion:reduce) {.bm-keywords i {animation:none}}
 }
