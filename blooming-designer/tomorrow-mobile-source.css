@@ -1,4 +1,4 @@
-/* TOMORROW mobile (<=767px): Figma sub-7-mobile (952:2052, 375 x 6525).
+/* TOMORROW mobile (<=767px): Figma sub-7-mobile (952:2052, 375 x 6586).
    Linked with media="(max-width: 767px)"; the @media below is a safety net. */
 @media (max-width: 767px) {
   html:root:root:root body[data-detail="tomorrow"][data-mobile-detail="tomorrow"] {
@@ -92,10 +92,10 @@
   html:root:root:root body[data-detail="tomorrow"][data-mobile-detail="tomorrow"] main section.story .bilingual > p.en[lang="en"] {
     max-width: 259.3px !important; font-size: var(--tm-en) !important; line-height: var(--tm-en-lh) !important; letter-spacing: -0.02em !important;
   }
-  /* right-bleed still: x108..375 at 375 (267 x 150.2) */
+  /* Full-width story still, Figma 952:2149 */
   html:root:root:root body[data-detail="tomorrow"][data-mobile-detail="tomorrow"] main section.story img.story-image {
-    display: block !important; width: 71.2vw !important; max-width: none !important;
-    margin: 80px -20px 0 auto !important; aspect-ratio: 16 / 9 !important; height: auto !important; object-fit: cover !important;
+    display: block !important; width: calc(100% + 40px) !important; max-width: none !important;
+    margin: 80px -20px 0 !important; aspect-ratio: 16 / 9 !important; height: auto !important; object-fit: contain !important;
   }
 
   /* ---------- (02) Object ---------- */

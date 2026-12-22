@@ -194,10 +194,10 @@ main .weight-copy-medium { padding: 0; }
 main .weight-copy-bold { max-width: 146px; }
 main .weight-copy p:first-child { letter-spacing: -.04em; }
 
-main .life-story { width: calc(100% + 2 * var(--gutter)); margin-inline: calc(-1 * var(--gutter)); }
-main .life-dissolve { aspect-ratio: 375 / 248; }
-main .life-dissolve .life-original { transform: translateY(14%) rotate(1.98deg) scale(1.247); }
-main .life-story .life-caption { width: auto; margin: 32px var(--gutter) 0; }
+main .life-story { width: 100%; margin-inline: 0; padding-block: 13.22px; }
+main .life-dissolve { aspect-ratio: 335 / 221.441; }
+main .life-dissolve .life-original { transform: translateY(18.1%) rotate(1.98deg) scale(1.247); }
+main .life-story .life-caption { width: auto; margin: 32px 0 0; }
 body[data-detail="suit"] main .weight-section + .motion-cover {
   margin-block: var(--suit-mobile-section-gap) 0;
 }

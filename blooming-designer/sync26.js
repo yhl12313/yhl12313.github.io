@@ -25,6 +25,22 @@ function playback(v,on){
   v.controls=true;
  });
 }
+stage.querySelector('.film-full').addEventListener('click',async()=>{
+ prepare(film);
+ film.controls=true;
+ if(film.paused)film.play().catch(()=>{});
+ try{
+  if(film.requestFullscreen)await film.requestFullscreen();
+  else if(film.webkitEnterFullscreen)film.webkitEnterFullscreen();
+  else if(film.webkitRequestFullscreen)film.webkitRequestFullscreen();
+ }catch{ /* Keep native controls available if fullscreen is restricted. */ }
+});
+function restoreControls(){
+ if(!document.fullscreenElement&&!document.webkitFullscreenElement)film.controls=motion.matches;
+}
+document.addEventListener('fullscreenchange',restoreControls);
+document.addEventListener('webkitfullscreenchange',restoreControls);
+film.addEventListener('webkitendfullscreen',restoreControls);
 const warm=new IntersectionObserver(entries=>{
  for(const {target:v,isIntersecting} of entries)if(isIntersecting)prepare(v);
 },{rootMargin:'60% 0px'});
