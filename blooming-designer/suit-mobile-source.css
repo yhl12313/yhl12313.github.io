@@ -78,7 +78,8 @@ main .font-comparison {
   gap: 0;
 }
 .comparison-row .sample-label { font-size: min(13px,3.47cqw); line-height: 1.6; }
-.comparison-row .sample-label .caption { font-size: min(11px,2.94cqw); }
+.font-comparison .sample-label .caption { display:block; font-size:min(11px,2.94cqw); line-height:18px; }
+.font-comparison .sample-label p { font-size:min(13px,3.47cqw); line-height:21px; }
 .font-comparison .comparison-type { justify-self:start; width:max-content; max-width:none; text-align:left; }
 .font-comparison .comparison-type > p {
   font-size: 5.333333cqw;
