@@ -1,0 +1,118 @@
+/* Black iris page transition shared by the portfolio home and every project page.
+   Leaving: a black curtain closes onto the tapped point. Arriving: it opens from the centre,
+   like the home onboarding. Load in <head> without defer so the curtain is up before first paint. */
+(() => {
+  const KEY = 'bloom-page-transition';
+  const root = document.documentElement;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  const NS = 'http://www.w3.org/2000/svg';
+  let arriving = false;
+  try {
+    const flag = JSON.parse(sessionStorage.getItem(KEY));
+    sessionStorage.removeItem(KEY);
+    arriving = !!flag && Date.now() - flag.t < 10000;
+  } catch {}
+
+  const style = document.createElement('style');
+  style.textContent =
+    'html.bt-enter::before{content:"";position:fixed;inset:0;z-index:2147483646;background:#000}' +
+    '.bt-curtain{position:fixed;inset:0;z-index:2147483647;pointer-events:none}' +
+    '.bt-curtain.is-closing{pointer-events:auto}.bt-curtain svg{display:block;width:100%;height:100%}';
+  document.head.append(style);
+  if (arriving) root.classList.add('bt-enter');
+
+  const ease = p => (p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2);
+  let uid = 0;
+
+  function makeCurtain(radius, cx, cy) {
+    const id = 'bt-mask-' + (++uid);
+    const box = document.createElement('div');
+    box.className = 'bt-curtain';
+    box.setAttribute('aria-hidden', 'true');
+    const svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('preserveAspectRatio', 'none');
+    svg.setAttribute('viewBox', '0 0 ' + innerWidth + ' ' + innerHeight);
+    svg.innerHTML = '<defs><mask id="' + id + '" maskUnits="userSpaceOnUse" x="0" y="0" width="' + innerWidth + '" height="' + innerHeight + '" style="mask-type:luminance">' +
+      '<rect width="100%" height="100%" fill="#fff"/><circle fill="#000"/></mask></defs>' +
+      '<rect width="100%" height="100%" fill="#000" mask="url(#' + id + ')"/>';
+    const circle = svg.querySelector('circle');
+    circle.setAttribute('cx', cx); circle.setAttribute('cy', cy); circle.setAttribute('r', radius);
+    box.append(svg);
+    document.body.append(box);
+    return { box, circle };
+  }
+
+  function animate(circle, from, to, duration, done) {
+    if (reduce.matches) duration = Math.min(duration, 160);
+    const start = performance.now();
+    const step = now => {
+      const p = Math.min(1, (now - start) / duration);
+      circle.setAttribute('r', String(from + (to - from) * ease(p)));
+      if (p < 1) requestAnimationFrame(step); else done && done();
+    };
+    requestAnimationFrame(step);
+  }
+
+  const fullRadius = (x, y) => Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)) + 2;
+
+  function open(existing) {
+    const cx = innerWidth / 2, cy = innerHeight / 2;
+    const c = existing || makeCurtain(0, cx, cy);
+    if (existing) { c.circle.setAttribute('cx', cx); c.circle.setAttribute('cy', cy); c.circle.setAttribute('r', 0); }
+    c.box.classList.remove('is-closing');
+    root.classList.remove('bt-enter');
+    animate(c.circle, 0, fullRadius(cx, cy), 760, () => c.box.remove());
+  }
+
+  // Arriving on a project page: open the iris. The home page lets its own onboarding open it.
+  if (arriving) {
+    const start = () => {
+      if (document.querySelector('.bloom-onboarding')) {
+        requestAnimationFrame(() => root.classList.remove('bt-enter'));
+        return;
+      }
+      const c = makeCurtain(0, innerWidth / 2, innerHeight / 2);
+      requestAnimationFrame(() => requestAnimationFrame(() => open(c)));
+    };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once: true });
+    else start();
+  }
+
+  let leaving = null;
+  // Back/forward cache: a page restored with the closed curtain still on screen opens it again.
+  addEventListener('pageshow', event => {
+    if (!event.persisted) return;
+    try { sessionStorage.removeItem(KEY); } catch {}
+    root.classList.remove('bt-enter');
+    if (leaving) { const c = leaving; leaving = null; open(c); }
+  });
+
+  const homePath = new URL('index.html', location.href).pathname;
+  const isHome = path => path === homePath || path === homePath.replace(/index\.html$/, '');
+
+  document.addEventListener('click', event => {
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const link = event.target.closest && event.target.closest('a[href]');
+    if (!link || link.hasAttribute('download') || (link.target && link.target !== '_self')) return;
+    const url = new URL(link.href, location.href);
+    if (url.origin !== location.origin || !/(\.html|\/)$/.test(url.pathname)) return;
+    if (url.pathname === location.pathname || (isHome(url.pathname) && isHome(location.pathname))) return;
+    if (leaving) { event.preventDefault(); event.stopImmediatePropagation(); return; }
+    event.preventDefault();
+    event.stopImmediatePropagation();
+
+    // Returning home from a page opened from home keeps the home scroll position (history back).
+    let useHistory = false;
+    if (isHome(url.pathname) && document.referrer) {
+      try { const ref = new URL(document.referrer); useHistory = ref.origin === location.origin && isHome(ref.pathname) && history.length > 1; } catch {}
+    }
+    const x = event.clientX || innerWidth / 2, y = event.clientY || innerHeight / 2;
+    const r = fullRadius(x, y);
+    leaving = makeCurtain(r, x, y);
+    leaving.box.classList.add('is-closing');
+    animate(leaving.circle, r, 0, 620, () => {
+      try { sessionStorage.setItem(KEY, JSON.stringify({ t: Date.now() })); } catch {}
+      if (useHistory) history.back(); else location.href = url.href;
+    });
+  }, true);
+})();

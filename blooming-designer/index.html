@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="description" content="개화하는 디자이너 이승연의 UI/UX, BX, Motion Graphic 포트폴리오.">
   <title>Bloom</title>
-  <script src="scroll-restoration-20261031.js"></script>
+  <script src="page-transition.js?v=1"></script><script src="scroll-restoration-20261031.js"></script>
   <script>document.documentElement.classList.add('has-motion');</script>
   <link rel="preload" href="assets/asta-sans-500-site.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/asta-sans-400-site.woff2" as="font" type="font/woff2" crossorigin>
@@ -60,7 +60,6 @@
 }
 </style>
 <style>
-.hero.is-phone-arc .collage .hero-title-blooming { display:flex; }
 .header .brand-refresh {
   display:block;
   position:absolute; left:max(2.5rem, (100% - 75rem)/2); top:50%;
@@ -112,9 +111,12 @@
       const rotation = overlay.querySelector('.bloom-flower-rotation');
       const petalGroups = Array.from(rotation.children);
       const reducedIntro = matchMedia('(prefers-reduced-motion: reduce)').matches;
-      const irisStart = reducedIntro ? 350 : 1560;
+      // Arriving back from a project page: skip the flower and only open the iris.
+      const skipFlower = document.documentElement.classList.contains('bt-enter');
+      if (skipFlower) flower.style.visibility = 'hidden';
+      const irisStart = skipFlower ? 0 : reducedIntro ? 350 : 1560;
       const irisDuration = reducedIntro ? 150 : 760;
-      const releaseAt = reducedIntro ? 420 : 1900;
+      const releaseAt = skipFlower ? 120 : reducedIntro ? 420 : 1900;
       const duration = irisStart + irisDuration;
       const controls = [[160,160],[123,160],[123,40],[160,40],[197,40],[197,160],[160,160]];
       const ease = p => 1 - Math.pow(1 - p, 3);
@@ -210,7 +212,7 @@
         frame = requestAnimationFrame(now => {
           started = now;
           performance.mark('bloom:onboarding:start');
-          setTimeout(finish, reducedIntro ? 650 : 2450);
+          setTimeout(finish, skipFlower ? irisDuration + 200 : reducedIntro ? 650 : 2450);
           render(now);
         });
       });
@@ -230,7 +232,7 @@
     <a href="#works" lang="en" data-english-only>Work</a>
   </nav></header>
   <main>
-    <section class="hero container" id="bloom" aria-label="BLOOMING">
+    <section class="hero container" id="bloom" aria-label="Blooming Designer">
       <div class="collage">
         <a class="tile tile-1" href="suit.html" aria-label="서체꼴 이야기 SUIT 프로젝트 보기"><img draggable="false" decoding="async" alt="검은 의자에 기대어 놓인 SUIT 타이포그래피 포스터" src="assets/thumb-suit-mockup-chair-800-d40d2c3f54.webp" srcset="assets/thumb-suit-mockup-chair-480-e06fd802b2.webp 480w, assets/thumb-suit-mockup-chair-800-d40d2c3f54.webp 800w, assets/thumb-suit-mockup-chair-1200-4b837b81b4.webp 1200w, assets/thumb-suit-mockup-chair-1600-130def2be2.webp 1600w, assets/suit-mockup-chair.webp 2560w" sizes="55vw" width="2560" height="1440" data-crisp-thumbnail></a>
         <a class="tile tile-2" href="lets-sync.html" aria-label="LET’S SYNC! 프로젝트 보기"><img draggable="false" decoding="async" alt="LET’S SYNC! 졸업 전시 브랜딩" src="assets/thumb-lets-sync-v3-800.webp" srcset="assets/thumb-lets-sync-v3-480.webp 480w, assets/thumb-lets-sync-v3-800.webp 800w, assets/thumb-lets-sync-v3-1200.webp 1200w, assets/thumb-lets-sync-v3-1920.webp 1920w, assets/thumb-lets-sync-v3-3000.webp 3000w, assets/thumb-lets-sync-v3-4500.webp 4500w" sizes="55vw" width="4500" height="3000" data-crisp-thumbnail></a>
@@ -241,6 +243,7 @@
         <a class="tile tile-7" href="tomorrow.html" aria-label="TOMORROW 프로젝트 상세"><img draggable="false" decoding="async" alt="숲 속에 놓인 TOMORROW 오브젝트" src="assets/thumb-tomorrow-800-da305d69bc.webp" srcset="assets/thumb-tomorrow-480-072bf06b40.webp 480w, assets/thumb-tomorrow-800-da305d69bc.webp 800w, assets/thumb-tomorrow-1200-8eb1ac151a.webp 1200w, assets/thumb-tomorrow-1600-708f5de773.webp 1600w, assets/tomorrow.webp 1920w" sizes="55vw" width="1920" height="1080" data-crisp-thumbnail></a>
         <a class="tile tile-8" href="send-a-gift.html" aria-label="SEND A GIFT project"><img draggable="false" decoding="async" alt="SEND A GIFT 캠페인의 옥외 광고 목업" src="assets/gift-display-800.webp" srcset="assets/gift-display-480.webp 480w, assets/gift-display-800.webp 800w, assets/gift-display-1200.webp 1200w, assets/gift-display-1920.webp 1920w, assets/gift-display-4500.webp 4500w" sizes="55vw" width="4500" height="3000" data-crisp-thumbnail></a>
         <h1 class="hero-title-blooming" aria-label="BLOOMING"><span aria-hidden="true" lang="en" data-english-only>B</span><span aria-hidden="true" lang="en" data-english-only>L</span><span aria-hidden="true" lang="en" data-english-only>O</span><span aria-hidden="true" lang="en" data-english-only>O</span><span aria-hidden="true" lang="en" data-english-only>M</span><span aria-hidden="true" lang="en" data-english-only>I</span><span aria-hidden="true" lang="en" data-english-only>N</span><span aria-hidden="true" lang="en" data-english-only>G</span></h1>
+        <h1 class="hero-title-mobile" aria-label="Blooming Designer"><span lang="en" data-english-only>Blooming</span><span lang="en" data-english-only>Designer</span></h1>
       </div>
     </section>
     <section class="about container" id="about" aria-labelledby="about-title">
