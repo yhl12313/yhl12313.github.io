@@ -89,6 +89,9 @@ const release=new IntersectionObserver(entries=>{
 const observer=new IntersectionObserver(entries=>{
  for(const {target:v,isIntersecting} of entries){
   if(isIntersecting)visible.add(v);else visible.delete(v);
+  if(v===film&&!wide.matches&&!isIntersecting&&!nativeFull()&&!root.classList.contains('film-open')){
+   stage.classList.remove('has-frame');
+  }
   if(v!==film||!wide.matches)playback(v,isIntersecting);
  }
 });
@@ -120,8 +123,11 @@ function update(now){
  }
  lastTime=progress===target?0:now;
  if(progress!==target)queue();
- if(progress<1&&!motion.matches)stage.classList.remove('has-frame');
- playback(film,progress===1&&inView);
+ // Start decoding during the last part of the zoom. Small scroll reversals
+ // should not switch back and forth between the poster and the video.
+ const ready=progress>=(active.has(film) ? .90 : .97);
+ if(!ready&&!motion.matches)stage.classList.remove('has-frame');
+ playback(film,ready&&inView);
 }
 function queue(){
  if(!queued){queued=true;requestAnimationFrame(update)}

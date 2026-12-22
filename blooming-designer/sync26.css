@@ -34,7 +34,11 @@ figure video{aspect-ratio:1;object-fit:contain;filter:contrast(1.07)}figcaption{
 .film-full{display:none}
 .story-stage>.film-poster,.story-stage>video{grid-area:1/1}
 .story-stage>.film-poster{position:relative;z-index:1;pointer-events:none;object-fit:contain}
-.story-stage.has-frame>.film-poster,html.film-open .film-poster{visibility:hidden}
+.story-stage.has-frame>.film-poster,html.film-open .film-poster{opacity:0}
+@media(prefers-reduced-motion:no-preference){
+ .story-stage>.film-poster{transition:opacity 320ms ease-in-out}
+ .story-stage.has-frame>.film-poster{transition-duration:620ms}
+}
 .story-stage>.film-full{z-index:2}
 .story-stage>video[controls]{position:relative;z-index:1}
 /* sub-2-mobile, 375 design units. Native text, shared desktop media. */
@@ -64,11 +68,9 @@ figure video{aspect-ratio:1;object-fit:contain;filter:contrast(1.07)}figcaption{
  .overview{margin:80em 0 0}
  h2{margin-bottom:calc(16em / 11)}
  .story{height:213.8671875em;background:#f8f8f8}
- .story-stage>.film-poster{width:100%;height:100%;padding-inline:11.093333%;background:#f8f8f8}
- .story .story-stage{grid-template:100% / 100%}
- .story-stage.has-frame{background:white}
- .story .story-stage{position:relative}
- .story video{width:100%;height:100%;object-fit:contain}
+ .story .story-stage{position:relative;grid-template:100% / 100%}
+ .story video,.story-stage>.film-poster{width:77.813333%;height:auto;aspect-ratio:16/9;object-fit:contain}
+ .story video:fullscreen{width:100%;height:100%}
  .film-full{display:grid;place-items:center;position:absolute;right:0;bottom:0;width:44px;height:44px;border:0;background:none;color:white;filter:drop-shadow(0 1px 2px #0009)}
  .story video[controls]+.film-full{display:none}
  .motifs{margin:32em 0 0;gap:20em 8em}
@@ -102,7 +104,6 @@ figure video{aspect-ratio:1;object-fit:contain;filter:contrast(1.07)}figcaption{
  .story{display:block;height:calc(720em + 100vh);background:none}
  .story-stage{position:sticky;top:max(0px,calc(50vh - 360em));height:auto;aspect-ratio:16/9;grid-template:100% / 100%;background:#fafafa}
  .story video,.story-stage>.film-poster{width:100%;height:100%;object-fit:contain;transform:scale(.75);transform-origin:center}
- .story-stage.has-frame>.film-poster{display:none}
 }
 @media(prefers-reduced-motion:reduce){.meta a:hover img,.meta a:focus-visible img{animation:none}}
 
