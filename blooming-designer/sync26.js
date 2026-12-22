@@ -25,22 +25,47 @@ function playback(v,on){
   v.controls=true;
  });
 }
-stage.querySelector('.film-full').addEventListener('click',async()=>{
+const fullButton=stage.querySelector('.film-full');
+const root=document.documentElement;
+let pendingFull=false;
+function nativeFull(){
+ return document.fullscreenElement||document.webkitFullscreenElement||film.webkitDisplayingFullscreen;
+}
+function closeViewer(){
+ pendingFull=false;
+ root.classList.remove('film-open');
+ fullButton.setAttribute('aria-label','영상 전체화면 보기');
+ film.controls=motion.matches;
+}
+function openViewer(){
+ if(!pendingFull||nativeFull())return;
+ pendingFull=false;
+ root.classList.add('film-open');
+ fullButton.setAttribute('aria-label','영상 전체화면 닫기');
+}
+fullButton.addEventListener('click',()=>{
+ if(root.classList.contains('film-open')){closeViewer();return}
  prepare(film);
+ pendingFull=true;
  film.controls=true;
  if(film.paused)film.play().catch(()=>{});
  try{
-  if(film.requestFullscreen)await film.requestFullscreen();
+  if(document.fullscreenEnabled&&film.requestFullscreen)film.requestFullscreen().catch(openViewer);
   else if(film.webkitEnterFullscreen)film.webkitEnterFullscreen();
   else if(film.webkitRequestFullscreen)film.webkitRequestFullscreen();
- }catch{ /* Keep native controls available if fullscreen is restricted. */ }
+  else openViewer();
+ }catch{openViewer()}
+ setTimeout(openViewer,450);
 });
 function restoreControls(){
- if(!document.fullscreenElement&&!document.webkitFullscreenElement)film.controls=motion.matches;
+ if(!nativeFull())closeViewer();
 }
 document.addEventListener('fullscreenchange',restoreControls);
 document.addEventListener('webkitfullscreenchange',restoreControls);
-film.addEventListener('webkitendfullscreen',restoreControls);
+film.addEventListener('webkitendfullscreen',closeViewer);
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&root.classList.contains('film-open'))closeViewer();
+});
 const warm=new IntersectionObserver(entries=>{
  for(const {target:v,isIntersecting} of entries)if(isIntersecting)prepare(v);
 },{rootMargin:'60% 0px'});
@@ -67,7 +92,7 @@ for(const v of videos){
 let queued=false,progress=null,lastTime=0;
 function update(now){
  queued=false;
- if(!wide.matches){
+ if(!wide.matches||root.classList.contains("film-open")){
   film.style.removeProperty('transform');
   progress=null;lastTime=0;
   playback(film,visible.has(film));return;

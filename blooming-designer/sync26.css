@@ -96,3 +96,10 @@ figure video{aspect-ratio:1;object-fit:contain;filter:contrast(1.07)}figcaption{
  .story video{width:100%;height:100%;object-fit:contain;transform:scale(.75);transform-origin:center}
 }
 @media(prefers-reduced-motion:reduce){.meta a:hover img,.meta a:focus-visible img{animation:none}}
+
+html.film-open,html.film-open body{overflow:hidden}
+html.film-open .story .story-stage{position:fixed;inset:0;width:100%;height:100%;background:#000;z-index:100;grid-template:100% / 100%}
+html.film-open .story video{width:100%;height:100%;transform:none!important;object-fit:contain}
+html.film-open .story .film-full{display:grid;top:env(safe-area-inset-top,0px);right:env(safe-area-inset-right,0px);color:white;background:#0006;border:none;width:44px;height:44px;place-items:center;position:absolute}
+html.film-open .film-full svg{display:none}
+html.film-open .film-full::before{content:"×";font:26px sans-serif}
