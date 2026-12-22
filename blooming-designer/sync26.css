@@ -48,8 +48,4 @@ main{overflow:hidden;overflow:clip}
 .story-stage{position:sticky;top:max(0px,calc(50vh - 377.5em));height:755em;background:#fafafa}
 .story video{width:calc(960em + 320em * var(--story-progress,0))}
 }
-/* Key visual: grayscale glyph board; a tile gains its colour on hover and keeps it once clicked */
-.key-board{position:relative;width:1200em;height:638em}.key .key-board>img{width:100%;height:100%;filter:grayscale(1)}
-.key-tile{position:absolute;padding:0;border:0;border-radius:7%;background-color:transparent;background-repeat:no-repeat;cursor:pointer;opacity:0;transition:opacity .35s ease;-webkit-tap-highlight-color:transparent}
-.key-tile:hover,.key-tile:focus-visible,.key-tile[aria-pressed="true"]{opacity:1}.key-tile:focus-visible{outline:2px solid #fc00a0;outline-offset:2px}
-@media(prefers-reduced-motion:reduce){.meta a:hover img,.meta a:focus-visible img{animation:none}.key-tile{transition:none}}
+@media(prefers-reduced-motion:reduce){.meta a:hover img,.meta a:focus-visible img{animation:none}}
