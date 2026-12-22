@@ -4,6 +4,15 @@ const wide=matchMedia('(min-width:768px)');
 const videos=document.querySelectorAll('main video');
 const story=document.querySelector('.story'),stage=story.querySelector('.story-stage'),film=stage.querySelector('video');
 const visible=new Set(),active=new Set(),positions=new WeakMap();
+const poster=stage.querySelector('.film-poster');
+function revealFilm(){
+ if(!film.paused&&film.readyState>=2)stage.classList.add('has-frame');
+}
+film.addEventListener('playing',()=>{
+ if(film.requestVideoFrameCallback)film.requestVideoFrameCallback(revealFilm);
+ else requestAnimationFrame(revealFilm);
+});
+film.addEventListener('emptied',()=>stage.classList.remove('has-frame'));
 function prepare(v){
  if(v.hasAttribute('src')||v.dataset.done)return;
  v.muted=true;
@@ -93,7 +102,7 @@ let queued=false,progress=null,lastTime=0;
 function update(now){
  queued=false;
  if(!wide.matches||root.classList.contains("film-open")){
-  film.style.removeProperty('transform');
+  film.style.removeProperty('transform');poster.style.removeProperty('transform');
   progress=null;lastTime=0;
   playback(film,visible.has(film));return;
  }
@@ -107,11 +116,12 @@ function update(now){
   if(progress===null||!inView||motion.matches)progress=target;
   else progress+=(target-progress)*(1-Math.exp(-dt/50));
   if(Math.abs(target-progress)<.0005)progress=target;
-  film.style.transform='scale('+(.75+.25*progress)+')';
+  poster.style.transform=film.style.transform='scale('+(.75+.25*progress)+')';
  }
  lastTime=progress===target?0:now;
  if(progress!==target)queue();
- playback(film,progress>=.98&&inView);
+ if(progress<1&&!motion.matches)stage.classList.remove('has-frame');
+ playback(film,progress===1&&inView);
 }
 function queue(){
  if(!queued){queued=true;requestAnimationFrame(update)}
