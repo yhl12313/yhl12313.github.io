@@ -196,6 +196,10 @@
           draw(start);
         }
         setInterval(replay, 20000);
+        // Back from a project page: play the logo once as the iris opens
+        // (fresh load skips the flower; a back/forward-cache restore fires pageshow).
+        if (skipFlower) window.bloomOnboardingReady.then(replay);
+        addEventListener('pageshow', event => { if (event.persisted) replay(); });
       }, {once:true});
       const render = now => {
         if (complete) return;
