@@ -28,7 +28,9 @@
 /* Content spacing from the 404px Figma mobile frame. */
 @media (width < 600px) and (orientation: portrait) {
   .about { gap: 32px; }
-  .identity ul { gap: 16px; }
+  #about .identity { min-height:0; }
+  #about .identity ul { gap:16px; font-size:10px; line-height:7px; }
+  #about .identity li { text-box-trim:none; }
   .portraits { margin-top: 32px; }
   .about-right { gap: 64px; }
   .introduction { gap: 16px; }
@@ -49,9 +51,9 @@
 }
 /* mobile: 13px type, 101px label column including the gutter. */
 @media (max-width:1024px), (max-width:1366px) and (orientation:portrait), (horizontal-viewport-segments:2), (vertical-viewport-segments:2) {
-  #about .resume { font-size:min(13px,3.8cqw); line-height:.69230769; row-gap:1.53846154em !important; }
+  #about .resume { font-size:min(13px,3.8cqw); line-height:9px; row-gap:28px !important; }
   #about .resume > div { grid-template-columns:6.230769em minmax(0,1fr); gap:1.538462em; }
-  #about .resume dd { row-gap:1.230769em !important; }
+  #about .resume dd { row-gap:20px !important; }
   #about .resume dd p { display:block; }
   #about .resume time, #about .resume-and { display:none; }
   #about .resume-next { display:block; margin-top:.60769231em; }
