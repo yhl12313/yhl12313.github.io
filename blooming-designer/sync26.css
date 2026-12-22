@@ -21,7 +21,7 @@ h2{font-size:14em;line-height:1.2143;font-weight:500;color:#fc00a0;letter-spacin
 .motifs{margin:60em 0 0 auto;width:794em;display:grid;grid-template-columns:repeat(2,1fr);gap:60em 21em}
 figure video{aspect-ratio:1;border-radius:16em;object-fit:cover}figcaption{margin-top:1.143em;color:#bbb;word-spacing:-.42em}
 .key{height:718em}.key img{width:1200em;height:638em}.key+video{margin-top:120em;aspect-ratio:2560/874}
-.web .row{width:1192em;margin-bottom:240em}.web .row+.row{width:1171em;margin-bottom:200em}.web .window{width:775em;border-radius:12em}
+.web .row{width:1192em;margin-bottom:240em}.web .row+.row{width:1171em;margin-bottom:200em}.row .window{width:775em;border-radius:12em}
 .web .copy{width:237em}.web .row+.row .copy{width:276em}.web .row+.row p+p{max-width:26.3em}
 .apps>*+*{margin-top:20em}.apps>img{aspect-ratio:4/3;border-radius:16em}.apps{margin-bottom:80em}
 .pair>div{width:49.16667%;aspect-ratio:590/620;border-radius:16em;background:#222;display:grid;place-items:center;position:relative}
@@ -32,7 +32,7 @@ figure video{aspect-ratio:1;border-radius:16em;object-fit:cover}figcaption{margi
 @media(max-width:767px){
 section{margin-inline:20px}.intro{height:auto;padding-top:20px}h1{font-size:18px;margin-bottom:16px}.row{display:grid;gap:16px}
 main section .copy,.web .row+.row .copy,.web .row,.web .row+.row,.web .window,.motifs,.meta{width:100%}
-.copy p,.meta>*{font-size:14px}.copy p+p,.intro p+p{font-size:12px;margin-top:12px}.web .row+.row p+p{max-width:none}.intro br{display:none}.intro .meta{grid-template-columns:1fr 90px;row-gap:16px}
+.copy p,.meta>*{font-size:14px}.copy p{word-break:keep-all;overflow-wrap:anywhere}.copy p+p,.intro p+p{font-size:12px;margin-top:12px}.web .row+.row p+p{max-width:none}.intro br{display:none}.intro .meta{grid-template-columns:1fr 90px;row-gap:16px}
 .start,.identity,.web,.apps,.story,.key,.key+video,.overview{margin:36px 0 0}.start,.identity,.web,.apps{margin-inline:20px}.stage{height:auto;aspect-ratio:5/3}.stage .window{width:80%}.start>video,.web>video,.apps>*+*{margin-top:8px}
 h2{font-size:12px;margin-bottom:16px}.motifs{margin-top:16px;gap:20px 8px}figcaption{font-size:12px;margin-top:8px}.web .row,.web .row+.row,.apps{margin-bottom:36px}.project-header{left:20px}.back-to-top{right:20px}
 }
