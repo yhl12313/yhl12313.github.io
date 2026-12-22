@@ -1,0 +1,33 @@
+/* One Back button for every project page, matching the SUIT page at every width.
+   SUIT reference: Asta Sans 400, line-height 1.6, letter-spacing -0.01em
+   - up to 767px: 13px, header padding 16px 20px, 44px touch height
+   - 768-1024px: 12px, header padding 16px 20px, 44px touch height
+   - 1025px and up: 12px -> 18px (0.9375vw, 18px at 1920), header padding 1.5625vw 3.125vw, 24px height
+   Colour, blend mode and z-index stay with each page (back-tone.js handles contrast). */
+@font-face{font-family:'Bloom Back Asta';src:url('assets/asta-sans-400-site.woff2') format('woff2');font-weight:400;font-style:normal;font-display:swap}
+
+html:root:root:root:root body header:has(> a[href^="index.html"]){
+  position:fixed!important;top:0!important;left:0!important;right:auto!important;bottom:auto!important;
+  width:auto!important;height:auto!important;min-height:0!important;margin:0!important;
+  display:block!important;transform:none!important;
+  padding:16px 20px!important;
+  font-family:'Bloom Back Asta','Asta Sans',sans-serif!important;font-size:12px!important;font-weight:400!important;
+  line-height:1.6!important;letter-spacing:-.01em!important;
+}
+html:root:root:root:root body header:has(> a[href^="index.html"]) > a[href^="index.html"]{
+  position:static!important;display:inline-flex!important;align-items:center!important;
+  min-height:44px!important;height:auto!important;width:auto!important;margin:0!important;padding:0!important;
+  font-family:'Bloom Back Asta','Asta Sans',sans-serif!important;font-size:12px!important;font-weight:400!important;
+  line-height:1.6!important;letter-spacing:-.01em!important;text-transform:none!important;text-decoration:none!important;
+}
+@media (max-width:767px){
+  html:root:root:root:root body header:has(> a[href^="index.html"]),
+  html:root:root:root:root body header:has(> a[href^="index.html"]) > a[href^="index.html"]{font-size:13px!important}
+}
+@media (min-width:1025px){
+  html:root:root:root:root body header:has(> a[href^="index.html"]){padding:1.5625vw 3.125vw!important}
+  html:root:root:root:root body header:has(> a[href^="index.html"]),
+  html:root:root:root:root body header:has(> a[href^="index.html"]) > a[href^="index.html"]{
+    font-size:clamp(12px,.9375vw,18px)!important;font-size:round(clamp(12px,.9375vw,18px),1px)!important}
+  html:root:root:root:root body header:has(> a[href^="index.html"]) > a[href^="index.html"]{min-height:24px!important}
+}

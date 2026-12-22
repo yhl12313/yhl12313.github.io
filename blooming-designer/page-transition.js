@@ -8,11 +8,18 @@
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   const NS = 'http://www.w3.org/2000/svg';
   let arriving = false;
+  // The iris opens where the previous page was tapped or clicked, so the circle continues
+  // from the same point. Coordinates are stored as viewport fractions.
+  let origin = null;
+  const originFrom = flag => (flag && Number.isFinite(flag.fx) && Number.isFinite(flag.fy))
+    ? { x: Math.min(1, Math.max(0, flag.fx)) * innerWidth, y: Math.min(1, Math.max(0, flag.fy)) * innerHeight } : null;
   try {
     const flag = JSON.parse(sessionStorage.getItem(KEY));
     sessionStorage.removeItem(KEY);
     arriving = !!flag && Date.now() - flag.t < 10000;
+    if (arriving) origin = originFrom(flag);
   } catch {}
+  if (arriving && origin) window.bloomTransitionOrigin = { x: origin.x, y: origin.y };
 
   const style = document.createElement('style');
   style.textContent =
@@ -56,8 +63,8 @@
 
   const fullRadius = (x, y) => Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)) + 2;
 
-  function open(existing) {
-    const cx = innerWidth / 2, cy = innerHeight / 2;
+  function open(existing, at) {
+    const cx = at ? at.x : innerWidth / 2, cy = at ? at.y : innerHeight / 2;
     const c = existing || makeCurtain(0, cx, cy);
     if (existing) { c.circle.setAttribute('cx', cx); c.circle.setAttribute('cy', cy); c.circle.setAttribute('r', 0); }
     c.box.classList.remove('is-closing');
@@ -72,8 +79,9 @@
         requestAnimationFrame(() => root.classList.remove('bt-enter'));
         return;
       }
-      const c = makeCurtain(0, innerWidth / 2, innerHeight / 2);
-      requestAnimationFrame(() => requestAnimationFrame(() => open(c)));
+      const at = origin || { x: innerWidth / 2, y: innerHeight / 2 };
+      const c = makeCurtain(0, at.x, at.y);
+      requestAnimationFrame(() => requestAnimationFrame(() => open(c, at)));
     };
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once: true });
     else start();
@@ -83,9 +91,10 @@
   // Back/forward cache: a page restored with the closed curtain still on screen opens it again.
   addEventListener('pageshow', event => {
     if (!event.persisted) return;
-    try { sessionStorage.removeItem(KEY); } catch {}
+    let at = null;
+    try { at = originFrom(JSON.parse(sessionStorage.getItem(KEY))); sessionStorage.removeItem(KEY); } catch {}
     root.classList.remove('bt-enter');
-    if (leaving) { const c = leaving; leaving = null; open(c); }
+    if (leaving) { const c = leaving; leaving = null; open(c, at); }
   });
 
   const homePath = new URL('index.html', location.href).pathname;
@@ -169,7 +178,7 @@
     leaving = makeCurtain(r, x, y);
     leaving.box.classList.add('is-closing');
     animate(leaving.circle, r, 0, 620, () => {
-      try { sessionStorage.setItem(KEY, JSON.stringify({ t: Date.now() })); } catch {}
+      try { sessionStorage.setItem(KEY, JSON.stringify({ t: Date.now(), fx: x / innerWidth, fy: y / innerHeight })); } catch {}
       if (useHistory) history.back(); else location.href = target;
     });
   }, true);

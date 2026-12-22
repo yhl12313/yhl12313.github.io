@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="description" content="개화하는 디자이너 이승연의 UI/UX, BX, Motion Graphic 포트폴리오.">
   <title>Bloom</title>
-  <script src="page-transition.js?v=3"></script><script src="scroll-restoration-20261031.js"></script>
+  <script src="page-transition.js?v=4"></script><script src="scroll-restoration-20261031.js"></script>
   <script>document.documentElement.classList.add('has-motion');</script>
   <link rel="preload" href="assets/asta-sans-500-site.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/asta-sans-400-site.woff2" as="font" type="font/woff2" crossorigin>
@@ -121,10 +121,16 @@
       const controls = [[160,160],[123,160],[123,40],[160,40],[197,40],[197,160],[160,160]];
       const ease = p => 1 - Math.pow(1 - p, 3);
       let radius = 0, frame, started, complete = false, released = false;
+      // Returning from a project page: open from the point where Back was tapped.
+      const origin = skipFlower && window.bloomTransitionOrigin;
       const fitAperture = () => {
         const width = overlay.clientWidth, height = overlay.clientHeight;
         curtain.setAttribute('viewBox', '0 0 ' + width + ' ' + height);
-        radius = Math.hypot(width, height) / 2 + 2;
+        if (origin) {
+          aperture.setAttribute('cx', origin.x);
+          aperture.setAttribute('cy', origin.y);
+          radius = Math.hypot(Math.max(origin.x, width - origin.x), Math.max(origin.y, height - origin.y)) + 2;
+        } else radius = Math.hypot(width, height) / 2 + 2;
       };
       const release = () => {
         if (released) return;
