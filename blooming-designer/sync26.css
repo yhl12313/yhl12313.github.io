@@ -29,12 +29,44 @@ figure video{aspect-ratio:1;border-radius:16em;object-fit:cover}figcaption{margi
 .pair>.staff,.pair>.post{aspect-ratio:1}.staff img{width:147.3%;left:-23.65%;top:-5.24%}.pair>.post{display:flex;gap:4.1%;padding-left:11.32%;border-radius:8em}.post img{width:42.36%;box-shadow:2em 2em 10em #0001}
 .project-header,.back-to-top{position:fixed;z-index:10;mix-blend-mode:difference;color:white}.project-header{left:3.125vw;top:20px;font-size:max(14px,1.09375vw);letter-spacing:-.04em}
 .back-to-top{right:3.125vw;bottom:24px;width:44px;height:44px;border:1px solid;border-radius:50%;background:none;opacity:0;pointer-events:none;cursor:pointer}.back-to-top.is-visible{opacity:1;pointer-events:auto}.top-arrow{width:18px}
+/* sub-2-mobile, 375 design units. Native text, shared desktop media. */
 @media(max-width:767px){
-section{margin-inline:20px}.intro{height:auto;padding-top:20px}h1{font-size:18px;margin-bottom:16px}.row{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
-main section .copy.copy,.web .row+.row .copy,.web .row,.web .row+.row,.web .window,.motifs,.meta{width:100%}
-.copy p,.meta>*{font-size:14px}.copy p{word-break:keep-all;overflow-wrap:anywhere}.copy p+p,.intro p+p{font-size:12px;margin-top:12px}.web .row+.row p+p{max-width:none}.intro br{display:none}.intro .meta{grid-template-columns:1fr 90px;row-gap:16px}
-.start,.identity,.web,.apps,.story,.key,.key+video,.overview{margin:36px 0 0}.start,.identity,.web,.apps{margin-inline:20px}.stage{height:auto;aspect-ratio:5/3}.stage .window{width:80%}.start>video,.web>video,.apps>*+*{margin-top:8px}
-h2{font-size:12px;margin-bottom:16px}.motifs{margin-top:16px;gap:20px 8px}figcaption{font-size:12px;margin-top:8px}.web .row,.web .row+.row,.apps{margin-bottom:36px}.project-header{left:20px}.back-to-top{right:20px}
+ main{font-size:calc(100vw / 375);font-size:calc(100cqw / 375)}
+ section{margin-inline:20em}
+ .project-header{left:5.3333%;top:4.26667vw;font-size:2.93333vw;line-height:1.6;letter-spacing:-.02em}
+ .hero{height:210.9375em}
+ .intro{height:auto;padding-top:32em}
+ h1{font-size:16em;line-height:1.375;margin-bottom:1em}
+ .row{display:flex;flex-direction:column;gap:32em}
+ .intro .copy,.overview .copy,.identity .copy,.web .copy,.web .row+.row .copy,.web .row,.web .row+.row,.row .window,.motifs,.meta{width:100%}
+ .copy p,figcaption,.meta>*{font-size:13em;line-height:calc(21 / 13)}
+ .copy p+p,.intro p+p,.web .row+.row p+p,h2,.meta small{font-size:11em;letter-spacing:-.02em;line-height:calc(18 / 11);max-width:none}
+ .copy p+p,.intro p+p{margin-top:calc(8em / 11)}
+ .copy span{display:block;white-space:nowrap}
+ .copy br{display:none}
+ .meta{grid-template-columns:1fr 82em;row-gap:8em}
+ .meta small{font-size:calc(11em / 13);margin:0}
+ .meta small:nth-child(2){margin-top:calc(8em / 11)}
+ .meta a{padding-top:calc(1em - 1px)}
+ .meta img{width:calc(11em / 13);margin-top:calc(5em / 13)}
+ .start,.identity,.web,.apps,.story,.key,.web .stage{margin-top:80em}
+ .stage{height:201em}.stage .window{width:80%;border-radius:3em}
+ .window video{margin-top:0}
+ .stage,.row .window,.start>video,.web>video,.pair>div,.pair>.post,.apps>img,figure video{border-radius:4em}
+ .start>video,.web>video,.apps>*+*{margin-top:8em}
+ .overview{margin:80em 0 0}
+ h2{margin-bottom:calc(16em / 11)}
+ .story{height:221.19em}.story video{width:335em}
+ .motifs{margin-top:32em;gap:20em 8em}
+ figure video{outline:1px solid #eee;outline-offset:-1px}
+ figcaption{margin-top:calc(8em / 13);word-spacing:calc(-5em / 13)}
+ .key{height:210.3054em}.key img{width:351.5625em;height:186.868em}
+ .key+video{margin-top:32em}
+ .web .row,.web .row+.row{margin-bottom:0}
+ .web .row+.row{margin-top:64em;flex-direction:column-reverse}
+ .apps h2{margin-bottom:calc(20em / 11)}
+ .pair>div{width:163.5em}.feed video{border-radius:2.75em}
+ .apps{margin-bottom:32em}
 }
 @media(prefers-reduced-motion:no-preference){.waiting{opacity:0;transform:translateY(18px)}.revealed{transition:opacity .5s ease,transform .5s cubic-bezier(.22,1,.36,1)}}
 /* Browser windows: fill the toolbar artwork's sub-pixel transparent edge so the stage/page never shows through */

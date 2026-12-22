@@ -28,11 +28,11 @@ for(const v of videos)release.observe(v);
 for(const v of videos)if(v.dataset.once!==undefined)v.addEventListener('ended',()=>{v.dataset.done='1';v.pause()});
 const playback=new IntersectionObserver(entries=>entries.forEach(({target:v,isIntersecting,intersectionRatio})=>{
  if(v===storyVideo&&wide.matches&&!motion.matches)return;
- if(!isIntersecting||intersectionRatio<.12||motion.matches){active.delete(v);v.pause();return}
+ if(!isIntersecting||(wide.matches&&intersectionRatio<.12)||motion.matches){active.delete(v);v.pause();return}
  active.add(v);play(v);
 }),{threshold:[0,.12]});
 function observe(){playback.disconnect();videos.forEach(v=>{if(motion.matches){v.pause();v.controls=true;v.src=v.dataset.src}else{v.controls=false;playback.observe(v)}})}
-observe();motion.addEventListener('change',observe);
+observe();wide.addEventListener("change",observe);motion.addEventListener('change',observe);
 const timers=new Map();
 const reveal=new IntersectionObserver(entries=>entries.forEach(({target:p,isIntersecting})=>{
  clearTimeout(timers.get(p));
@@ -49,7 +49,7 @@ const wide=matchMedia('(min-width:768px)'),motion=matchMedia('(prefers-reduced-m
 let queued=false,playing=false;
 function update(){
  queued=false;
- if(!wide.matches){story.style.removeProperty('--story-progress');return}
+ if(!wide.matches){playing=false;story.style.removeProperty('--story-progress');return}
  const r=story.getBoundingClientRect(),pin=parseFloat(getComputedStyle(stage).top)||0,travel=Math.max(1,story.offsetHeight-stage.offsetHeight);
  const p=motion.matches?1:Math.max(0,Math.min(1,(pin-r.top)/travel*2));
  story.style.setProperty('--story-progress',p.toFixed(4));
