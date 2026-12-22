@@ -47,18 +47,17 @@ for(const v of videos){
  if(v.dataset.once!==undefined)v.addEventListener('ended',()=>{v.dataset.done='1';active.delete(v)});
  warm.observe(v);release.observe(v);observer.observe(v);
 }
-let queued=false,scale='';
+let queued=false,lastProgress='';
 function update(){
  queued=false;
  if(!wide.matches){
-  stage.style.removeProperty('--film-scale');scale='';
+  stage.style.removeProperty('--progress');lastProgress='';
   playback(film,visible.has(film));return;
  }
- const rect=story.getBoundingClientRect(),h=stage.clientHeight,w=stage.clientWidth;
- const start=.75*Math.min(w,h*16/9)/Math.max(w,h*16/9);
+ const rect=story.getBoundingClientRect(),h=stage.clientHeight;
  const progress=motion.matches?1:Math.min(1,Math.max(0,-2*rect.top/h));
- const next=(start+(1-start)*progress).toFixed(6);
- if(scale!==next){stage.style.setProperty('--film-scale',next);scale=next}
+ const next=progress.toFixed(6);
+ if(lastProgress!==next){stage.style.setProperty('--progress',next);lastProgress=next}
  playback(film,progress===1&&rect.bottom>0);
 }
 function queue(){
