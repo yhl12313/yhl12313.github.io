@@ -58,7 +58,9 @@
 }
 </style>
 <style>
+.hero.is-phone-arc .collage .hero-title-blooming { display:flex; }
 .header .brand-refresh {
+  display:none;
   position:absolute; left:max(2.5rem, (100% - 75rem)/2); top:50%;
   transform:translateY(-50%); width:1rem; aspect-ratio:1;
   padding:0; border:0; background:transparent; cursor:pointer;
@@ -72,7 +74,7 @@
 @media (max-width:1024px), (max-width:1366px) and (orientation:portrait), (horizontal-viewport-segments:2), (vertical-viewport-segments:2) {
   body .header { display:block; height:54px; pointer-events:none; }
   .header nav { display:none; }
-  .header .brand-refresh { left:var(--gutter-left,20px); width:16px; pointer-events:auto; }
+  .header .brand-refresh { display:block; left:var(--gutter-left,20px); width:16px; pointer-events:auto; }
 }
 </style>
 </head>
@@ -169,7 +171,7 @@
         const petals = Array.from(rotor.children);
         const preference = matchMedia('(prefers-reduced-motion: reduce)');
         function replay() {
-          if (document.hidden || preference.matches || reducedIntro) return;
+          if (document.hidden || preference.matches || reducedIntro || !logo.offsetWidth) return;
           const start = performance.now();
           function draw(now) {
             const elapsed = now - start;
@@ -226,7 +228,7 @@
     <a href="#works" lang="en" data-english-only>Work</a>
   </nav></header>
   <main>
-    <section class="hero container" id="bloom" aria-label="Blooming Designer">
+    <section class="hero container" id="bloom" aria-label="BLOOMING">
       <div class="collage">
         <a class="tile tile-1" href="suit.html" aria-label="서체꼴 이야기 SUIT 프로젝트 보기"><img draggable="false" decoding="async" alt="검은 의자에 기대어 놓인 SUIT 타이포그래피 포스터" src="assets/thumb-suit-mockup-chair-800-d40d2c3f54.webp" srcset="assets/thumb-suit-mockup-chair-480-e06fd802b2.webp 480w, assets/thumb-suit-mockup-chair-800-d40d2c3f54.webp 800w, assets/thumb-suit-mockup-chair-1200-4b837b81b4.webp 1200w, assets/thumb-suit-mockup-chair-1600-130def2be2.webp 1600w, assets/suit-mockup-chair.webp 2560w" sizes="55vw" width="2560" height="1440" data-crisp-thumbnail></a>
         <a class="tile tile-2" href="lets-sync.html" aria-label="LET’S SYNC! 프로젝트 보기"><img draggable="false" decoding="async" alt="LET’S SYNC! 졸업 전시 브랜딩" src="assets/thumb-lets-sync-v3-800.webp" srcset="assets/thumb-lets-sync-v3-480.webp 480w, assets/thumb-lets-sync-v3-800.webp 800w, assets/thumb-lets-sync-v3-1200.webp 1200w, assets/thumb-lets-sync-v3-1920.webp 1920w, assets/thumb-lets-sync-v3-3000.webp 3000w, assets/thumb-lets-sync-v3-4500.webp 4500w" sizes="55vw" width="4500" height="3000" data-crisp-thumbnail></a>
@@ -237,7 +239,6 @@
         <a class="tile tile-7" href="tomorrow.html" aria-label="TOMORROW 프로젝트 상세"><img draggable="false" decoding="async" alt="숲 속에 놓인 TOMORROW 오브젝트" src="assets/thumb-tomorrow-800-da305d69bc.webp" srcset="assets/thumb-tomorrow-480-072bf06b40.webp 480w, assets/thumb-tomorrow-800-da305d69bc.webp 800w, assets/thumb-tomorrow-1200-8eb1ac151a.webp 1200w, assets/thumb-tomorrow-1600-708f5de773.webp 1600w, assets/tomorrow.webp 1920w" sizes="55vw" width="1920" height="1080" data-crisp-thumbnail></a>
         <a class="tile tile-8" href="send-a-gift.html" aria-label="SEND A GIFT project"><img draggable="false" decoding="async" alt="SEND A GIFT 캠페인의 옥외 광고 목업" src="assets/gift-display-800.webp" srcset="assets/gift-display-480.webp 480w, assets/gift-display-800.webp 800w, assets/gift-display-1200.webp 1200w, assets/gift-display-1920.webp 1920w, assets/gift-display-4500.webp 4500w" sizes="55vw" width="4500" height="3000" data-crisp-thumbnail></a>
         <h1 class="hero-title-blooming" aria-label="BLOOMING"><span aria-hidden="true" lang="en" data-english-only>B</span><span aria-hidden="true" lang="en" data-english-only>L</span><span aria-hidden="true" lang="en" data-english-only>O</span><span aria-hidden="true" lang="en" data-english-only>O</span><span aria-hidden="true" lang="en" data-english-only>M</span><span aria-hidden="true" lang="en" data-english-only>I</span><span aria-hidden="true" lang="en" data-english-only>N</span><span aria-hidden="true" lang="en" data-english-only>G</span></h1>
-        <h1 class="hero-title-mobile" aria-label="Blooming Designer"><span lang="en" data-english-only>Blooming</span><span lang="en" data-english-only>Designer</span></h1>
       </div>
     </section>
     <section class="about container" id="about" aria-labelledby="about-title">
