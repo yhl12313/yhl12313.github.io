@@ -100,11 +100,14 @@
     let restoring = false;
     try { restoring = !!saved && saved.restore === true; } catch {}
     if (restoring) {
-      try { sessionStorage.setItem(RETURN_KEY, JSON.stringify({ y: saved.y })); } catch {}
+      try { if (Number.isFinite(+saved.y)) sessionStorage.setItem(RETURN_KEY, JSON.stringify({ y: saved.y })); else sessionStorage.removeItem(RETURN_KEY); } catch {}
       if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
       if (location.hash) history.replaceState(history.state, '', location.pathname + location.search);
-      const y = Math.max(0, +saved.y || 0);
-      const go = () => scrollTo({ left: 0, top: y, behavior: 'instant' });
+      const anchorY = () => {
+        const el = saved.anchor && document.getElementById(saved.anchor);
+        return el ? el.getBoundingClientRect().top + scrollY : 0;
+      };
+      const go = () => scrollTo({ left: 0, top: Number.isFinite(+saved.y) ? Math.max(0, +saved.y) : anchorY(), behavior: 'instant' });
       let stop = false;
       const cancel = () => { stop = true; };
       ['wheel', 'touchstart', 'pointerdown', 'keydown'].forEach(t => addEventListener(t, cancel, { once: true, passive: true }));
@@ -112,6 +115,12 @@
       if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go, { once: true }); else go();
       addEventListener('load', () => settle(6), { once: true });
     }
+    // Old links and browser autocomplete can still open "index.html#project-*". Opening the site
+    // should start at the top with the plain home address, so drop both.
+    const cleanPath = location.pathname.replace(/index\.html$/, '');
+    const oldAnchor = /^#project-/.test(location.hash) ? location.hash.slice(1) : '';
+    if (oldAnchor && 'scrollRestoration' in history) history.scrollRestoration = 'manual';
+    if (oldAnchor || cleanPath !== location.pathname) history.replaceState(history.state, '', cleanPath + location.search + (oldAnchor ? '' : location.hash));
     addEventListener('pageshow', event => {
       if (!event.persisted) return;
       const s = readReturn();
@@ -145,10 +154,12 @@
     let target = url.href;
     if (isHome(url.pathname)) {
       const saved = readReturn();
-      if (saved && Number.isFinite(+saved.y)) {
-        try { sessionStorage.setItem(RETURN_KEY, JSON.stringify({ y: +saved.y, restore: true })); } catch {}
-        target = url.origin + url.pathname + url.search;
-      }
+      const anchor = /^#project-/.test(url.hash) ? url.hash.slice(1) : '';
+      try {
+        if (saved && Number.isFinite(+saved.y)) sessionStorage.setItem(RETURN_KEY, JSON.stringify({ y: +saved.y, restore: true }));
+        else sessionStorage.setItem(RETURN_KEY, JSON.stringify({ anchor, restore: true }));
+      } catch {}
+      target = url.origin + url.pathname.replace(/index\.html$/, '') + url.search;
       if (document.referrer) {
         try { const ref = new URL(document.referrer); useHistory = ref.origin === location.origin && isHome(ref.pathname) && history.length > 1; } catch {}
       }
