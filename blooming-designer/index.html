@@ -60,7 +60,7 @@
 <style>
 .header .brand-refresh {
   position:absolute; left:max(2.5rem, (100% - 75rem)/2); top:50%;
-  transform:translateY(-50%); width:1.875rem; aspect-ratio:1;
+  transform:translateY(-50%); width:1rem; aspect-ratio:1;
   padding:0; border:0; background:transparent; cursor:pointer;
 }
 .brand-refresh::before { content:""; position:absolute; inset:50% auto auto 50%; transform:translate(-50%,-50%); width:44px; height:44px; }
@@ -72,7 +72,7 @@
 @media (max-width:1024px), (max-width:1366px) and (orientation:portrait), (horizontal-viewport-segments:2), (vertical-viewport-segments:2) {
   body .header { display:block; height:54px; pointer-events:none; }
   .header nav { display:none; }
-  .header .brand-refresh { left:var(--gutter-left,20px); width:26px; pointer-events:auto; }
+  .header .brand-refresh { left:var(--gutter-left,20px); width:16px; pointer-events:auto; }
 }
 </style>
 </head>
