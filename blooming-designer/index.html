@@ -62,7 +62,7 @@
 <style>
 .hero.is-phone-arc .collage .hero-title-blooming { display:flex; }
 .header .brand-refresh {
-  display:none;
+  display:block;
   position:absolute; left:max(2.5rem, (100% - 75rem)/2); top:50%;
   transform:translateY(-50%); width:1rem; aspect-ratio:1;
   padding:0; border:0; background:transparent; cursor:pointer;
@@ -76,7 +76,7 @@
 @media (max-width:1024px), (max-width:1366px) and (orientation:portrait), (horizontal-viewport-segments:2), (vertical-viewport-segments:2) {
   body .header { display:block; height:54px; pointer-events:none; }
   .header nav { display:none; }
-  .header .brand-refresh { display:block; left:var(--gutter-left,20px); width:16px; pointer-events:auto; }
+  .header .brand-refresh { display:none; }
 }
 </style>
 </head>
