@@ -54,11 +54,12 @@ function update(){
   stage.style.removeProperty('--progress');lastProgress='';
   playback(film,visible.has(film));return;
  }
- const rect=story.getBoundingClientRect(),h=stage.clientHeight;
- const progress=motion.matches?1:Math.min(1,Math.max(0,-2*rect.top/h));
+ const rect=story.getBoundingClientRect(), frame=stage.getBoundingClientRect();
+ const pin=Math.max(0,(innerHeight-frame.height)/2),travel=Math.max(1,rect.height-frame.height);
+ const progress=motion.matches?1:Math.min(1,Math.max(0,2*(pin-rect.top)/travel));
  const next=progress.toFixed(6);
  if(lastProgress!==next){stage.style.setProperty('--progress',next);lastProgress=next}
- playback(film,progress===1&&rect.bottom>0);
+ playback(film,progress>=.98&&frame.bottom>0&&frame.top<innerHeight);
 }
 function queue(){
  if(!queued){queued=true;requestAnimationFrame(update)}
