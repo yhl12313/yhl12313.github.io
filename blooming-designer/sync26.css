@@ -18,7 +18,7 @@ a{color:inherit;text-decoration:none}.meta a{grid-column:1/-1;border-top:1px sol
 h2{font-size:14em;line-height:1.2143;font-weight:500;color:#fc00a0;letter-spacing:-.02em;margin-bottom:2.2857em}
 .story,.key{background:#fafafa;display:grid;place-items:center}.story{height:755em;margin-top:200em}.story video{width:960em}
 .identity,.web,.apps{margin-top:240em}.identity .copy{width:340em}
-.motifs{margin:60em 0 0 auto;width:794em;display:grid;grid-template-columns:repeat(2,1fr);gap:60em 21em}
+.motifs{margin:59em 0 0 auto;width:794em;display:grid;grid-template-columns:repeat(2,1fr);gap:59em 21em}
 figure video{aspect-ratio:1;border-radius:16em;object-fit:cover}figcaption{margin-top:1.143em;color:#bbb;word-spacing:-.42em}
 .key{height:718em}.key img{width:1200em;height:638em}.key+video{margin-top:120em;aspect-ratio:2560/874}
 .web .row{width:1192em;margin-bottom:240em}.web .row+.row{width:1171em;margin-bottom:200em}.row .window{width:775em;border-radius:12em}
@@ -30,8 +30,8 @@ figure video{aspect-ratio:1;border-radius:16em;object-fit:cover}figcaption{margi
 .project-header,.back-to-top{position:fixed;z-index:10;mix-blend-mode:difference;color:white}.project-header{left:3.125vw;top:20px;font-size:max(14px,1.09375vw);letter-spacing:-.04em}
 .back-to-top{right:3.125vw;bottom:24px;width:44px;height:44px;border:1px solid;border-radius:50%;background:none;opacity:0;pointer-events:none;cursor:pointer}.back-to-top.is-visible{opacity:1;pointer-events:auto}.top-arrow{width:18px}
 @media(max-width:767px){
-section{margin-inline:20px}.intro{height:auto;padding-top:20px}h1{font-size:18px;margin-bottom:16px}.row{display:grid;gap:16px}
-main section .copy,.web .row+.row .copy,.web .row,.web .row+.row,.web .window,.motifs,.meta{width:100%}
+section{margin-inline:20px}.intro{height:auto;padding-top:20px}h1{font-size:18px;margin-bottom:16px}.row{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+main section .copy.copy,.web .row+.row .copy,.web .row,.web .row+.row,.web .window,.motifs,.meta{width:100%}
 .copy p,.meta>*{font-size:14px}.copy p{word-break:keep-all;overflow-wrap:anywhere}.copy p+p,.intro p+p{font-size:12px;margin-top:12px}.web .row+.row p+p{max-width:none}.intro br{display:none}.intro .meta{grid-template-columns:1fr 90px;row-gap:16px}
 .start,.identity,.web,.apps,.story,.key,.key+video,.overview{margin:36px 0 0}.start,.identity,.web,.apps{margin-inline:20px}.stage{height:auto;aspect-ratio:5/3}.stage .window{width:80%}.start>video,.web>video,.apps>*+*{margin-top:8px}
 h2{font-size:12px;margin-bottom:16px}.motifs{margin-top:16px;gap:20px 8px}figcaption{font-size:12px;margin-top:8px}.web .row,.web .row+.row,.apps{margin-bottom:36px}.project-header{left:20px}.back-to-top{right:20px}
