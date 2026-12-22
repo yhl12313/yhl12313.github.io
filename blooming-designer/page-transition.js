@@ -91,6 +91,37 @@
   const homePath = new URL('index.html', location.href).pathname;
   const isHome = path => path === homePath || path === homePath.replace(/index\.html$/, '');
 
+  // Where the home page was when a project was opened, so Back returns to that exact spot
+  // (the top stays the top) instead of jumping to the works list via #project-*.
+  const RETURN_KEY = 'bloom-home-return';
+  const readReturn = () => { try { return JSON.parse(sessionStorage.getItem(RETURN_KEY)); } catch { return null; } };
+  if (isHome(location.pathname)) {
+    const saved = readReturn();
+    let restoring = false;
+    try { restoring = !!saved && saved.restore === true; } catch {}
+    if (restoring) {
+      try { sessionStorage.setItem(RETURN_KEY, JSON.stringify({ y: saved.y })); } catch {}
+      if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+      if (location.hash) history.replaceState(history.state, '', location.pathname + location.search);
+      const y = Math.max(0, +saved.y || 0);
+      const go = () => scrollTo({ left: 0, top: y, behavior: 'instant' });
+      let stop = false;
+      const cancel = () => { stop = true; };
+      ['wheel', 'touchstart', 'pointerdown', 'keydown'].forEach(t => addEventListener(t, cancel, { once: true, passive: true }));
+      const settle = n => { if (stop) return; go(); if (n > 0) setTimeout(() => settle(n - 1), 120); };
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go, { once: true }); else go();
+      addEventListener('load', () => settle(6), { once: true });
+    }
+    addEventListener('pageshow', event => {
+      if (!event.persisted) return;
+      const s = readReturn();
+      if (s && s.restore === true) {
+        try { sessionStorage.setItem(RETURN_KEY, JSON.stringify({ y: s.y })); } catch {}
+        scrollTo({ left: 0, top: Math.max(0, +s.y || 0), behavior: 'instant' });
+      }
+    });
+  }
+
   document.addEventListener('click', event => {
     if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     const link = event.target.closest && event.target.closest('a[href]');
@@ -102,10 +133,25 @@
     event.preventDefault();
     event.stopImmediatePropagation();
 
-    // Returning home from a page opened from home keeps the home scroll position (history back).
+    // Leaving home: remember the scroll position and drop any #project-* left in the URL,
+    // so history back lands on the clean home page.
+    if (isHome(location.pathname)) {
+      try { sessionStorage.setItem(RETURN_KEY, JSON.stringify({ y: scrollY })); } catch {}
+      if (location.hash) history.replaceState(history.state, '', location.pathname + location.search);
+    }
+    // Returning home from a page opened from home: back to the remembered spot (the top stays
+    // the top). Without a remembered spot (project opened directly) keep the #project-* link.
     let useHistory = false;
-    if (isHome(url.pathname) && document.referrer) {
-      try { const ref = new URL(document.referrer); useHistory = ref.origin === location.origin && isHome(ref.pathname) && history.length > 1; } catch {}
+    let target = url.href;
+    if (isHome(url.pathname)) {
+      const saved = readReturn();
+      if (saved && Number.isFinite(+saved.y)) {
+        try { sessionStorage.setItem(RETURN_KEY, JSON.stringify({ y: +saved.y, restore: true })); } catch {}
+        target = url.origin + url.pathname + url.search;
+      }
+      if (document.referrer) {
+        try { const ref = new URL(document.referrer); useHistory = ref.origin === location.origin && isHome(ref.pathname) && history.length > 1; } catch {}
+      }
     }
     const x = event.clientX || innerWidth / 2, y = event.clientY || innerHeight / 2;
     const r = fullRadius(x, y);
@@ -113,7 +159,7 @@
     leaving.box.classList.add('is-closing');
     animate(leaving.circle, r, 0, 620, () => {
       try { sessionStorage.setItem(KEY, JSON.stringify({ t: Date.now() })); } catch {}
-      if (useHistory) history.back(); else location.href = url.href;
+      if (useHistory) history.back(); else location.href = target;
     });
   }, true);
 })();
