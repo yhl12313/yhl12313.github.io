@@ -1,6 +1,7 @@
 /* Black iris page transition shared by the portfolio home and every project page.
    Leaving: a black curtain closes onto the tapped point. Arriving: it opens from the centre,
-   like the home onboarding. Load in <head> without defer so the curtain is up before first paint. */
+   like the home onboarding. Load in <head> without defer so the curtain is up before first paint.
+   Shared by index.html and the eight project pages. */
 (() => {
   const KEY = 'bloom-page-transition';
   const root = document.documentElement;
