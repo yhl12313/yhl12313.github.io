@@ -21,7 +21,7 @@
 
 
 <link rel="stylesheet" href="portfolio-footer-figma.css">
-<style>/* Resume spacing per Figma full2: 21px row step, 31px between groups at 10px type */.resume{row-gap:1.5em!important}.resume dd{row-gap:.5em!important}</style>
+
 <script src="thumbnail-sources.95de03b06b36.js" defer></script>
 <link rel="icon" type="image/png" sizes="48x48" href="favicon-v3.png">
 <style>
@@ -32,10 +32,31 @@
   .portraits { margin-top: 32px; }
   .about-right { gap: 64px; }
   .introduction { gap: 16px; }
-  #about .resume, #about .resume dd { row-gap: 20px !important; }
+
 }
 </style>
 
+<style>
+/* full2: 386px column, 25px row pitch and 35px between groups. */
+#about .about-right { container-type:inline-size; }
+#about .resume { font-size:2.590674cqw; letter-spacing:-.04em; line-height:.7; row-gap:2.8em !important; }
+#about .resume > div { grid-template-columns:8.1em 1fr; gap:2em; align-items:start; }
+#about .resume dd { row-gap:1.8em !important; }
+#about .resume dd p { grid-template-columns:8.2em 1fr; gap:2em; }
+#about .resume :is(dt,dd p) { text-box-trim:none; white-space:nowrap; max-width:none; }
+@media (min-width:1025px) and (orientation:landscape), (min-width:1367px) {
+  #about .resume { margin-top:calc(var(--resume-space,24rem) - 3.9921875rem); }
+}
+/* mobile: 13px type, 101px label column including the gutter. */
+@media (max-width:1024px), (max-width:1366px) and (orientation:portrait), (horizontal-viewport-segments:2), (vertical-viewport-segments:2) {
+  #about .resume { font-size:min(13px,3.8cqw); line-height:.69230769; row-gap:1.53846154em !important; }
+  #about .resume > div { grid-template-columns:6.230769em minmax(0,1fr); gap:1.538462em; }
+  #about .resume dd { row-gap:1.230769em !important; }
+  #about .resume dd p { display:block; }
+  #about .resume time, #about .resume-and { display:none; }
+  #about .resume-next { display:block; margin-top:.60769231em; }
+}
+</style>
 </head>
 <body>
   <div class="bloom-onboarding" aria-hidden="true">
@@ -175,8 +196,8 @@
         <div class="introduction"><p>안녕하세요! 개화하는 디자이너 이승연입니다. 다양한 디자인의 표현과 원리를 탐색하고 적용하면서 하나의 아름다운 꽃을 피어내고자 합니다.</p><p lang="en" data-english-only>Hello!, I’m a Blooming Designer Seungyeon Lee. By exploring and applying different forms of expression and principles of design, I hope to create something beautiful.</p></div>
         <dl class="resume">
           <div><dt lang="en" data-english-only>Education</dt><dd><p><time>2027. 02.</time><span>계원예술대학교 졸업 예정</span></p><p><time>2023. 01.</time><span>홍익디자인고등학교 졸업</span></p></dd></div>
-          <div><dt lang="en" data-english-only>Awards</dt><dd><p class="award-entry"><time datetime="2026-11">2026. 11.</time> <span>제 33회 계원조형예술제 학과 최우수상 &amp; 공로상</span></p><p><time>2026. 07.</time><span>제 32회 커뮤니케이션 국제 어워드 입선</span></p></dd></div>
-          <div><dt lang="en" data-english-only>Campus Activities</dt><dd><p><time>2026. 09. - 12.</time><span><span class="activity-year">2026년 </span>2학기 멘토링제 멘토 참여</span></p><p><time>2026. 09. - 11.</time><span><span class="activity-year">2026년 </span>디지털미디어디자인과 졸업 전시회 브랜딩팀 참여</span></p><p><time>2026. 03. - 06.</time><span><span class="activity-year">2026년 </span>1학기 멘토링제 멘토 참여</span></p><p><time>2025. 09. - 11.</time><span><span class="activity-year">2025년 </span>디지털미디어디자인과 졸업 전시회 오프닝팀 참여</span></p></dd></div>
+          <div><dt lang="en" data-english-only>Awards<span class="resume-and"> &amp;</span> <span class="resume-next">Honors</span></dt><dd><p><time datetime="2026-12">2026. 12.</time><span>경험디자인 전공교과 우수작 PT</span></p><p class="award-entry"><time datetime="2026-11">2026. 11.</time> <span>제 33회 계원조형예술제 학과 최우수상 &amp; 공로상</span></p><p><time>2026. 07.</time><span>제 32회 커뮤니케이션 국제 어워드 입선</span></p><p><time datetime="2026-06">2026. 06.</time><span>비주얼 커뮤니케이션 전공교과 우수작 PT</span></p><p><time datetime="2026-06">2026. 06.</time><span>UI/UX 디자인 전공교과 우수작 PT</span></p><p><time datetime="2026-06">2026. 06.</time><span>실감형 3D 디자인 전공교과 우수작 PT</span></p></dd></div>
+          <div><dt lang="en" data-english-only>Campus <span class="resume-next">Activities</span></dt><dd><p><time>2026. 09. - 12.</time><span>2학기 멘토링제 멘토 참여</span></p><p><time>2026. 09. - 11.</time><span>디지털미디어디자인과 졸업 전시회 브랜딩팀 참여</span></p><p><time>2026. 03. - 06.</time><span>1학기 멘토링제 멘토 참여</span></p><p><time>2025. 09. - 11.</time><span>디지털미디어디자인과 졸업 전시회 오프닝팀 참여</span></p></dd></div>
           <div><dt lang="en" data-english-only>Experiences</dt><dd><p><time>2026. 10.</time><span>Another Interaction 전시 참여</span></p></dd></div>
         </dl>
       </div>

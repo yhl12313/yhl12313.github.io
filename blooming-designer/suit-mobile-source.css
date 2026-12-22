@@ -66,18 +66,25 @@ body[data-detail="suit"] main .glyph-pair { gap: 8px; }
 .alignment-copy { margin: 0; padding: 0; }
 
 main .font-comparison {
-  padding: 40px 20px;
+  container-type: inline-size;
+  padding: 40px 0;
   gap: 44px;
   min-height: 202px;
 }
 .font-comparison .comparison-row {
-  grid-template-columns: minmax(0, 1fr) auto;
+  margin-left: 5.933333%;
+  grid-template-columns: 34.133333cqw minmax(0,1fr);
   align-items: end;
-  gap: 8px;
+  gap: 0;
 }
-.comparison-row .sample-label { font-size: 13px; line-height: 1.6; }
-.comparison-row .sample-label small { font-size: 11px; }
-.font-comparison .comparison-type > p { font-size: clamp(15px, 5.333vw, 20px); text-box: cap alphabetic; }
+.comparison-row .sample-label { font-size: min(13px,3.47cqw); line-height: 1.6; }
+.comparison-row .sample-label .caption { font-size: min(11px,2.94cqw); }
+.font-comparison .comparison-type { justify-self:start; width:max-content; max-width:none; text-align:left; }
+.font-comparison .comparison-type > p {
+  font-size: 5.333333cqw;
+  text-box: cap alphabetic;
+  letter-spacing: calc(-.04em + var(--noto-tracking, 0em));
+}
 .font-comparison .measure { margin-top: 16px; }
 body[data-detail="suit"] main .spacing-adjustment {
   display: flex;
