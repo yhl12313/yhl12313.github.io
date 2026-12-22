@@ -47,19 +47,30 @@ for(const v of videos){
  if(v.dataset.once!==undefined)v.addEventListener('ended',()=>{v.dataset.done='1';active.delete(v)});
  warm.observe(v);release.observe(v);observer.observe(v);
 }
-let queued=false,lastProgress='';
-function update(){
+// Keep the film at its final resolution. Only the composite scale changes.
+let queued=false,progress=null,lastTime=0;
+function update(now){
  queued=false;
  if(!wide.matches){
-  stage.style.removeProperty('--progress');lastProgress='';
+  film.style.removeProperty('transform');
+  progress=null;lastTime=0;
   playback(film,visible.has(film));return;
  }
- const rect=story.getBoundingClientRect(), frame=stage.getBoundingClientRect();
+ const rect=story.getBoundingClientRect(),frame=stage.getBoundingClientRect();
  const pin=Math.max(0,(innerHeight-frame.height)/2),travel=Math.max(1,rect.height-frame.height);
- const progress=motion.matches?1:Math.min(1,Math.max(0,2*(pin-rect.top)/travel));
- const next=progress.toFixed(6);
- if(lastProgress!==next){stage.style.setProperty('--progress',next);lastProgress=next}
- playback(film,progress>=.98&&frame.bottom>0&&frame.top<innerHeight);
+ const target=motion.matches?1:Math.min(1,Math.max(0,2*(pin-rect.top)/travel));
+ const inView=frame.bottom>0&&frame.top<innerHeight&&!document.hidden;
+ // Smooth wheel steps independently of the display's refresh rate.
+ if(progress!==target){
+  const dt=lastTime?Math.min(now-lastTime,40):16;
+  if(progress===null||!inView||motion.matches)progress=target;
+  else progress+=(target-progress)*(1-Math.exp(-dt/50));
+  if(Math.abs(target-progress)<.0005)progress=target;
+  film.style.transform='scale('+(.75+.25*progress)+')';
+ }
+ lastTime=progress===target?0:now;
+ if(progress!==target)queue();
+ playback(film,progress>=.98&&inView);
 }
 function queue(){
  if(!queued){queued=true;requestAnimationFrame(update)}
@@ -76,7 +87,7 @@ addEventListener('resize',queue);
 wide.addEventListener('change',refresh);
 motion.addEventListener('change',refresh);
 document.addEventListener('visibilitychange',refresh);
-update();
+update(performance.now());
 const timers=new Map();
 const reveal=new IntersectionObserver(entries=>entries.forEach(({target:p,isIntersecting})=>{
  clearTimeout(timers.get(p));

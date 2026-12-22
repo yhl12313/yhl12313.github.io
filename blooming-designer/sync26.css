@@ -86,8 +86,8 @@ figure video{aspect-ratio:1;object-fit:contain;filter:contrast(1.07)}figcaption{
  .copy p[lang=ko]{line-height:calc(22 / 14)}
  .intro p+p{line-height:calc(19 / 12)}
  figcaption{line-height:calc(22 / 14)}
- .story{display:block;height:calc(755em + 100vh);background:none}
- .story-stage{position:sticky;top:max(0px,calc(50vh - 377.5em));height:755em;background:#fafafa}
- .story video{width:calc(960em + 320em * var(--progress,0))}
+ .story{display:block;height:calc(720em + 100vh);background:none}
+ .story-stage{position:sticky;top:max(0px,calc(50vh - 360em));height:auto;aspect-ratio:16/9;grid-template:100% / 100%;background:#fafafa}
+ .story video{width:100%;height:100%;object-fit:contain;transform:scale(.75);transform-origin:center}
 }
 @media(prefers-reduced-motion:reduce){.meta a:hover img,.meta a:focus-visible img{animation:none}}
