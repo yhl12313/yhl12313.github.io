@@ -1,6 +1,7 @@
 // Code-built props. Each builder returns a Group whose origin is on the ground; update(t, spec) is optional.
 import * as THREE from 'three';
 import { canvasTex } from './stage.js';
+import { spring } from './motion.js';
 import { PAPER_PROPS } from './papercraft.js';
 import { DECOR } from './decor.js';
 import { TIER_DECOR } from './tiers.js';
@@ -25,8 +26,11 @@ export const PROPS = {
     for (const y of [0.08, 1.24]) for (let i = 0; i < 4; i++) { const b = box(1.4, 0.16, 0.16, '#ffbf27', { r: 0.03, outline: false }); const a = (i * Math.PI) / 2; b.position.set(Math.sin(a) * 0.67, y, Math.cos(a) * 0.67); b.rotation.y = a; body.add(b); }
     const lid = new THREE.Group(); const l = box(1.62, 0.24, 1.62, c1, { r: 0.05 }); l.position.set(0, 0.12, 0.76); const k = ball(0.17, '#ffd43a'); k.position.set(0, 0.32, 0.76); lid.add(l, k); lid.position.set(0, 1.32, -0.76); body.add(lid);
     const crank = new THREE.Group(); const a1 = cyl(0.06, 0.06, 0.34, '#ffbf27'); a1.rotation.z = Math.PI / 2; a1.position.x = 0.17; const a2 = cyl(0.06, 0.06, 0.4, '#ffbf27'); a2.position.set(0.32, 0.2, 0); const h = ball(0.14, c1); h.position.set(0.36, 0.42, 0); crank.add(a1, a2, h); crank.position.set(0.72, 0.7, 0); body.add(crank); G.add(body);
-    const open = spec.open ?? 1e9;
-    return (t) => { crank.rotation.x = Math.min(t, open) * 9.5; const u = clamp((t - open) / 0.16); lid.rotation.x = -1.95 * E.back(u) * (u > 0 ? 1 : 0); const pre = clamp((t - (open - 0.55)) / 0.55); if (t < open) body.rotation.z = Math.sin(t * 60) * 0.018 * pre * pre; else body.rotation.z = 0; };
+    const open = spec.open ?? 1e9, coil = new THREE.Group(), rings = Array.from({ length: 9 }, (_, i) => { const r = mesh(new THREE.TorusGeometry(0.4 - i * 0.012, 0.055, 10, 28), mat(i % 2 ? '#fff6e0' : '#ffbf27', { rough: 0.4 }), { outline: false }); coil.add(r); return r; }); body.add(coil);
+    // Winding: quick at first, slower and heavier as the spring fills.
+    return (t) => { const w = Math.min(t, open) / Math.min(open, 9); crank.rotation.x = 11 * (1 - (1 - clamp(w)) ** 2); const tau = t - open; lid.rotation.x = -1.95 * spring(tau / 0.13, 0.32);
+      // The spring inside: thrown up with the figure, then it nods to a stop. Each ring trails the one below.
+      coil.visible = tau > 0; const len = tau > 0 ? 1.15 * spring(tau / 0.16, 0.2) : 0; rings.forEach((r, i) => { const u = (i + 1) / rings.length, d = Math.max(0, tau - u * 0.07), b = 0.42 * Math.exp(-1.9 * d) * Math.sin(9 * d) * u * u; r.position.set(b, 0.95 + len * (1 - 0.55 * E.sineInOut(clamp((tau - 0.5) / 0.9))) * u, 0); r.rotation.set(Math.PI / 2, -b * 0.9, 0); }); };
   },
   giftbox({ kit, G, spec }) { const c = spec.color || '#e8304f', r = spec.color2 || '#ffd43a', { box } = kit; const b = box(1.3, 1.1, 1.3, c); b.position.y = 0.55; const s1 = box(0.26, 1.13, 1.34, r, { r: 0.02, outline: false }); s1.position.y = 0.55; const s2 = box(1.34, 1.13, 0.26, r, { r: 0.02, outline: false }); s2.position.y = 0.55; const lid = new THREE.Group(); const l = box(1.46, 0.28, 1.46, c); const b1 = box(0.5, 0.2, 0.2, r); b1.position.set(-0.24, 0.26, 0); b1.rotation.z = -0.5; const b2 = box(0.5, 0.2, 0.2, r); b2.position.set(0.24, 0.26, 0); b2.rotation.z = 0.5; lid.add(l, b1, b2); lid.position.y = 1.2; G.add(b, s1, s2, lid); const open = spec.open ?? 1e9; return (t) => { const u = clamp((t - open) / 0.7); lid.position.set(u * 2.2, 1.2 + 9 * u - 8 * u * u, -u); lid.rotation.z = -u * 5; lid.visible = u < 1; }; },
   can({ kit, G, spec }) { const c = canvasTex(1024, 512, (g, w, h) => { g.fillStyle = spec.color || '#1f56e0'; g.fillRect(0, 0, w, h); g.fillStyle = spec.color2 || '#e0203c'; g.fillRect(0, h * 0.32, w, h * 0.36); g.fillStyle = '#fff'; g.font = `${h * 0.26}px BrawlLatin, BrawlKo`; g.textAlign = 'center'; g.textBaseline = 'middle'; for (const x of [0.25, 0.75]) g.fillText(spec.symbol || '', w * x, h * 0.51); }); const b = kit.cyl(0.46, 0.46, 1.25, kit.mat('#fff', { map: c })); b.position.y = 0.66; const t = kit.cyl(0.4, 0.46, 0.12, '#dfe6f2'); t.position.y = 1.34; const u = kit.cyl(0.46, 0.4, 0.1, '#dfe6f2'); u.position.y = 0.03; G.add(b, t, u); },

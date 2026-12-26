@@ -104,17 +104,17 @@ export function buildStage(kit, sc, seed) {
   const spot = new THREE.SpotLight('#fff6df', 0, 22, 0.26, 0.35, 0.6); spot.position.set(0, 10, 4); spot.target.position.set(0, 0, 0); g.add(spot, spot.target);
   const cone = new THREE.Mesh(new THREE.ConeGeometry(2.1, 11, 40, 1, true), new THREE.MeshBasicMaterial({ color: '#fff3cf', transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending })); cone.position.y = 5.4; g.add(cone);
   const fog = new THREE.Fog(T.sky, 13 / Math.max(0.2, ST.fog), 30 / Math.max(0.2, ST.fog));
-  const raysAt = (t) => { let v = sc.rays === false ? 0 : sc.rays === true || sc.rays === undefined ? 1 : 0; for (const e of sc.events) if (e.type === 'rays') { const u = clamp((t - e.t) / (e.dur ?? 0.35)); if (t >= e.t) v = lerp(v, e.on === false ? 0 : 1, E.out(u)); } return v; };
-  const darkAt = (t) => { let v = 0; for (const e of sc.events) if (e.type === 'dark' && t >= e.t) v = lerp(v, e.level ?? 0.85, clamp((t - e.t) / (e.dur ?? 0.25))); return v; };
+  const raysAt = (t) => { let v = sc.rays === false ? 0 : sc.rays === true || sc.rays === undefined ? 1 : 0; for (const e of sc.events) if (e.type === 'rays') { const u = clamp((t - e.t) / (e.dur ?? 0.6)); if (t >= e.t) v = lerp(v, e.on === false ? 0 : 1, E.soft(u)); } return v; };
+  const darkAt = (t) => { let v = 0; for (const e of sc.events) if (e.type === 'dark' && t >= e.t) v = lerp(v, e.level ?? 0.85, E.sineInOut(clamp((t - e.t) / (e.dur ?? 0.25)))); return v; };
   return { group: g, fog, T, bgU,
     update(t, camera) {
       wave(t); const am = raysAt(t), dk = darkAt(t); bgU.amt.value = am; bgU.rot.value = t * 0.32 * ST.spin; bgU.dark.value = dk * 0.92;
       const v = new THREE.Vector3(0, 3.1, -14).project(camera); bgU.c.value.set(v.x / 2 + 0.5, v.y / 2 + 0.5); bgU.asp.value = camera.aspect;
-      let sp = 0, sx = 0; for (const e of sc.events) if (e.type === 'spotlight' && t >= e.t && (e.end === undefined || t < e.end)) { sp = clamp((t - e.t) / 0.1); sx = e.at?.[0] ?? 0; }
+      let sp = 0, sx = 0; for (const e of sc.events) if (e.type === 'spotlight' && t >= e.t && (e.end === undefined || t < e.end)) { sp = E.sineInOut(clamp((t - e.t) / 0.24)); sx = e.at?.[0] ?? 0; const S = e.sweep; spot.angle = S ? 0.13 : 0.26; cone.scale.set(S ? 0.52 : 1, 1, S ? 0.52 : 1); if (S) { const n = S.length - 1, v = clamp((t - e.t) / (e.dur ?? 1)) * n, i = Math.min(n - 1, Math.floor(v)); sx += lerp(S[i], S[i + 1], E.sineInOut(v - i)); } }
       spot.intensity = sp * 260; spot.position.x = sx; spot.target.position.x = sx; cone.position.x = sx; cone.material.opacity = sp * 0.13;
       sun.intensity = 2.5 * ST.light * (1 - dk) * lerp(0.82, 1, am); hemi.intensity = 1.35 * ST.light * (1 - dk * 0.93) * lerp(0.86, 1, am); fog.color.set(T.sky).lerp(new THREE.Color(T.rays[0]), am * 0.55).multiplyScalar(1 - dk * 0.9);
       if (pad) pad.material.color.set(T.pad).multiplyScalar(1 + 0.25 * Math.sin(t * 5));
-      let fz = -1; for (const e of sc.events) if (e.type === 'freeze' && t >= e.t) { fz = 15 * E.out(clamp((t - e.t) / (e.dur ?? 0.9))) + 0.3; kit.U.uFz.value.set(e.at?.[0] ?? 0, e.at?.[2] ?? -1, fz, 1); }
+      let fz = -1; for (const e of sc.events) if (e.type === 'freeze' && t >= e.t) { fz = 15 * E.sineInOut(clamp((t - e.t) / (e.dur ?? 1.4))) + 0.3; kit.U.uFz.value.set(e.at?.[0] ?? 0, e.at?.[2] ?? -1, fz, 1); }
       if (fz < 0) kit.U.uFz.value.z = T.snow && sc.set !== 'x' ? -1 : -1;
     } };
 }

@@ -5,7 +5,9 @@ import { BRAWLERS, COLORS } from './fankit.js';
 import { LOOKS, TONES, autoTone, tune, textBase, captionBase, actorBase, restage, spread } from '../engine/looks.js';
 import { STYLES } from '../engine/text.js';
 import { prepareTemplate, voicePlan } from './voices.js';
-import { EVENT_SFX, ENTER_SFX, ACTION_SFX } from './sfx.js';
+import { EVENT_SFX, noteName } from './sfx.js';
+import { E } from '../engine/util.js';
+import { enterDur, bounces, steps, byLetter, letterGap, CLASH, BLITZ } from '../engine/motion.js';
 import { envOf, durOf } from './audio.js';
 import { THEMES } from '../engine/stage.js';
 import { LOOK } from '../engine/engine.js';
@@ -14,16 +16,16 @@ import { WORLDS, WORLD_KO, TIERS, worldOf, homeOf, nearProps, tierName } from '.
 export const FIELDS = {
   tier: ['tier', 'division', 'brawler'],
   arrive: ['brawler', 'rank'], blast: ['brawler', 'rank', 'prop', 'colors'], slash: ['brawler', 'rank', 'color'], spot: ['brawler', 'rank'],
-  drop: ['brawler', 'rank'], jackbox: ['brawler', 'rank', 'symbol'], freeze: ['brawler', 'rank', 'symbol'], cloud: ['brawler', 'rank', 'colors'], lightning: ['brawler', 'rank'], tease: ['brawlers', 'symbol'],
+  drop: ['brawler', 'rank'], jackbox: ['brawler', 'rank', 'symbol'], freeze: ['brawler', 'rank'], cloud: ['brawler', 'rank', 'colors'], lightning: ['brawler', 'rank'], tease: ['brawlers', 'symbol'],
   versus: ['left', 'right'], talk: ['left', 'right', 'lines'], voicequiz: ['brawler'], stat: ['brawler', 'value', 'suffix', 'label', 'decimals'], ending: ['brawlers', 'title'],
   popup: ['brawler', 'rank', 'title'], tear: ['brawler', 'rank', 'clue'], lineup: ['brawlers', 'answer', 'title'], split: ['left', 'right', 'title'], ladder: ['brawlers', 'title'], blank: [],
 };
 export const TEMPLATE_INFO = {
   blank: ['빈 대지', '아무것도 없는 장면'], popup: ['팝업북', '책을 펼치면 캐릭터가 일어섬'], tear: ['찢어서 공개', '종이를 찢으면 정체가 드러남'], lineup: ['용의자 찾기', '여럿 중 한 명을 지목'], split: ['둘 중 하나', '위아래로 갈라 A, B 투표'], ladder: ['순위표', '아래 순위부터 한 줄씩 채움'],
-  arrive: ['캐릭터 맞춤 등장', '세계관에 맞는 등장을 자동으로'], blast: ['폭발', '심지가 타다 펑, 튀어나옴'], slash: ['검격', '칼날이 가르며 공개'], spot: ['조명', '암전 뒤 무대 조명'],
-  drop: ['낙하 등장', '하늘에서 떨어져 착지'], jackbox: ['깜짝 상자', '상자에서 튀어나옴'], freeze: ['얼음', '맵이 얼고 걸어 들어옴'], cloud: ['구름', '연기가 걷히며 등장'], lightning: ['번개', '암전 뒤 번개로 공개'], tease: ['실루엣 예고', '그림자 여럿과 물음표'],
+  arrive: ['캐릭터 맞춤 등장', '세계관에 맞는 등장을 자동으로'], blast: ['폭발', '점점 부풀다 펑, 공중제비로 착지'], slash: ['질주', '화면을 두 번 가르고 급정거'], spot: ['조명', '조명이 훑다가 찾아냄'],
+  drop: ['낙하 등장', '그림자가 커지고 쿵 착지'], jackbox: ['용수철 상자', '태엽을 감다 용수철로 솟구침'], freeze: ['얼음', '얼음째 미끄러져 와 깨고 나옴'], cloud: ['회오리', '연기가 휘감다 흩어지며 등장'], lightning: ['번개', '떠올랐다가 벼락과 함께 착지'], tease: ['실루엣 예고', '물음표가 머리 위를 뛰어다님'],
   tier: ['경쟁전 티어', '공식 티어 애니메이션이 주인공'],
-  versus: ['대결', '두 브롤러 맞대결'], talk: ['대화', '말풍선으로 주고받기'], voicequiz: ['목소리 퀴즈', '음성 듣고 맞히기'], stat: ['수치 카드', '승률, 픽률 카운트'], ending: ['엔딩', '여럿이 모여 마무리'],
+  versus: ['대결', '달려와 부딪치고 튕겨 나감'], talk: ['대화', '말풍선으로 주고받기'], voicequiz: ['목소리 퀴즈', '음성 듣고 맞히기'], stat: ['수치 카드', '승률, 픽률 카운트'], ending: ['엔딩', '여럿이 모여 마무리'],
 };
 export const DEFAULTS = { blank: {}, popup: { brawler: 'shelly', rank: 3, title: '다음 순위는?' }, tear: { brawler: 'leon', rank: 1, clue: '?' }, lineup: { brawlers: ['colt', 'emz', 'elprimo', 'leon'], answer: 2, title: '범인은 누구?' }, split: { left: 'shelly', right: 'colt', title: '댓글로 골라 줘' }, ladder: { brawlers: ['leon', 'shelly', 'emz', 'colt', 'elprimo'], title: '오늘의 순위' }, arrive: { brawler: 'dynamike', rank: 1 }, tier: { tier: 'bronze', division: 1 }, blast: { brawler: 'dynamike', rank: 1 }, slash: { brawler: 'kenji', rank: 1 }, spot: { brawler: 'melodie', rank: 1 }, drop: { brawler: 'shelly', rank: 1 }, jackbox: { brawler: 'chester', rank: 3, symbol: '?' }, freeze: { brawler: 'lou', rank: 2 }, cloud: { brawler: 'emz', rank: 1 }, lightning: { brawler: 'leon', rank: 1 }, tease: { brawlers: ['shelly', 'colt', 'leon'], symbol: '?' }, versus: { left: 'elprimo', right: 'shelly' }, talk: { left: 'elprimo', right: 'shelly', lines: [{ who: 'left', text: '보석은 내 거야!' }, { who: 'right', text: '과연 그럴까?' }] }, voicequiz: { brawler: 'emz' }, stat: { brawler: 'leon', value: 62, suffix: '%', label: '승률', decimals: 0 }, ending: { brawlers: ['shelly', 'elprimo', 'leon'], title: '당신의 1위는?' } };
 export const uid = () => Math.random().toString(36).slice(2, 8);
@@ -41,7 +43,7 @@ const patch = (x, o) => { const y = { ...x }; for (const [p, v] of Object.entrie
 const SECT = ['actors', 'props', 'events', 'texts', 'captions', 'sfx'];
 // ---- worlds ------------------------------------------------------------------------------------------------
 // Quiz scenes would give the answer away, and these layouts cover the stage with their own sheets.
-const SECRET = ['tease', 'lineup', 'voicequiz'], COVERED = ['popup', 'lineup', 'split', 'ladder'], ONE = ['arrive', 'tier', 'blast', 'slash', 'spot', 'drop', 'jackbox', 'freeze', 'cloud', 'lightning', 'stat', 'tear'], HIT = { cloud: 1.2, freeze: 1.52, tear: 1.35, stat: 1.3 }, SWAP = ['debris', 'gems', 'confetti', 'bells', 'embers', 'stars', 'scraps'];
+const SECRET = ['tease', 'lineup', 'voicequiz'], COVERED = ['popup', 'lineup', 'split', 'ladder'], ONE = ['arrive', 'tier', 'blast', 'slash', 'spot', 'drop', 'jackbox', 'freeze', 'cloud', 'lightning', 'stat', 'tear'], HIT = { cloud: 1.45, freeze: 1.75, tear: 1.35, stat: 1.95 }, SWAP = ['debris', 'gems', 'confetti', 'bells', 'embers', 'stars', 'scraps'];
 const shade = (c, k) => '#' + [1, 3, 5].map((i) => Math.round(parseInt(c.slice(i, i + 2), 16) * k).toString(16).padStart(2, '0')).join('');
 export function worldKey(s, P, first) { const v = s.o.scene?.world ?? (s.t === 'tier' ? s.p.tier : P.world) ?? 'off'; return WORLDS[v] ? v : v === 'auto' && !SECRET.includes(s.t) ? homeOf(first) || null : null; }
 function furnish(out, W, W2, t, look) {
@@ -50,7 +52,7 @@ function furnish(out, W, W2, t, look) {
   // The scene's own bursts turn into this world's: rocks and dynamite sticks here, bats there.
   const E = out.events.filter((e) => SWAP.includes(e.type) && !e._own && !e._world), put = (e, [type, colors]) => { delete e.colors; Object.assign(e, { type }, colors ? { colors } : {}, paper ? { density: (e.density ?? 1) * 0.65 } : {}); };
   if (ONE.includes(t)) { W.burst.forEach((b, i) => { if (E[i]) return put(E[i], b); const at = E[0]?.at || [x, 0.5, 0.1], e = { t: E[0]?.t ?? HIT[out.as || t] ?? 1, at, _k: 'w-burst' + i }; put(e, b); add('events', e); }); E.slice(W.burst.length).forEach((e) => { e.del = true; }); if (paper && ['blast'].includes(out.as || t)) for (const e of out.events) if (e.type === 'burst') e.scale = 1; }
-  else if (t === 'versus') [[W, 0, 0.35], [W2 || W, 1, 0.6]].forEach(([w, i, at]) => { const a = out.actors[i], e = { t: at, at: [a?.at[0] ?? 0, 0.4, 0.1], density: 0.6, _k: 'w-burst' + i }; put(e, w.burst[0]); add('events', e); });
+  else if (t === 'versus') [[W, 0, 0.53], [W2 || W, 1, 0.53]].forEach(([w, i, at]) => { const a = out.actors[i], e = { t: at, at: [a?.at[0] ?? 0, 0.4, 0.1], density: 0.6, _k: 'w-burst' + i }; put(e, w.burst[0]); add('events', e); });
   if (look === 'map') for (const x of out.texts) if (['number', 'big', 'vs', 'stat'].includes(x.style) || t === 'tier') { x.color ??= W.fill[0]; x.color2 ??= W.fill[1]; x.depth ??= shade(W.T.rays[0], 0.62); }
 }
 // The official badge brings its own black outline; paper adds its white cut edge. Its name stays under it in every look.
@@ -74,13 +76,13 @@ function scene(s, i, P) {
   const flat = bg.mode !== 'stage'; if (flat) { st.ground ??= false; st.set ??= false; out.frame = undefined; } if (st.frame === false) out.frame = undefined; if (st.rays === false || (flat && st.rays === undefined)) { out.rays = false; out.events = out.events.filter((e) => e.type !== 'rays'); } else if (st.rays === true && flat && !out.events.some((e) => e.type === 'rays')) out.rays = true;
   Object.assign(out, { bg, st, cam, out: so.out || out.out || 'cut', drift: so.drift ?? out.drift, camera: so.shot ? [{ t: 0, shot: so.shot }] : out.camera?.length ? out.camera : [{ t: 0, shot: 'hero' }], cover: Q.pop, post: { ...LOOKS[look].post, ...(flat && (look !== 'map' || base.bg) ? { vignette: 0, bloom: 0, grain: 0 } : {}) } });
   for (const a of out.actors) {
-    const play = a.play?.length ? a.play : [{ t: 0, clip: a.clip, from: a.from, speed: a.speed, loop: a.loop }], o = s.o['actors:' + a._k] || {}; if (o.brawler) a.brawler = o.brawler;
+    a.weight ??= HEAVY.includes(a.brawler) ? 1.25 : LIGHT.includes(a.brawler) ? 0.85 : 1; const play = a.play?.length ? a.play : [{ t: 0, clip: a.clip, from: a.from, speed: a.speed, loop: a.loop }], o = s.o['actors:' + a._k] || {}; if (o.brawler) a.brawler = o.brawler;
     a.play = play.map((q, j) => { const c = o.clip || q.clip || 'win'; return { ...q, clip: /^(file|rank):/.test(c) ? c : `${a.brawler}/${c}`, ...(j ? {} : { from: o.from ?? q.from ?? 0, speed: o.speed ?? q.speed ?? 1, loop: o.loop ?? q.loop ?? true }) }; });
     if (o.say !== undefined) { a.sayAuto = false; a.say = o.say === false ? false : [{ ...(Array.isArray(a._base.say) ? { t: a._base.say[0].t } : {}), ...o.say }]; if (Array.isArray(a._base.say) && a._base.say.length > 1 && o.say) a.say.push(...a._base.say.slice(1)); }
   }
   for (const c of out.captions) { c.y ??= out.capY; c.t = Math.min(c.t, D - 0.05); c.end = Math.min(c.end ?? D, D); } for (const e of [...out.events, ...out.sfx]) if (e.t >= D) e.t = Math.max(0, D - 0.05);
   for (const x of [...out.texts, ...out.props, ...out.actors]) if (x.enter) x.enter = { ...x.enter, t: Math.min(x.enter.t, D - 0.05) };
-  const fx = so['fx.density'] ?? 1, pw = so['fx.power'] ?? 1; if (fx !== 1 || pw !== 1) out.events = out.events.map((e) => ({ ...e, density: (e.density ?? 1) * fx, power: (e.power ?? 1) * pw })); return out;
+  ripple(out); const fx = so['fx.density'] ?? 1, pw = so['fx.power'] ?? 1; if (fx !== 1 || pw !== 1) out.events = out.events.map((e) => ({ ...e, density: (e.density ?? 1) * fx, power: (e.power ?? 1) * pw })); return out;
 }
 
 export function compile(P) {
@@ -89,20 +91,64 @@ export function compile(P) {
   story.voices = V.cues; story.warn = V.warn; story.cues = [...(P.audio.sfx === false ? [] : cues(story)), ...own(story), ...V.cues].sort((x, y) => x.T - y.T); story.clips = [...new Set(story.scenes.flatMap((s) => s.actors.flatMap((a) => a.play.map((p) => p.clip))))]; return story;
 }
 const own = (story) => story.scenes.flatMap((s) => s.sfx.filter((c) => c._own).map((c) => ({ T: s.start + c.t, name: c.name, src: c.src, title: c.title, gain: c.gain ?? -6 })));
+// ---- movement -> sound ----------------------------------------------------------------------------------
+// An entrance is heard in phases: the gathering, the journey, the contact, every smaller bounce after it.
+function heard(o, q, world, put) {
+  const e = o.enter, d = enterDur(e), w = o.weight ?? 1, t0 = e.t, num = o.style === 'number' || o.style === 'big', p = (dt, name, gain, max) => put(Math.max(0, t0 + dt), name, gain + q, max), foot = w > 1.15 ? 'thud' : 'land', settle = (g) => bounces(e, w).forEach((b, i) => p(d + b.t, 'tap', g - i * 4));
+  if (o.style === 'bubble') return p(0, 'talk', -8);
+  if (o.style && byLetter(e)) { const n = [...String(o.text)].filter((c) => c.trim()).length, g = letterGap(e, n); for (let i = 0; i < n; i++) p(i * g + d, noteName(world, i, n), i === n - 1 ? -10 : -13); return; }
+  switch (e.type) {
+    case 'pop': p(0, 'pop', -11); break;
+    case 'drop': p(d - 0.42, 'fall', -15); p(d, num ? 'stamp' : foot, -5); settle(-13); break;
+    case 'jump': p(0, 'swoosh', -15); p(d, foot, -7); settle(-14); break;
+    case 'rise': p(0, 'creak', -19); p(d * 0.5, num ? 'number' : 'pop', num ? -8 : -11); break;
+    case 'slideL': case 'slideR': steps(e).forEach((t, i) => p(t, 'step', -13 - (i % 2))); break;
+    case 'zoom': p(0, num ? 'number' : 'pop', num ? -8 : -12); break;
+    case 'stamp': p(0, 'swoosh', -19); p(d, 'stamp', -7); break;
+    case 'fly': p(0, 'whoosh', -14); if (e.ease === 'in') p(d, foot, -9); break;
+    case 'flip': p(0, 'paper', -8); break;
+    case 'slap': p(d - 0.02, 'slap', -6); break;
+    case 'push': p(0, 'slide', -13); break;
+    case 'hop': p(d, num ? 'number' : 'tap', -9); break;
+    case 'swing': p(0, 'whoosh', -17); p(d * 0.8, num ? 'number' : 'tap', -9); for (let i = 1; i < 3; i++) p(d + i * 0.52, 'creak', -17 - i * 3); break;
+    case 'turn': p(0, 'spin', -12); p(d, num ? 'number' : 'tap', -9); break;
+    case 'skate': p(Math.max(0, d - 0.95), 'skid', -11); p(d, 'clunk', num ? -9 : -6); break;
+    case 'roll': p(Math.max(0, d - 0.9), 'roll', -11); p(d, num ? 'number' : 'clunk', -9); break;
+    case 'float': p(0, 'inhale', -21); p(d * 0.93, num ? 'number' : 'tap', -10); break;
+    case 'blitz': BLITZ.forEach((x, i) => p(x * d - 0.15, 'dash', [-7, -6, -10][i])); p(BLITZ[2] * d, 'skid', -15, 0.4); break;
+    case 'clash': p(0, 'charge', -10); p(CLASH * d, 'hit', -4); p(d, foot, -9); settle(-15); break;
+  }
+}
+const HEARD = {
+  hit: (x, d, p) => p(0, 'hit', -5), jump: (x, d, p) => { p(d * 0.3, 'swoosh', -17); p(d, 'land', -12); }, fall: (x, d, p) => { p(0, 'creak', -13); p(d, 'thud', -9); }, spin: (x, d, p) => p(0, 'spin', -13), stretch: (x, d, p) => p(d * 0.25, 'swoosh', -17), take: (x, d, p) => p(d * 0.28, 'pop', -16),
+  tremble: (x, d, p) => p(d - 0.7, 'tension', -15), brace: (x, d, p) => p(0, 'creak', -15), swell: (x, d, p) => p(d - 1, 'riser', -11), levitate: (x, d, p) => { p(d - 0.8, 'inhale', -12); p(d + 0.2, 'land', -6); },
+};
 function cues(story) {
   const out = [], put = (T, c) => out.push({ T, ...c });
   for (const s of story.scenes) {
-    const A = [], a = (t, [name, gain]) => A.push({ t: Math.max(0, t), name, gain }); for (const e of s.events) if (EVENT_SFX[e.type] && !e.mute) a(e.t, EVENT_SFX[e.type]);
-    for (const [o, q] of [...s.actors.map((x) => [x, 0]), ...s.props.map((x) => [x, -3]), ...s.texts.map((x) => [x, 0])]) {
-      const e = o.voiced || o.mute ? null : o.enter, m = e && (o.style === 'bubble' ? ['talk', -7, 0] : ENTER_SFX[e.type]), d = { drop: 0.34, stamp: 0.16 }[e?.type]; if (m) A.push({ t: Math.max(0, e.t + (m[2] === 1 ? e.dur ?? d : m[2])), name: m[0], gain: m[1] + q });
-      for (const x of o.actions || []) if (ACTION_SFX[x.type]) a(x.t, ACTION_SFX[x.type]); if (o.type === 'jackbox' && o.open) A.push({ t: 0.02, name: 'crank', gain: -9, max: Math.max(0.1, o.open - 0.1) });
+    const A = [], a = (t, name, gain, max) => A.push({ t: Math.max(0, t), name, gain, ...(max ? { max } : {}) }); for (const e of s.events) if (EVENT_SFX[e.type] && !e.mute) a(e.t, ...EVENT_SFX[e.type]);
+    for (const [o, q] of [...s.actors.map((x) => [x, 0]), ...s.props.map((x) => [x, -4]), ...s.texts.map((x) => [x, 0])]) {
+      if (o.enter && !o.voiced && !o.mute) heard(o, q, s.worldKey, a);
+      for (const x of o.actions || []) if (HEARD[x.type] && !x.quiet) HEARD[x.type](x, x.dur ?? 0.45, (dt, n, g) => a(x.t + dt, n, g + q, dt < 0 ? undefined : (x.dur ?? 0.45) + 0.6));
+      for (const m of o.moves || []) { const d = m.dur ?? 0.5; if (m.style === 'jump') { a(m.t + d * 0.24, 'swoosh', -19 + q); a(m.t + d, 'tap', -11 + q); } else if (m.style === 'dash') a(m.t + d * 0.15, 'dash', -12 + q); else if (m.style === 'hop' || m.style === 'walk') for (let i = 1, n = Math.max(1, Math.round(d / 0.38)); i <= n; i++) a(m.t + (d * i) / n, 'step', -14 + q); }
+      // A counter ticks as fast as its digits run, so the ticks bunch in the middle and thin out at the end.
+      if (o.count) { const c = o.count, D = c.dur ?? 0.8, t0 = (o.enter?.t ?? 0) + (c.delay ?? 0.1); for (let i = 1, k = 0; i <= 80 && k < 14; i++) if (E.soft(i / 80) >= (k + 1) / 14) { a(t0 + (i / 80) * D, 'tick', -17); while (E.soft(i / 80) >= (k + 1) / 14) k++; } a(t0 + D, 'number', -9); }
+      if (o.type === 'jackbox' && o.open) { a(Math.max(0.02, o.open - 1.05), 'crank', -9); a(o.open, 'boing', -6); }
     }
-    if (s.out === 'zoomflash') a(s.duration - 0.24, ['swoosh', -11]); if (s.out === 'whip' || s.out === 'wipe') a(s.duration - 0.18, ['swoosh', -9]); if (s.out === 'sheet') a(s.duration - 0.18, ['paper', -6]);
+    if (s.out === 'zoomflash') a(s.duration - 0.24, 'swoosh', -11); if (s.out === 'glide') a(s.duration - 0.26, 'whoosh', -11); if (s.out === 'whip' || s.out === 'wipe') a(s.duration - 0.18, 'swoosh', -9); if (s.out === 'sheet') a(s.duration - 0.18, 'paper', -6);
     // Stacked hits on one frame turn to mud: keep the loudest of the same sound within 60 ms.
     A.sort((x, y) => y.gain - x.gain); for (const c of A) if (!out.some((o) => o.name === c.name && Math.abs(o.T - s.start - c.t) < 0.06)) put(s.start + c.t, c);
     for (const c of s.sfx) if (!c._own) put(s.start + c.t, { name: c.name, gain: c.gain ?? -6 });
   }
   return out;
+}
+// ---- weight and neighbours ---------------------------------------------------------------------------------
+// Big brawlers sink deeper and rebound less; small ones bounce on.
+const HEAVY = ['elprimo', 'frank', 'bull', 'darryl', 'rosa', 'jacky', 'ash', 'buster', 'meg', 'draco', 'ollie', 'hank', 'nita', 'trunk'], LIGHT = ['leon', 'piper', 'tick', 'sprout', 'bea', 'gus', 'bonnie', 'jessie', 'penny', 'mandy', 'chester', 'lily', 'kit', 'eve', 'melodie', 'mina'];
+// What stands on the floor near a landing is shaken by it, later and less the further away it is.
+function ripple(out) {
+  const hits = out.actors.flatMap((a) => { const e = a.enter, L = []; if (e && ['drop', 'jump', 'clash'].includes(e.type)) L.push([e.t + enterDur(e), e.type === 'drop' ? 1.15 : 0.8]); for (const x of a.actions || []) if (x.type === 'levitate') L.push([x.t + (x.dur ?? 0.45) + 0.2, 1]); return L.map(([t, k]) => ({ t, x: a.at?.[0] ?? 0, z: a.at?.[2] ?? 0, k: k * (a.weight ?? 1) })); });
+  if (hits.length) out.props = out.props.map((p) => { if (!p._world || (p.at?.[1] ?? 0) > 0.3) return p; const L = hits.map((h) => { const dx = (p.at?.[0] ?? 0) - h.x, r = Math.hypot(dx, (p.at?.[2] ?? 0) - h.z); return { t: h.t + r * 0.035, type: 'jolt', amount: +(h.k * Math.max(0.25, 1.25 - r * 0.22)).toFixed(3), dir: dx < 0 ? 1 : -1 }; }).filter((x) => x.t > (p.enter ? p.enter.t + enterDur(p.enter) : 0)); return L.length ? { ...p, actions: [...(p.actions || []), ...L] } : p; });
 }
 
 // ---- share link: only the settings travel, never files ---------------------------------------------

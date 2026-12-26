@@ -149,7 +149,7 @@ export function guide({ topic } = {}) {
 2. 대본을 2~4초 장면으로 나눕니다. 문장마다 장면을 만들지 말고 볼거리가 바뀌는 곳에서 나눕니다.
 3. 줄마다 템플릿을 고릅니다. 소개나 등장은 arrive(그 브롤러다운 등장), 폭발 blast, 두 명의 대사는 talk, 싸움은 versus, 질문과 투표는 ending이나 versus(종이 스타일이면 split), 정답 맞히기는 lineup, tease, voicequiz, 반전 공개는 tear, 순위는 popup, drop, ladder.
 4. 대본의 말은 바꾸지 말고 captions로 넣습니다. 한 자막은 16자 안팎, 장면 안의 초(t, end)로 말의 순서에 맞춥니다. 인물의 대사는 talk의 lines나 bubble로 넣습니다.
-5. 대본에 적힌 행동은 장면에 직접 더합니다. 예: 다이너마이트를 던진다 → props {type:'dynamite', explode:1.2, enter:{t:0.4,type:'fly'}} + events explosion, burst, sticks를 t:1.2에. 웃는다 → actions jump, 놀란다 → actions shake + events zoom.
+5. 대본에 적힌 행동은 장면에 직접 더합니다. 예: 다이너마이트를 던진다 → props {type:'dynamite', explode:1.2, enter:{t:0.4,type:'fly'}} + events explosion, burst, sticks를 t:1.2에. 웃는다 → actions jump, 놀란다 → actions take + events zoom.
 6. 이야기의 장소가 정해져 있으면 장면 set의 world로 장소를 고정합니다. 예: 다이너마이크가 바다에 갔다 → world:'beach'.
 7. 경쟁전 티어 이야기는 tier 템플릿을 씁니다. params {tier:'gold', division:2}. 공식 티어 애니메이션이 주인공이고, 티어마다 무대와 효과가 정해져 있습니다. 배지는 1.3초에 눈을 뜨며 오라가 터지니 자막도 그때에 맞춥니다. 캐릭터가 꼭 함께 나와야 할 때만 brawler를 주면 조연으로 옆에 섭니다. 다른 장면에 티어 배지를 세우려면 actors {clip:'rank:gold', at, height}를 추가합니다(brawler 없이). 같은 티어의 다음 장면은 drop, versus, talk, ending에 set {world:'gold'}를 줘서 무대를 이어 갑니다. 티어 순서: 브론즈, 실버, 골드, 다이아몬드, 신화, 전설, 마스터, 프로. 프로에는 I~III 단계가 없습니다.
 8. snapshot으로 전 장면을 보고, 행동이 있는 장면은 scene을 줘서 흐름까지 확인합니다.`,
@@ -181,7 +181,7 @@ bg.mode: stage(무대), solid(bg.c1), gradient(bg.c1,c2,angle), image(bg.url, zo
 st.set/ground/rays(true|false), st.light 0.2~1.6, fx.density, fx.power`,
     elements: `좌표 at=[가로, 세로, 앞뒤]. 화면 가운데 가로 0, 바닥 0, 머리 위 약 3.5. 가로는 9:16에서 -1.4~1.4, 16:9에서 -4.4~4.4 안쪽이 보임. 앞뒤는 클수록 앞.
 actors: {brawler, clip:'win|lose|still|skin:제목|pin:제목|file:ID|rank:티어', at, height(기본 2.4), flip, silhouette(true 또는 밝혀지는 초), glow:'#색', say:{line}|{mood}|false, enter, exit, actions:[{t,type,dur}]}
- actions type: jump, squash, stretch, shake, tremble, hit, spin, fall, wiggle, nod, grow(to), flash
+ actions type: jump, take(깜짝), brace(움츠림), lean(dir 방향으로 몸 기울임), levitate(떠올랐다 떨어짐), swell(부풀기), squash, stretch, shake, tremble(점점 세게 떨림), hit, spin, fall, wiggle, nod, grow(to), flash. 움직임은 준비, 동작, 여운이 한 벌로 들어 있고 가속과 감속이 기본이니 따로 겹치지 마세요. enter.dur는 닿는 순간까지의 시간이고 여운은 그 뒤에 이어집니다
 texts: {style: ${L(Object.fromEntries(Object.entries(TEXT_KO).filter(([k]) => k !== 'caption')))}, text, at, size, max(최대 너비), color, font, rz(기울기), enter}. bubble은 on:'캐릭터 id'
 captions: {text(*강조*), t, end, x 0~1, y 0~1, size px}. 쇼츠 화면의 아래 20%와 오른쪽 12%는 버튼에 가려지니 피하세요.
 props: type ${L(PROPS_KO)}

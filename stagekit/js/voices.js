@@ -1,5 +1,6 @@
 // Official brawler voice lines: which line fits the moment, and when it plays. Audio itself streams from the Fan Kit CDN.
 import { BRAWLERS } from './fankit.js';
+import { enterDur } from '../engine/motion.js';
 export const MOODS = { start: '등장', lead: '자신감', kill: '승리', hurt: '피격', die: '패배', ulti: '필살기', atk: '공격', laugh: '웃음', any: '기타' };
 export const moodOf = (s) => Object.keys(MOODS).find((k) => k === s || MOODS[k] === s) || null;
 const CHAIN = { start: ['start', 'lead', 'any'], lead: ['lead', 'kill', 'start', 'any'], kill: ['kill', 'lead', 'ulti', 'any'], hurt: ['hurt', 'die', 'any'], die: ['die', 'hurt', 'any'], ulti: ['ulti', 'atk', 'kill', 'any'], atk: ['atk', 'ulti', 'kill', 'any'] };
@@ -42,14 +43,13 @@ export function prepareTemplate(name, p, seed, i) {
 }
 
 // Who says what, when. envOf(url) returns the loudness curve once the audio has been loaded.
-const LAND = { drop: 0.34, stamp: 0.16, jump: 0.55, slideL: 0.4, slideR: 0.4, fly: 0.4 };
 export function voicePlan(story, audio, durOf, envOf) {
   const warn = [], req = [], out = []; if (audio.voice === false) return { cues: out, warn };
   story.scenes.forEach((s, si) => { for (const a of s.actors) {
     if (a.say === false || !a.brawler) continue; const add = (t, q, pr) => req.push({ ...q, si, s, a, t: s.start + t, pr }), bub = s.texts.filter((x) => x.on === a.id && x.say !== false);
     for (const x of bub) { const q = normSay(x.say ?? guessMood(x.text)); add((q.t ?? x.enter?.t ?? 0) + 0.04, { ...q, bubble: x }, x.say ? 5 : 4); }
-    if (a.say !== undefined) { for (const v of [].concat(a.say)) { const q = normSay(v); add(q.t ?? (a.enter ? a.enter.t + (a.enter.dur ?? LAND[a.enter.type] ?? 0) + 0.05 : 0.1), q, a.sayAuto ? 3 : 6); } continue; }
-    if (a.silhouette === true || bub.length) continue; if (a.enter && a.enter.type !== 'none') add(a.enter.t + (a.enter.dur ?? LAND[a.enter.type] ?? 0) + 0.08, { mood: /\/lose$/.test(a.play[0].clip) ? 'die' : 'start', max: 2 }, 1);
+    if (a.say !== undefined) { for (const v of [].concat(a.say)) { const q = normSay(v); add(q.t ?? (a.enter ? a.enter.t + enterDur(a.enter) + 0.05 : 0.1), q, a.sayAuto ? 3 : 6); } continue; }
+    if (a.silhouette === true || bub.length) continue; if (a.enter && a.enter.type !== 'none') add(a.enter.t + enterDur(a.enter) + 0.08, { mood: /\/lose$/.test(a.play[0].clip) ? 'die' : 'start', max: 2 }, 1);
   } });
   req.sort((x, y) => x.t - y.t || y.pr - x.pr); const used = {}, missing = new Set();
   for (const [i, r] of req.entries()) {

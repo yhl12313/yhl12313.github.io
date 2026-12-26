@@ -1,6 +1,7 @@
 // Official character frames on a camera-facing plane, with outline, silhouette, hit-flash and a real cast shadow.
 import * as THREE from 'three';
-import { clamp, lerp, xform, E, talkLevel } from './util.js';
+import { clamp, lerp, E, talkLevel } from './util.js';
+import { xform, sway } from './motion.js';
 
 const cache = new Map(); // clip uid + frame -> Promise<ImageBitmap>, small LRU so long clips do not fill memory
 export const quality = { maxH: 0 }; // preview decodes large frames smaller; 0 = full size
@@ -38,8 +39,8 @@ void main(){ vec4 s=T(vUv); vec3 c=s.a>.001?s.rgb/s.a:vec3(0.); c=lin(clamp(c,0.
 
 export function buildActor(kit, a, clips) {
   const root = new THREE.Group(), flip = new THREE.Group(); root.add(flip);
-  const bs = a.base || {}, U = { so: { value: new THREE.Vector2() }, sr: { value: 0 }, sk: { value: bs.soft ?? (bs.hard ? 1 : 0) }, sc: { value: new THREE.Color(bs.hard || '#1a1208') }, map: { value: null }, px: { value: new THREE.Vector2() }, ow: { value: 7 }, gw: { value: 0 }, op: { value: 1 }, white: { value: 0 }, fill: { value: 0 }, oc: { value: new THREE.Color(a.outlineColor || bs.outlineColor || '#0d0716') }, gc: { value: new THREE.Color(a.glow || '#fff') }, fc: { value: new THREE.Color(a.fillColor || '#07040f') }, tint: { value: new THREE.Color(a.tint || '#fff') } };
-  const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.ShaderMaterial({ uniforms: U, vertexShader: `varying vec2 vUv;void main(){vUv=uv*${(1 + 2 * PADDING).toFixed(3)}-${PADDING.toFixed(3)};gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`, fragmentShader: frag, transparent: true, side: THREE.DoubleSide }));
+  const bs = a.base || {}, U = { so: { value: new THREE.Vector2() }, sr: { value: 0 }, sk: { value: bs.soft ?? (bs.hard ? 1 : 0) }, sc: { value: new THREE.Color(bs.hard || '#1a1208') }, map: { value: null }, px: { value: new THREE.Vector2() }, ow: { value: 7 }, gw: { value: 0 }, op: { value: 1 }, white: { value: 0 }, fill: { value: 0 }, oc: { value: new THREE.Color(a.outlineColor || bs.outlineColor || '#0d0716') }, gc: { value: new THREE.Color(a.glow || '#fff') }, fc: { value: new THREE.Color(a.fillColor || '#07040f') }, tint: { value: new THREE.Color(a.tint || '#fff') }, bend: { value: 0 } };
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.ShaderMaterial({ uniforms: U, vertexShader: `varying vec2 vUv;uniform float bend;void main(){vUv=uv*${(1 + 2 * PADDING).toFixed(3)}-${PADDING.toFixed(3)};gl_Position=projectionMatrix*modelViewMatrix*vec4(position.x+bend*pow(max(0.,position.y+.42),2.),position.yz,1.);}`, fragmentShader: frag, transparent: true, side: THREE.DoubleSide }));
   m.renderOrder = 3; flip.add(m); const cast = new THREE.Mesh(m.geometry, new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false })); cast.castShadow = a.shadow !== false; flip.add(cast);
   let base = null; if (bs.stand && a.stand !== false) { const b = base = new THREE.Mesh(new THREE.BoxGeometry(1, 0.07, 0.42), new THREE.MeshStandardMaterial({ color: bs.stand, roughness: 1 })); b.position.y = 0.035; b.castShadow = b.receiveShadow = true; b.scale.x = (a.height ?? 2.4) * 0.36; flip.add(b); }
   const depth = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, alphaTest: 0.5, side: THREE.DoubleSide }); cast.customDepthMaterial = depth;
@@ -68,7 +69,7 @@ export function buildActor(kit, a, clips) {
       // ft: pose time. Motion blur moves the body between sub-samples but never blends two drawings.
       const x = xform(a, t), q = pick(ft) || pick(t); root.visible = x.vis && !!q; if (!root.visible) return;
       const tx = texs.get(urlOf(ft)) || texs.get(urlOf(t)); if (tx && tx !== shown) { shown = tx; U.map.value = tx; depth.map = tx; } if (!shown) { root.visible = false; return; }
-      const { c } = q; const k = H / c.refHeight, w = c.width * k, h = c.height * k; m.scale.set(w * (1 + 2 * PADDING), h * (1 + 2 * PADDING), 1); cast.scale.set(w, h, 1); m.position.set((c.width / 2 - c.anchorX) * k, h / 2 - (c.height - c.footY) * k, 0); cast.position.copy(m.position);
+      const { c } = q; const k = H / c.refHeight, w = c.width * k, h = c.height * k; m.scale.set(w * (1 + 2 * PADDING), h * (1 + 2 * PADDING), 1); cast.scale.set(w, h, 1); m.position.set((c.width / 2 - c.anchorX) * k, h / 2 - (c.height - c.footY) * k, 0); cast.position.copy(m.position); U.bend.value = (sway(a, t) * (a.flip ? -1 : 1) * h) / m.scale.x; // the upper body trails behind the feet
       let br = 0; if (c.frames === 1) br = Math.sin(t * 5.2 + a.seed) * 0.022; // stills breathe so they never look frozen
       root.position.set(x.p[0], 0, x.p[2]); flip.position.y = x.p[1]; const f = a.flip ? -1 : 1; const tk = talkLevel(a.talk, t) * (c.frames === 1 ? 0.09 : 0.06); flip.scale.set(x.sx * f * (1 - br * 0.6 - tk * 0.45), x.sy * (1 + br + tk), 1);
       const yaw = Math.atan2(camera.position.x - x.p[0], camera.position.z - x.p[2]) * 0.85; flip.rotation.set(x.rx, yaw + x.ry, x.rz + (a.rz ?? 0) + (a.boil ? Math.sin(Math.floor(t * 6 + 1e-3) * 12.9898 + a.seed) * 0.007 : 0) + (c.frames === 1 ? Math.sin(t * 2.6 + a.seed) * 0.012 : 0), 'YXZ');

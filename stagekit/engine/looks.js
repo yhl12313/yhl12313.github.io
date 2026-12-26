@@ -1,4 +1,5 @@
 // A "look" decides how the same project is staged: set, lettering, layout, rhythm and scene changes. 'map' is the original game-map stage.
+import { enterDur } from './motion.js';
 export const LOOKS = {
   map: { ko: '게임 맵', note: '빛줄기와 입체 글자가 있는 3D 맵', step: 0, font: '', post: {} },
   paper: { ko: '종이 극장', note: '오려 붙인 종이 무대. 끊어지는 스톱모션', step: 12, font: 'BlackHanSans', post: { vignette: 0.12, bloom: 0, saturation: 1.04, grain: 0.05, shake: 0.35 } },
@@ -40,23 +41,23 @@ export function spread(sc, t, look) {
   A.at = [P.x, P.y, A.at[2]]; A.height = P.h * (st ? 0.92 : 1); const dx = P.x - x0, mv = (p) => p && [p[0] + dx, ...p.slice(1)]; if (A.enter?.from && A.enter.type === 'jump') A.enter = { ...A.enter, from: mv(A.enter.from) };
   const set = (x, [y, z, size, max]) => x && Object.assign(x, { at: [P.l, y, z], size, max }); set(num, P.num); set(nm, num ? P.nm : [2, P.nm[1], P.nm[2] * 1.35, P.nm[3]]);
   if (st) { set(st, [2.55, -0.6, 1.35, 4]); set(nm, [0.7, 0.9, 0.95, 3.6]); }
-  sc.events = sc.events.filter((e) => e.type !== 'cloudring').map((e) => (e.at ? { ...e, at: mv(e.at) } : e)); sc.props = sc.props.map((p) => (p.type === 'tearsheet' ? p : p.type === 'iceblock' ? { ...p, at: [P.l, 2.3, -1.5], size: [2.7, 1.95, 0.7] } : { ...p, at: mv(p.at) })); if (num && sc.props.some((p) => p.type === 'iceblock')) set(num, [3.25, -0.85, 1.6, 2]);
-  if (sc.frame) sc.frame = { ...sc.frame, at: mv(sc.frame.at) }; if (sc.camera) sc.camera = sc.camera.map((k) => (k.shot === 'prop' ? { ...k, x: P.x } : k));
+  sc.events = sc.events.filter((e) => e.type !== 'cloudring').map((e) => (e.at ? { ...e, at: mv(e.at) } : e)); sc.props = sc.props.map((p) => (p.type === 'tearsheet' ? p : { ...p, at: mv(p.at) }));
+  if (sc.frame) sc.frame = { ...sc.frame, at: mv(sc.frame.at) }; if (sc.camera) sc.camera = sc.camera.map((k) => (k.shot === 'prop' ? { ...k, x: P.x } : k.near ? { ...k, pos: mv(k.pos), look: mv(k.look) } : k));
 }
 // Re-stage a scene made for the game map as paper theatre: fewer flashes, another layout, another order of appearance. Runs before the user's own changes.
 export function restage(sc, t) {
-  const solo = SOLO.includes(t), A = sc.actors[0], drop = t === 'blast' ? ['flash', 'rays'] : ['flash', 'shockwave', 'smoke', 'rays', 'sparks', 'embers', 'splash']; sc.frame = undefined; sc.rays = false;
-  let n = 0; sc.events = sc.events.filter((e) => !drop.includes(e.type)).map((e) => (['debris', 'gems', 'confetti', 'bells', 'stars'].includes(e.type) ? { ...e, type: 'scraps', _was: n++ } : e.type === 'freeze' ? { t: e.t, type: 'snow', count: 60, _k: e._k, _base: e._base } : ['cloud', 'cloudring', 'cloudfloor'].includes(e.type) && !e.colors ? { ...e, colors: ['#fffdf6', '#ffffff', '#d9cfba'] } : e)).filter((e) => !(e._was > 0)); for (const e of sc.events) delete e._was;
-  if (sc.out === 'zoomflash' || sc.out === 'whip') sc.out = 'sheet';
+  const solo = SOLO.includes(t), A = sc.actors[0], drop = t === 'blast' ? ['flash', 'rays'] : ['flash', 'shockwave', 'smoke', 'rays', 'sparks', 'embers', 'splash', 'shadow']; sc.frame = undefined; sc.rays = false;
+  let n = 0; sc.events = sc.events.filter((e) => !drop.includes(e.type)).map((e) => (['debris', 'gems', 'confetti', 'bells', 'stars'].includes(e.type) ? { ...e, type: 'scraps', _was: n++ } : e.type === 'freeze' ? { t: e.t, type: 'snow', count: 60, _k: e._k, _base: e._base } : ['cloud', 'cloudring', 'cloudfloor', 'swirl'].includes(e.type) && !e.colors ? { ...e, colors: ['#fffdf6', '#ffffff', '#d9cfba'] } : e)).filter((e) => !(e._was > 0)); for (const e of sc.events) delete e._was;
+  if (['zoomflash', 'whip', 'glide'].includes(sc.out)) sc.out = 'sheet';
   sc.props = sc.props.filter((p) => p.type !== 'iceblock').map((p) => (solo && p.type === 'jackbox' ? { ...p, at: [p.at[0] + 0.42, 0, -0.5] } : p));
   if (SELF.includes(t)) return;
   for (const a of sc.actors) {
     if (a.silhouette) { delete a.outline; delete a.outlineColor; delete a.glow; delete a.glowColor; }
-    if (a.enter && ['drop', 'rise', 'pop'].includes(a.enter.type)) a.enter = { t: a.enter.t, type: 'flip', dur: 0.42 }; else if (!a.enter && solo) a.enter = { t: 0.3, type: 'flip', dur: 0.42 };
+    if (a.enter && ['drop', 'rise', 'pop', 'turn'].includes(a.enter.type)) a.enter = { t: a.enter.t, type: 'flip', dur: 0.42 }; else if (!a.enter && solo) a.enter = { t: 0.3, type: 'flip', dur: 0.42 };
   }
   if (!solo) return;
   // The figure and the number stand side by side.
-  const num = sc.texts.find((x) => x.style === 'number'), nm = sc.texts.find((x) => x.style === 'name'), st = sc.texts.find((x) => x.style === 'stat'), at = A.enter?.t ?? 0.4; A.at = [num ? 0.42 : 0.1, 0, 0]; A.height = 2.55;
+  const num = sc.texts.find((x) => x.style === 'number'), nm = sc.texts.find((x) => x.style === 'name'), st = sc.texts.find((x) => x.style === 'stat'), at = A.enter ? A.enter.t + Math.max(0, enterDur(A.enter) - 0.45) : 0.4; A.at = [num ? 0.42 : 0.1, 0, 0]; A.height = 2.55;
   for (const x of [num, nm]) if (x) { delete x.at; delete x.size; delete x.max; }
   if (num) num.enter = { t: ['cloud', 'lightning', 'blast', 'slash', 'spot'].includes(t) ? at + 0.55 : 0.08, type: 'flip', dur: 0.4 }; if (nm) nm.enter = { t: at + 0.75, type: 'slap' };
   if (t === 'freeze') { A.at = [0.55, 0, 0]; A.height = 2.15; }

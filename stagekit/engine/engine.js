@@ -1,6 +1,7 @@
 // Renderer: builds scenes on demand, draws any moment of the timeline, and answers "what is under this pixel".
 import * as THREE from 'three';
-import { clamp, E, ease, lerp, lerp3, xform, hash } from './util.js';
+import { clamp, E, ease, lerp, lerp3, hash } from './util.js';
+import { xform, spring } from './motion.js';
 import { makeKit, buildStage } from './stage.js';
 import * as helpers from './stage.js';
 import { buildPaperStage } from './papercraft.js';
@@ -68,14 +69,16 @@ export function createEngine(canvas) {
     for (const a of sc.actors) { a.seed = hash(a.id) % 100; a.boil = !!sc.step; const x = buildActor(kit, a, clips); actors[a.id] = x; scene.add(x.root); }
     for (const p of sc.props) {
       const G = new THREE.Group(), o = new THREE.Group(); o.add(G); scene.add(o); const f = PROPS[p.type]; if (!f) continue; let tex = null; if (p.type === 'image') { tex = p.url ? await loadTexture(p.url).catch(() => null) : null; if (!tex) continue; }
-      const up = f({ THREE, kit, G, spec: p, tex, helpers, sc }); if (p.type === 'iceblock') G.traverse((m) => { if (m.isMesh) m.renderOrder = 1; }); props.push({ p, o, G, up });
+      const up = f({ THREE, kit, G, spec: p, tex, helpers, sc }); if (p.type === 'iceblock') G.traverse((m) => { if (m.isMesh) m.renderOrder = p.front ? 4 : 1; }); props.push({ p, o, G, up });
     }
     const texts = sc.texts.map((s) => buildText(s)); texts.forEach((t) => scene.add(t.root)); const fx = buildFx(kit, sc, seed); scene.add(fx.group);
     return { sc, scene, cam, stage, actors, props, texts, async load(t) { t = hold(t); await Promise.all(Object.values(actors).map((a) => a.load(t))); },
       update(t, ft = t) {
         const sc = this.sc, c = cameraAt(sc, t), s = screenFx(sc, t), sk = look.shake ?? sc.post?.shake ?? LOOK.shake; s.shake = s.shake.map((x) => x * sk); let zf = 1 - s.zoom; const end = sc.duration - t; const tr = { white: 0, iris: 1, shift: 0, black: 0, cd: 0, cv: 0, ce: 0, cc: '#fff' }; for (const [on, u, d, c] of [[sc.out, 1 - end / 0.2, 1, sc.cover], [sc.in, t / 0.22, -1, sc.inCover]]) if ((on === 'sheet' || on === 'wipe') && u >= 0 && u < 1) Object.assign(tr, { cd: d, cv: -0.2 + 1.4 * (d > 0 ? E.inOut(u) : E.in(u)), ce: on === 'sheet' ? 1 : 0, cc: c || '#e5381f' });
-        if (sc.out === 'zoomflash' && end < 0.2) { const u = E.in(1 - end / 0.2); zf *= 1 - 0.42 * u; tr.white = 0.55 * u; } if (sc.in === 'zoomflash') tr.white = Math.max(tr.white, 0.55 * clamp(1 - t / 0.14));
-        if (sc.out === 'whip' && end < 0.14) tr.shift = E.in(1 - end / 0.14); if (sc.in === 'whip' && t < 0.16) tr.shift = -(1 - E.out(t / 0.16)); if (sc.out === 'iris' && end < 0.35) tr.iris = E.inOut(end / 0.35); if (sc.in === 'iris' && t < 0.3) tr.iris = E.out(t / 0.3); if (sc.out === 'fade' && end < 0.3) tr.black = 1 - end / 0.3; if (sc.in === 'fade' && t < 0.3) tr.black = 1 - t / 0.3;
+        if (sc.out === 'zoomflash' && end < 0.24) { const u = E.in(1 - end / 0.24); zf *= 1 - 0.42 * u; tr.white = 0.55 * u; } if (sc.in === 'zoomflash') tr.white = Math.max(tr.white, 0.55 * E.sineIn(clamp(1 - t / 0.18)));
+        // Glide: the camera leans back, runs off sideways, and brakes into the next scene from the other side. Every other cut goes the other way.
+        let gx = 0, gr = 0; const side = (n) => (n % 2 ? -1 : 1); if (sc.out === 'glide' && end < 0.34) { const u = 1 - end / 0.34, k = u * u * (1.5 * u - 0.5), d = side(idx); gx = d * 5.2 * k; gr = -d * 0.05 * k; tr.shift = d * 0.3 * E.in(u); } if (sc.in === 'glide' && t < 0.62) { const u = t / 0.62, k = 1 - spring(u * 1.25, 0.75) * 0.999, d = side(idx - 1); gx = -d * 5.2 * k * (1 - E.in(u)); gr = d * 0.05 * k * (1 - u); tr.shift = -d * 0.3 * (1 - u) ** 4; } c.pos = [c.pos[0] + gx, c.pos[1], c.pos[2]]; c.look = [c.look[0] + gx, c.look[1], c.look[2]]; c.roll += gr;
+        if (sc.out === 'whip' && end < 0.2) tr.shift = E.in(1 - end / 0.2); if (sc.in === 'whip' && t < 0.26) tr.shift = -(1 - E.out(t / 0.26)); if (sc.out === 'iris' && end < 0.35) tr.iris = E.inOut(end / 0.35); if (sc.in === 'iris' && t < 0.3) tr.iris = E.out(t / 0.3); if (sc.out === 'fade' && end < 0.3) tr.black = E.sineInOut(1 - end / 0.3); if (sc.in === 'fade' && t < 0.3) tr.black = E.sineInOut(1 - t / 0.3);
         // Wide frames keep the subject's height; the stage was composed for 9:16.
         cam.aspect = W / H; cam.fov = c.fov * zf; cam.position.set(c.pos[0] + s.shake[0], c.pos[1] + s.shake[1], c.pos[2]); cam.up.set(0, 1, 0); cam.lookAt(c.look[0] + s.shake[0] * 0.4, c.look[1] + s.shake[1] * 0.4, c.look[2]); cam.rotateZ(c.roll + s.shake[2]); cam.updateProjectionMatrix(); cam.updateMatrixWorld(true);
         // Paper look: everything on stage is held for whole poses, only the camera glides.
