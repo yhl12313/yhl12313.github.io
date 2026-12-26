@@ -76,7 +76,7 @@ export function buildActor(kit, a, clips) {
       if (base && all) { base.scale.x = clamp(all.fw * k * 1.12, H * 0.2, Math.max(H * 0.2, all.w * k * 1.1)); base.position.x = (all.fx - c.anchorX) * k; }
       U.px.value.set(1 / c.width, 1 / c.height); U.ow.value = (a.outline ?? bs.outline ?? 0.026) / k; if (bs.soft) { U.so.value.set((0.055 * f * fit) / k / c.width, (-0.07 * fit) / k / c.height); U.sr.value = (0.06 * fit) / k; } else if (bs.hard) U.so.value.set((0.1 * f * fit) / k / c.width, (-0.06 * fit) / k / c.height); U.op.value = x.op; U.white.value = x.white;
       let sil = a.silhouette === true ? 1 : 0; if (typeof a.silhouette === 'number') sil = t < a.silhouette ? 1 : 1 - E.out(clamp((t - a.silhouette) / 0.18)); U.fill.value = sil; U.gw.value = a.glow && sil > 0.02 ? (0.05 * sil) / k : a.glow && !a.silhouette ? 0.045 / k : 0;
-      const up = clamp(x.p[1] / 4); const body = now === undefined ? all : now, wide = (body ? body.w * k * 1.5 : H * 0.72) * lerp(1, 0.45, up) * x.sx;
+      const up = clamp(x.p[1] / 4); const body = now && all ? { x: lerp(all.x, now.x, 0.4), w: lerp(all.w, now.w, 0.4) } : now || all, wide = (body ? body.w * k * 1.5 : H * 0.72) * lerp(1, 0.45, up) * x.sx;
       blob.scale.set(wide, (bs.stand ? 0.42 : 0.52) * Math.sqrt(wide * H * 0.72), 1); blob.position.x = body ? (body.x - c.anchorX) * k * f * x.sx : 0; blob.material.opacity = now === null ? 0 : (1 - up * 0.8) * x.op;
     },
     dispose() { for (const x of texs.values()) x.dispose(); blobTex.dispose(); },
