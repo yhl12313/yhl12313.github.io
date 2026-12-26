@@ -71,6 +71,13 @@ const JOBS = {
     const P = plan(boxes), blobs = await pool(E, 3, async (e) => { const im = await createImageBitmap(new Blob([await e.data()], { type: 'image/png' })), r = await crop(im, P); im.close(); say({ stage: 'frames', done: ++n, total: E.length * 1.5 }); return r; });
     return { ...P.meta, frames: blobs.length, fps: 30, duration: blobs.length / 30, kind: 'sequence', hd: true, blobs };
   },
+  // The GIF often leaves out the first frames of the sequence. Find where it starts; -1 = it is the same motion resampled.
+  async align({ sd, hd }) {
+    const S = 96, thumb = (c) => { const m = new Map(); return async (i) => { if (!m.has(i)) { const im = await createImageBitmap(c.blobs[i]), k = 50 / c.refHeight, o = new OffscreenCanvas(S, S), g = o.getContext('2d', { willReadFrequently: true }); g.drawImage(im, S / 2 - c.anchorX * k, S * 0.75 - c.footY * k, im.width * k, im.height * k); im.close(); m.set(i, g.getImageData(0, 0, S, S).data); } return m.get(i); }; };
+    const extra = hd.frames - sd.frames; if (extra < 0) return { offset: -1 }; const A = thumb(sd), B = thumb(hd), step = Math.max(1, Math.floor(sd.frames / 16)), pick = []; for (let i = 0; i < sd.frames; i += step) pick.push(i);
+    const score = async (at) => { let s = 0; for (const i of pick) { const a = await A(i), b = await B(at(i)); for (let k = 0; k < a.length; k++) s += Math.abs(a[k] - b[k]); } return s; }; let best = await score((i) => Math.min(hd.frames - 1, Math.floor((i * hd.frames) / sd.frames + 1e-4))), offset = extra ? -1 : 0;
+    for (let o = 0; o <= extra; o++) { const s = await score((i) => i + o); if (s < best) { best = s; offset = o; } } return { offset };
+  },
   async image({ url, blob }, say) {
     const im = await createImageBitmap(blob || new Blob([await download(url, say)])), c = new OffscreenCanvas(im.width, im.height), g = c.getContext('2d'); g.drawImage(im, 0, 0); const box = bboxOf(g.getImageData(0, 0, im.width, im.height).data, im.width, im.height), P = plan(box ? [box] : [[0, im.width - 1, 0, im.height - 1]]);
     return { ...P.meta, frames: 1, fps: 1, duration: 1, kind: 'still', blobs: [await crop(im, P)] };
