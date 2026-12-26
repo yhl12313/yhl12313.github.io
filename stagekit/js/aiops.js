@@ -4,7 +4,7 @@ import { db } from './store.js';
 import { toast } from './ui.js';
 import * as fk from './fankit.js';
 import { compile, newProject, newScene, setPath, getPath, check, uid, isEmpty, FIELDS, TEMPLATE_INFO, DEFAULTS, THEMES, LOOK, LOOKS, TONES, WORLD_KO } from './compile.js';
-import { WORLDS, worldOf, homeOf } from '../engine/worlds.js';
+import { WORLDS, TIERS, worldOf, homeOf } from '../engine/worlds.js';
 import { voiceSet, voiceSkins, MOODS } from './voices.js';
 import { SFX_KO } from './sfx.js';
 import { AIR_KO, EVENTS, PROPS_KO, TEXT_KO, ENTER, SHOT, OUT, RATIO, THEME_KO } from './names.js';
@@ -51,9 +51,10 @@ function sceneSet(k, v) {
   if (!SCENE.test(k)) bad(`장면 설정 '${k}'는 없습니다. stagekit_guide의 scene 항목을 보세요`); if (v === null) return v; if (k === 'duration' && !(v >= 0.3 && v <= 60)) bad('duration은 0.3~60초입니다'); if (k === 'out') one(v, outs, '전환'); if (k === 'shot') one(v, shots, '카메라 구도'); if (k === 'look') one(v, Object.keys(LOOKS), '스타일'); if (k === 'tone') one(v, Object.keys(TONES), '색 조합'); if (k === 'theme') one(v, Object.keys(THEMES), '테마'); if (k === 'world') one(v, ['auto', 'off', ...Object.keys(WORLDS)], '세계관'); if (k === 'world2') one(v, Object.keys(WORLDS), '세계관'); if (k === 'bg.mode') one(v, ['stage', 'solid', 'gradient', 'image', 'green'], '배경'); if (k === 'bg.url') url(v, k);
   if ((/^bg\.c|^pal\./.test(k)) && !/^#[0-9a-f]{6}$/i.test(v)) bad(`${k}는 #rrggbb 색상값입니다`); return v;
 }
+const tierKey = (v) => { const s = String(v).trim().toLowerCase(), k = Object.keys(TIERS).find((q) => q === s || TIERS[q].ko === s || q.replace(/s$/, '') === s) || { 다이아: 'diamond', 마스터즈: 'masters', 레전드: 'legendary', 미씩: 'mythic' }[s]; return k || bad(`티어 '${v}'가 없습니다. 쓸 수 있는 값: ${Object.entries(TIERS).map(([q, w]) => `${q}(${w.ko})`).join(', ')}`); };
 function params(t, p) {
   const q = {}, F = FIELDS[t], also = ['title', 'name', 'say', 'voiceSkin', 'height', 'clip', 'leftOpts', 'rightOpts', 'flipRight', 'glow', 'froms', 'hint'];
-  for (const [k, v] of Object.entries(p || {})) { if (!F.includes(k) && !also.includes(k)) bad(`${t} 템플릿에는 '${k}' 값이 없습니다. 쓸 수 있는 값: ${F.join(', ') || '없음'}`); q[k] = ['brawler', 'left', 'right'].includes(k) ? brawler(v) : k === 'brawlers' ? (Array.isArray(v) && v.length ? v.slice(0, 6).map(brawler) : bad('brawlers는 브롤러 목록입니다')) : v; if (k === 'lines' && !(Array.isArray(v) && v.length && v.every((l) => ['left', 'right'].includes(l?.who) && typeof l.text === 'string'))) bad("lines는 [{who:'left'|'right', text}] 목록입니다"); }
+  for (const [k, v] of Object.entries(p || {})) { if (!F.includes(k) && !also.includes(k)) bad(`${t} 템플릿에는 '${k}' 값이 없습니다. 쓸 수 있는 값: ${F.join(', ') || '없음'}`); q[k] = ['brawler', 'left', 'right'].includes(k) ? brawler(v) : k === 'brawlers' ? (Array.isArray(v) && v.length ? v.slice(0, 6).map(brawler) : bad('brawlers는 브롤러 목록입니다')) : v; if (k === 'tier') q[k] = tierKey(v); if (k === 'division' && v !== null && ![1, 2, 3].includes(v)) bad('division은 1, 2, 3 중 하나입니다. 없애려면 null'); if (k === 'lines' && !(Array.isArray(v) && v.length && v.every((l) => ['left', 'right'].includes(l?.who) && typeof l.text === 'string'))) bad("lines는 [{who:'left'|'right', text}] 목록입니다"); }
   if (q.answer !== undefined && !(Number.isInteger(q.answer) && q.answer >= 1)) bad('answer는 1부터 시작하는 순서입니다'); return q;
 }
 
@@ -150,8 +151,10 @@ export function guide({ topic } = {}) {
 4. 대본의 말은 바꾸지 말고 captions로 넣습니다. 한 자막은 16자 안팎, 장면 안의 초(t, end)로 말의 순서에 맞춥니다. 인물의 대사는 talk의 lines나 bubble로 넣습니다.
 5. 대본에 적힌 행동은 장면에 직접 더합니다. 예: 다이너마이트를 던진다 → props {type:'dynamite', explode:1.2, enter:{t:0.4,type:'fly'}} + events explosion, burst, sticks를 t:1.2에. 웃는다 → actions jump, 놀란다 → actions shake + events zoom.
 6. 이야기의 장소가 정해져 있으면 장면 set의 world로 장소를 고정합니다. 예: 다이너마이크가 바다에 갔다 → world:'beach'.
-7. snapshot으로 전 장면을 보고, 행동이 있는 장면은 scene을 줘서 흐름까지 확인합니다.`,
-    worlds: `world: auto(장면의 첫 브롤러에 맞춤, 새 프로젝트의 기본값), off(없음), ${Object.entries(WORLDS).map(([k, W]) => `${k}(${W.ko}: ${[W.mark[0], ...W.near.map((n) => n[0])].join(', ')})`).join(', ')}
+7. 경쟁전 티어 이야기는 tier 템플릿을 씁니다. params {tier:'gold', division:2, brawler}. 티어마다 무대와 공식 배지와 등장이 정해져 있습니다. 같은 티어의 다음 장면은 drop, versus, talk, ending에 set {world:'gold'}를 줘서 무대를 이어 갑니다. 티어 순서: 브론즈, 실버, 골드, 다이아몬드, 신화, 전설, 마스터, 프로. 프로에는 I~III 단계가 없습니다.
+8. snapshot으로 전 장면을 보고, 행동이 있는 장면은 scene을 줘서 흐름까지 확인합니다.`,
+    worlds: `world: auto(장면의 첫 브롤러에 맞춤, 새 프로젝트의 기본값), off(없음), ${Object.entries(WORLDS).filter(([, W]) => !W.tier).map(([k, W]) => `${k}(${W.ko}: ${[W.mark[0], ...W.near.map((n) => n[0])].join(', ')})`).join(', ')}
+경쟁전 티어 무대: ${Object.entries(TIERS).map(([k, W]) => `${k}(${W.ko}: ${[W.mark[0], ...W.near.map((n) => n[0])].join(', ')}, 등장 ${W.enter[0]})`).join(', ')}. 어떤 템플릿에도 world로 쓸 수 있습니다.
 project set {world}는 영상 전체, scene set {world}는 그 장면만. versus는 양쪽 브롤러의 세계가 반씩 나옵니다. lineup, tease, voicequiz는 정답이 드러나지 않게 auto에서 비워 둡니다. split, ladder, popup은 종이가 무대를 덮어 색만 바뀝니다.
 자동으로 놓인 소품은 'props:w-이름0', 입자는 'events:w-air'라서 set과 remove로 고칠 수 있습니다. pal.*나 palette.*, tone을 직접 정하면 그 값이 먼저입니다.`,
     start: `새 방문은 빈 대지(blank 장면 하나)로 시작합니다. 순서: guide → search로 브롤러 key 확인 → edit으로 장면 추가 → snapshot으로 눈으로 확인 → 고치기 → export.

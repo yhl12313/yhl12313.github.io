@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { canvasTex } from './stage.js';
 import { PAPER_PROPS } from './papercraft.js';
 import { DECOR } from './decor.js';
+import { TIER_DECOR } from './tiers.js';
 import { clamp, E, lerp, talkLevel } from './util.js';
 const Q = (txt, bg1, bg2, disc, ink) => canvasTex(512, 512, (g, w) => { const n = 5, s = w / n; for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { g.fillStyle = (i + j) % 2 ? bg1 : bg2; g.fillRect(i * s, j * s, s, s); } g.beginPath(); g.arc(w / 2, w / 2, w * 0.31, 0, 7); g.fillStyle = disc; g.fill(); g.lineWidth = 16; g.strokeStyle = '#1b0f2b'; g.stroke(); g.fillStyle = ink; g.strokeStyle = '#1b0f2b'; g.lineWidth = 26; g.lineJoin = 'round'; g.font = `${w * 0.44}px BrawlLatin, BrawlKo`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.strokeText(txt, w / 2, w * 0.53); g.fillText(txt, w / 2, w * 0.53); });
 const starShape = (r, k = 0.5, n = 5) => { const s = new THREE.Shape(); for (let i = 0; i < n * 2; i++) { const a = Math.PI / 2 + (i * Math.PI) / n, q = i % 2 ? r * k : r; s[i ? 'lineTo' : 'moveTo'](Math.cos(a) * q, Math.sin(a) * q); } s.closePath(); return s; };
@@ -14,6 +15,7 @@ export const gemGeo = (r) => { const g = new THREE.OctahedronGeometry(r); g.scal
 export const PROPS = {
   ...PAPER_PROPS,
   ...DECOR,
+  ...TIER_DECOR,
   jackbox({ kit, G, spec }) {
     const c1 = spec.color || '#d6117f', { box, cyl, ball, mat, mesh } = kit; const body = new THREE.Group();
     const inner = box(1.42, 1.3, 1.42, '#1b0f2b', { r: 0.06 }); inner.position.y = 0.65; body.add(inner);
@@ -44,5 +46,5 @@ export const PROPS = {
   tv({ kit, G, spec }) { const b = kit.box(1.9, 1.3, 0.6, spec.color || '#5a3f9a'); b.position.y = 0.85; const p = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 1.02), new THREE.MeshBasicMaterial({ map: canvasTex(640, 408, (c, w, h) => { c.fillStyle = '#0b1f3a'; c.fillRect(0, 0, w, h); c.fillStyle = spec.color2 || '#6ff0ff'; c.font = '150px BrawlLatin, BrawlKo'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(spec.text || spec.symbol || '?', w / 2, h / 2, w * 0.92); c.fillStyle = 'rgba(255,255,255,.05)'; for (let y = 0; y < h; y += 8) c.fillRect(0, y, w, 3); }) })); p.position.set(0, 0.87, 0.31); G.add(b, p); for (const x of [-0.6, 0.6]) { const l = kit.cyl(0.07, 0.05, 0.24, '#33254f'); l.position.set(x, 0.12, 0); G.add(l); } },
   // Sound bars driven by a character's voice: { type: 'wave', of: actorId }
   wave({ G, spec }) { const n = spec.count ?? 15, w = spec.w ?? 2.2, mats = [spec.color || '#ffe24a', spec.color2 || '#ffffff'].map((c) => new THREE.MeshBasicMaterial({ color: c })), bar = new THREE.PlaneGeometry(1, 1), bk = new THREE.MeshBasicMaterial({ color: '#150a24' }), B = []; for (let i = 0; i < n; i++) { const b = new THREE.Mesh(bar, bk), f = new THREE.Mesh(bar, mats[i % 2]); f.position.z = 0.01; b.position.x = f.position.x = ((i - (n - 1) / 2) / n) * w; G.add(b, f); B.push([b, f]); } const bw = (w / n) * 0.62; return (t) => B.forEach(([b, f], i) => { const d = Math.abs(i - (n - 1) / 2), v = talkLevel(spec.env, t - d * 0.012) * (1 - (d / n) * 1.1) * (0.65 + 0.35 * Math.sin(i * 2.4 + t * 31)), h = 0.07 + Math.max(0, v) * (spec.h ?? 0.75); f.scale.set(bw, h, 1); b.scale.set(bw + 0.05, h + 0.05, 1); }); },
-  image({ G, spec, tex }) { const t = tex, k = t.image.width / t.image.height, h = spec.height ?? 1.4; const m = new THREE.Mesh(new THREE.PlaneGeometry(h * k, h), new THREE.MeshBasicMaterial({ map: t, transparent: true, alphaTest: 0.02, side: THREE.DoubleSide })); m.position.y = h / 2; G.add(m); return (tt, s, cam) => { if (spec.billboard !== false) m.rotation.y = Math.atan2(cam.position.x - G.position.x, cam.position.z - G.position.z); }; },
+  image({ G, spec, tex }) { const t = tex, k = t.image.width / t.image.height, h = spec.height ?? 1.4; const m = new THREE.Mesh(new THREE.PlaneGeometry(h * k, h), new THREE.MeshBasicMaterial({ map: t, transparent: true, alphaTest: 0.02, side: THREE.DoubleSide, fog: !spec.crisp })); m.position.y = h / 2; G.add(m); return (tt, s, cam) => { if (spec.billboard !== false) m.rotation.y = Math.atan2(cam.position.x - G.position.x, cam.position.z - G.position.z); }; },
 };

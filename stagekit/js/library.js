@@ -4,8 +4,8 @@ import { h, icon, btn, iconBtn, section, fold, row, note, slider, color, toggle,
 import * as fk from './fankit.js';
 import { db } from './store.js';
 import { fonts, addFont, removeFont, restoreFont, ensureFont } from './fonts.js';
-import { TEMPLATE_INFO, DEFAULTS, THEMES, LOOK, LOOKS, TONES, isEmpty } from './compile.js';
-import { WORLDS, WORLD_KO } from '../engine/worlds.js';
+import { TEMPLATE_INFO, DEFAULTS, THEMES, LOOK, LOOKS, TONES, isEmpty, sceneName } from './compile.js';
+import { WORLDS, WORLD_KO, TIERS } from '../engine/worlds.js';
 import { SETS } from '../engine/papercraft.js';
 import { voiceSet } from './voices.js';
 import { audition } from './audio.js';
@@ -26,12 +26,13 @@ const pic = (url, q = 'width=200&format=webp') => (url ? h('img', { src: fk.size
 const searchBox = (ph, val, on) => { const i = h('input.txt', { type: 'search', placeholder: ph, 'aria-label': ph, value: val }); i.addEventListener('input', () => on(i.value)); return h('div.search', {}, icon('search', 18), i); };
 
 // ---- templates ---------------------------------------------------------------------------
-function applyTemplate(k) {
-  const s = scene(), p = s.p; if (k === s.t) return; change(() => { const keep = p.brawler || p.brawlers?.[0] || p.left; s.t = k; s.p = structuredClone(DEFAULTS[k]); if (keep) { if (s.p.brawler) s.p.brawler = keep; else if (s.p.left) s.p.left = keep; else if (s.p.brawlers) s.p.brawlers[0] = keep; } if (p.rank !== undefined && s.p.rank !== undefined) s.p.rank = p.rank; s.o = { scene: Object.fromEntries(Object.entries(s.o.scene || {}).filter(([q]) => q !== 'duration')) }; }, { panel: true }); refresh(); goScene(app.i); commit(); toast(`${app.i + 1}번 장면을 ‘${TEMPLATE_INFO[k][0]}’ 템플릿으로 바꿨습니다`, '', UNDO);
+function applyTemplate(k, extra) {
+  const s = scene(), p = s.p; if (k === s.t && !extra) return; change(() => { const keep = p.brawler || p.brawlers?.[0] || p.left; s.t = k; s.p = { ...structuredClone(DEFAULTS[k]), ...extra }; if (extra && s.o.scene) delete s.o.scene.world; if (keep) { if (s.p.brawler) s.p.brawler = keep; else if (s.p.left) s.p.left = keep; else if (s.p.brawlers) s.p.brawlers[0] = keep; } if (p.rank !== undefined && s.p.rank !== undefined) s.p.rank = p.rank; s.o = { scene: Object.fromEntries(Object.entries(s.o.scene || {}).filter(([q]) => q !== 'duration')) }; }, { panel: true }); refresh(); goScene(app.i); commit(); toast(`${app.i + 1}번 장면을 ‘${TEMPLATE_INFO[k][0]}’ 템플릿으로 바꿨습니다`, '', UNDO);
 }
-const addTemplate = (k) => { if (isEmpty(app.P) && app.P.scenes.length < 2) { applyTemplate(k); return; } addScene(k); toast(`‘${TEMPLATE_INFO[k][0]}’ 장면 추가`, '', UNDO); };
+const addTemplate = (k, extra) => { if (isEmpty(app.P) && app.P.scenes.length < 2) { applyTemplate(k, extra); return; } addScene(k, extra); toast(`‘${sceneName(scene())}’ 장면 추가`, '', UNDO); };
+const ENTER_KO = { drop: '투기장에 낙하', lightning: '번개와 함께', blast: '폭발 속에서', freeze: '얼음 결정 속에서', cloud: '보라 연기 속에서', slash: '검격과 함께', spot: '조명 아래에서' };
 function tplTab() {
-  const rep = st.tpl === 'swap', card = ([k, [n, t]]) => h('button.tpl', { type: 'button', 'aria-pressed': rep ? String(scene().t === k) : undefined, onclick: () => (rep ? applyTemplate(k) : addTemplate(k)) }, h('i', {}, icon(TPL_ICON[k], 20)), h('span', {}, h('b', {}, n), h('small', {}, t)), icon(rep ? (scene().t === k ? 'check' : 'swap') : 'plus', 18)); return [section('', seg('', { get: () => st.tpl, set: (v) => { st.tpl = v; setTimeout(() => renderLibrary(true), 0); } }, [['add', '새 장면 추가'], ['swap', '이 장면 바꾸기']]), h('div.tpls', {}, Object.entries(TEMPLATE_INFO).map(card)))];
+  const rep = st.tpl === 'swap', card = ([k, [n, t]]) => h('button.tpl', { type: 'button', 'aria-pressed': rep ? String(scene().t === k) : undefined, onclick: () => (rep ? applyTemplate(k) : addTemplate(k)) }, h('i', {}, icon(TPL_ICON[k], 20)), h('span', {}, h('b', {}, n), h('small', {}, t)), icon(rep ? (scene().t === k ? 'check' : 'swap') : 'plus', 18)); return [section('', seg('', { get: () => st.tpl, set: (v) => { st.tpl = v; setTimeout(() => renderLibrary(true), 0); } }, [['add', '새 장면 추가'], ['swap', '이 장면 바꾸기']]), h('div.tpls', {}, Object.entries(TEMPLATE_INFO).filter(([k]) => k !== 'tier').map(card))), section('경쟁전 티어', note('티어마다 무대, 소품, 효과, 등장이 다릅니다. 공식 배지와 티어 이름이 함께 나옵니다.'), h('div.tpls', {}, Object.entries(TIERS).map(([k, W]) => { const on = scene().t === 'tier' && scene().p.tier === k; return h('button.tpl', { type: 'button', 'aria-pressed': rep ? String(on) : undefined, onclick: () => (rep ? applyTemplate : addTemplate)('tier', { tier: k }) }, h('i.badge', {}, pic(W.badge, 'width=96&format=webp')), h('span', {}, h('b', {}, W.ko), h('small', {}, ENTER_KO[W.enter[0]])), icon(rep ? (on ? 'check' : 'swap') : 'plus', 18)); })))];
 }
 
 // ---- characters ----------------------------------------------------------------------------
@@ -123,9 +124,9 @@ function styleTab() {
 
 // What stands around the character. 'auto' follows the brawler of each scene.
 function worlds(c) {
-  const map = c.look === 'map', own = scene().o.scene?.world, cur = own ?? app.P.world ?? 'off', pick = (k) => { change(() => { const o = (scene().o.scene = { ...scene().o.scene, world: k }); for (const q of Object.keys(o)) if (q.startsWith('palette.')) delete o[q]; }, { panel: true }); commit(); setTimeout(renderAll, 0); };
+  const map = c.look === 'map', own = scene().o.scene?.world, cur = own ?? (scene().t === 'tier' ? scene().p.tier : app.P.world) ?? 'off', pick = (k) => { change(() => { const o = (scene().o.scene = { ...scene().o.scene, world: k }); for (const q of Object.keys(o)) if (q.startsWith('palette.')) delete o[q]; }, { panel: true }); commit(); setTimeout(renderAll, 0); };
   const sw = (W) => (map ? `linear-gradient(transparent 62%, ${W.T.ground[0]} 0), radial-gradient(circle at 50% 45%, ${W.T.glow} 0 8%, ${W.T.rays[1]} 22%, ${W.T.rays[0]} 60%, ${W.T.sky})` : `linear-gradient(${W.pal.base} 0 52%, ${W.pal.l[1]} 0 76%, ${W.pal.pop} 0)`), one = (k, n, bg) => h('button', { type: 'button', 'aria-pressed': String(cur === k), onclick: () => pick(k) }, h('i', { style: { background: bg } }), n);
-  return section('세계관', note(cur === 'auto' ? (c.worldKey ? `이 캐릭터는 ‘${WORLD_KO[c.worldKey]}’입니다. 배경, 소품, 효과가 함께 바뀝니다.` : '캐릭터에 맞는 배경, 소품, 효과를 자동으로 고릅니다. 정답을 숨기는 퀴즈 장면에는 넣지 않습니다.') : '배경, 소품, 효과를 한 번에 바꿉니다.'), h('div.themes', {}, one('auto', '캐릭터에 맞춤', 'conic-gradient(#6e3514 0 17%, #3a2470 0 34%, #2f78d8 0 50%, #1f9a6d 0 67%, #ff2fa8 0 84%, #ffb43a 0)'), one('off', '없음', 'var(--line, #ddd)'), Object.entries(WORLDS).map(([k, W]) => one(k, W.ko, sw(W)))));
+  return section('세계관', note(cur === 'auto' ? (c.worldKey ? `이 캐릭터는 ‘${WORLD_KO[c.worldKey]}’입니다. 배경, 소품, 효과가 함께 바뀝니다.` : '캐릭터에 맞는 배경, 소품, 효과를 자동으로 고릅니다. 정답을 숨기는 퀴즈 장면에는 넣지 않습니다.') : '배경, 소품, 효과를 한 번에 바꿉니다.'), h('div.themes', {}, one('auto', '캐릭터에 맞춤', 'conic-gradient(#6e3514 0 17%, #3a2470 0 34%, #2f78d8 0 50%, #1f9a6d 0 67%, #ff2fa8 0 84%, #ffb43a 0)'), one('off', '없음', 'var(--line, #ddd)'), Object.entries(WORLDS).filter(([, W]) => !W.tier).map(([k, W]) => one(k, W.ko, sw(W)))), h('div.lab', {}, '경쟁전 티어'), h('div.themes', {}, Object.entries(TIERS).map(([k, W]) => one(k, W.ko, sw(W)))));
 }
 // ---- background -----------------------------------------------------------------------------------------------------
 function bgTab() {

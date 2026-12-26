@@ -21,11 +21,11 @@ function parts(kit, G) {
     g: (p = [0, 0, 0], q) => put(new THREE.Group(), p, q), sub: (o) => parts(kit, o),
   };
 }
-const mix = (a, b, k) => '#' + new THREE.Color(a).lerp(new THREE.Color(b), k).getHexString(), dark = (c, k = 0.72) => '#' + new THREE.Color(c).multiplyScalar(k).getHexString();
+export const mix = (a, b, k) => '#' + new THREE.Color(a).lerp(new THREE.Color(b), k).getHexString(), dark = (c, k = 0.72) => '#' + new THREE.Color(c).multiplyScalar(k).getHexString();
 const arch = (w, h, t) => { const s = new THREE.Shape(), r = w / 2; s.moveTo(-r - t, 0); s.lineTo(-r - t, h - r); s.absarc(0, h - r, r + t, Math.PI, 0, true); s.lineTo(r + t, 0); s.lineTo(r, 0); s.lineTo(r, h - r); s.absarc(0, h - r, r, 0, Math.PI, false); s.lineTo(-r, 0); s.closePath(); return s; };
-const door = (w, h) => { const s = new THREE.Shape(), r = w / 2; s.moveTo(-r, 0); s.lineTo(-r, h - r); s.absarc(0, h - r, r, Math.PI, 0, true); s.lineTo(r, 0); s.closePath(); return s; };
-const flameUp = (P, x, y, z, s, c1 = '#ff7a1a', c2 = '#ffe27a') => { const f = P.g([x, y, z]), Q = P.sub(f); Q.glow(0.2 * s, c1, [0, 0.16 * s, 0], [0.85, 1.6, 0.85]); Q.glow(0.12 * s, c2, [0, 0.1 * s, 0.09 * s], [0.85, 1.5, 0.85], 2); return (t) => f.scale.set(1 + 0.08 * Math.sin(t * 17 + x), 1 + 0.16 * Math.sin(t * 13 + x * 3), 1); };
-const D = (f) => ({ kit, G, spec, sc }) => f(parts(kit, G), spec, sc, kit, G);
+export const door = (w, h) => { const s = new THREE.Shape(), r = w / 2; s.moveTo(-r, 0); s.lineTo(-r, h - r); s.absarc(0, h - r, r, Math.PI, 0, true); s.lineTo(r, 0); s.closePath(); return s; };
+export const flameUp = (P, x, y, z, s, c1 = '#ff7a1a', c2 = '#ffe27a') => { const f = P.g([x, y, z]), Q = P.sub(f); Q.glow(0.2 * s, c1, [0, 0.16 * s, 0], [0.85, 1.6, 0.85]); Q.glow(0.12 * s, c2, [0, 0.1 * s, 0.09 * s], [0.85, 1.5, 0.85], 2); return (t) => f.scale.set(1 + 0.08 * Math.sin(t * 17 + x), 1 + 0.16 * Math.sin(t * 13 + x * 3), 1); };
+export const D = (f) => ({ kit, G, spec, sc }) => f(parts(kit, G), spec, sc, kit, G);
 
 export const DECOR = {
   // ---- mine

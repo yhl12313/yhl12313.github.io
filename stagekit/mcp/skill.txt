@@ -43,6 +43,21 @@ The user pastes a script and expects a video that fits it. Read `stagekit_guide`
 ]}
 ```
 
+## Ranked tiers
+
+The `tier` template announces a ranked tier with its official badge. Each tier has its own set, props, effects and entrance: `bronze` arena drop, `silver` lightning, `gold` chest blast, `diamond` ice, `mythic` purple smoke, `legendary` meteor, `masters` slash, `pro` stage lights. Korean names work too.
+
+- `division` is 1, 2 or 3, or `null` to leave it out. Pro has no divisions.
+- To stay in a tier after its announcement, set the world on the next scenes: `"set": {"world": "gold"}`.
+- Climb from the lowest tier to the highest. Do not state Elo numbers, requirements or rewards the user did not give.
+
+```json
+{"label": "골드 승급", "ops": [
+  {"op": "add_scene", "template": "tier", "params": {"tier": "gold", "division": 1, "brawler": "shelly"}},
+  {"op": "add_scene", "template": "versus", "params": {"left": "shelly", "right": "mortis"}, "set": {"world": "gold"}}
+]}
+```
+
 ## Building a short
 
 - Start from templates, not from `blank`. Use `blank` only for something no template covers.
