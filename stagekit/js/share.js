@@ -37,10 +37,11 @@ export function exportModal() {
       section('올리기 전에', h('p.note', { style: { marginTop: 0 } }, '영상 설명란에 비공식 고지문을 넣어 주세요. 팬 콘텐츠는 유튜브 광고 수익을 빼고는 돈을 받을 수 없습니다. ', h('a', { href: 'https://supercell.com/en/fan-content-policy/', target: '_blank', rel: 'noopener' }, 'Supercell 팬 콘텐츠 정책')), row(btn('고지문 복사', () => copy(NOTICE, '고지문을 복사했습니다'), { icon: 'copy' })))].filter(Boolean));
   }; drawOut();
 }
+export async function keepProject() { const P = app.P, id = P.id || uid(); await db.set('projects', 'p:' + id, { ...structuredClone(P), id, at: Date.now(), auto: false }); toast('보관했습니다. 직접 지우기 전까지 남습니다', 'good'); }
 export function projectMenu(at) {
   const P = app.P; menu(at, [
     { icon: 'plus', label: '새로 만들기', fn: () => { load(newProject()); toast('빈 대지를 열었습니다. 이전 작업은 ‘내 작업’에 있습니다', '', ['되돌리기', undo]); } }, { icon: 'folder', label: '내 작업 열기', fn: projectsModal },
-    { icon: 'check', label: '내 작업에 보관', fn: async () => { const id = P.id || uid(); await db.set('projects', 'p:' + id, { ...structuredClone(P), id, at: Date.now(), auto: false }); toast('보관했습니다. 직접 지우기 전까지 남습니다', 'good'); } }, '-',
+    { icon: 'check', label: '내 작업에 보관', kbd: 'Ctrl S', fn: keepProject }, '-',
     { icon: 'out', label: '프로젝트 파일로 저장', fn: () => { const q = structuredClone(P); delete q.id; save(new Blob([JSON.stringify(q, null, 1)], { type: 'application/json' }), `${fileName()}.json`); } }, { icon: 'up', label: '프로젝트 파일 열기', fn: async () => { const [f] = await pickFile('.json'); if (f) openJSON(f); } }, '-',
     { icon: 'trash', label: '받아 둔 캐릭터 파일 비우기', fn: async () => { await db.clear('clips'); toast('캐릭터 파일을 비웠습니다. 다음에 다시 받습니다'); } }]);
 }

@@ -9,6 +9,7 @@ import { SFX_KO } from './sfx.js';
 import { EVENTS, PROPS_KO, TEXT_KO, ENTER, SHOT, OUT, RATIO, THEME_KO } from './names.js';
 import { TEMPLATES } from './templates.js';
 import { SETS, POSTER_SETS } from '../engine/papercraft.js';
+import { ARENA_SETS } from '../engine/arena.js';
 import { registerFonts } from './library.js';
 import { fonts } from './fonts.js';
 import { storeFile, UNDO } from './ops.js';
@@ -53,7 +54,7 @@ function sceneSet(k, v) {
 function params(t, p) {
   const q = {}, F = FIELDS[t], also = ['title', 'name', 'say', 'voiceSkin', 'height', 'clip', 'leftOpts', 'rightOpts', 'flipRight', 'glow', 'froms', 'hint'];
   for (const [k, v] of Object.entries(p || {})) { if (!F.includes(k) && !also.includes(k)) bad(`${t} 템플릿에는 '${k}' 값이 없습니다. 쓸 수 있는 값: ${F.join(', ') || '없음'}`); q[k] = ['brawler', 'left', 'right'].includes(k) ? brawler(v) : k === 'brawlers' ? (Array.isArray(v) && v.length ? v.slice(0, 6).map(brawler) : bad('brawlers는 브롤러 목록입니다')) : v; if (k === 'lines' && !(Array.isArray(v) && v.length && v.every((l) => ['left', 'right'].includes(l?.who) && typeof l.text === 'string'))) bad("lines는 [{who:'left'|'right', text}] 목록입니다"); }
-  if (q.answer !== undefined && !(Number.isInteger(q.answer) && q.answer >= 1)) bad('answer는 1부터 시작하는 순서입니다'); return q;
+  if (q.script !== undefined) q.script = String(Array.isArray(q.script) ? q.script.join('\n') : q.script).slice(0, 600); if (q.source !== undefined) q.source = String(q.source ?? '').slice(0, 40); if (q.pace !== undefined && !(q.pace >= 0.6 && q.pace <= 1.8)) bad('pace는 0.6~1.8입니다'); if (q.answer !== undefined && !(Number.isInteger(q.answer) && q.answer >= 1)) bad('answer는 1부터 시작하는 순서입니다'); return q;
 }
 
 // ---- batch edit: every step is checked on a copy, and either all of it lands or none of it -----------------
@@ -67,7 +68,7 @@ export async function edit({ ops, label = '', _dry } = {}) {
         case 'new_project': P = { ...newProject(), title: String(o.title || '새 영상').slice(0, 80) }; break;
         case 'open_project': { const q = await db.get('projects', 'p:' + o.id); if (!q) bad(`저장된 작업 '${o.id}'가 없습니다`); P = { ...check(q), id: q.id }; break; }
         case 'project': for (const [k, v] of Object.entries(o.set || {})) {
-          if (k === 'title') P.title = String(v).slice(0, 80); else if (k === 'style') P.style = one(v, Object.keys(LOOKS), '스타일'); else if (k === 'tone') { if (v === null || v === 'auto') delete P.tone; else P.tone = one(v, Object.keys(TONES), '색 조합'); } else if (k === 'theme') P.theme = one(v, Object.keys(THEMES), '테마'); else if (k === 'size') P.size = one(Array.isArray(v) ? v.join('x') : v, RATIO.map((r) => r[0]), '화면 크기').split('x').map(Number); else if (k === 'step') { if (v === false) P.step = false; else delete P.step; } else if (k === 'font') P.font = field('texts', 'font', v || '');
+          if (k === 'title') P.title = String(v).slice(0, 80); else if (k === 'style') P.style = one(v, Object.keys(LOOKS), '스타일'); else if (k === 'tone') { if (v === null || v === 'auto') delete P.tone; else P.tone = one(v, Object.keys(TONES), '색 조합'); } else if (k === 'theme') P.theme = one(v, Object.keys(THEMES), '테마'); else if (k === 'size') P.size = one(Array.isArray(v) ? v.join('x') : v, RATIO.map((r) => r[0]), '화면 크기').split('x').map(Number); else if (k === 'step') { if (v === false) P.step = false; else delete P.step; } else if (k === 'font') P.font = field('texts', 'font', v || ''); else if (k === 'mark.on') setPath(P, k, v === null ? undefined : !!v); else if (k === 'mark.url') setPath(P, k, v ? url(v, k) : undefined); else if (/^mark\.(size|x|y|op)$/.test(k)) setPath(P, k, v === null ? undefined : Number.isFinite(v) ? Math.max(0, Math.min(4, v)) : bad(`${k}는 숫자입니다`));
           else if (/^look\.\w+$/.test(k)) { one(k.slice(5), Object.keys(LOOK), '화면 보정'); setPath(P, k, v ?? undefined); } else if (/^audio\.(voice|sfx|voiceGain|sfxGain|bounce)$/.test(k)) setPath(P, k, v ?? undefined); else if (k === 'audio.music') P.audio.music = v ? { gain: -17, ...v, name: v.name || '음악', src: url(v.src, 'src') } : null; else bad(`프로젝트 설정 '${k}'는 없습니다`);
         } break;
         case 'add_scene': { const t = one(o.template || 'blank', Object.keys(TEMPLATES), '템플릿'), s = newScene(t, params(t, o.params)); if (o.id) { if (!/^[\w-]{1,24}$/.test(o.id) || P.scenes.some((q) => q.id === o.id)) bad(`장면 id '${o.id}'를 쓸 수 없습니다`); s.id = o.id; } for (const [k, v] of Object.entries(o.set || {})) (s.o.scene ??= {})[k] = sceneSet(k, v); if (s.p.brawlers && s.p.answer > s.p.brawlers.length) bad('answer가 brawlers보다 큽니다'); if (P.scenes.length >= 40) bad('장면은 40개까지입니다'); const fresh = P.scenes.length === 1 && isEmpty(P) && o.keepBlank !== true && !Object.keys(P.scenes[0].o).length; if (fresh) P.scenes = [s]; else P.scenes.splice(o.at ? Math.max(0, o.at - 1) : P.scenes.length, 0, s); made.push(`scene ${s.id}`); break; }
@@ -146,7 +147,8 @@ export function guide({ topic } = {}) {
 원작 느낌에서 벗어나려면 style은 paper나 poster를 쓰고 map은 요청받았을 때만 쓰세요. 장면마다 tone은 캐릭터 색에 맞춰 자동으로 정해집니다.`,
     ops: `{op:'new_project', title}  빈 대지로. 지금 작업은 '내 작업'에 남음
 {op:'open_project', id}  state의 recent에 있는 작업 열기
-{op:'project', set:{title, style, tone, size:'1080x1920', step:false, font, 'look.saturation':1.1, 'audio.voice':true, 'audio.sfx':true, 'audio.music':{src,name,gain,start}}}
+{op:'project', set:{title, style, tone, size:'1080x1920', step:false, font, 'look.saturation':1.1, 'audio.voice':true, 'audio.sfx':true, 'audio.music':{src,name,gain,start}, 'mark.on':true, 'mark.size':1}}
+ size: ${RATIO.map(([v, n]) => `${v}(${n})`).join(', ')}. 16:9를 고르면 템플릿이 좌우 배치로 바뀝니다. mark는 채널 로고(freesia 스타일은 기본 켜짐)
 {op:'add_scene', template, params, set?, at?, id?}
 {op:'scene', scene:1, params?, set?}   set 값이 null이면 원래대로
 {op:'remove_scene'|'copy_scene', scene}, {op:'move_scene', scene, to}
@@ -155,13 +157,13 @@ export function guide({ topic } = {}) {
 {op:'remove', scene, id}
 scene은 1부터 세는 번호나 장면 id. 요소 id는 state에서 'kind:id'로 나옵니다.`,
     templates: Object.entries(TEMPLATE_INFO).map(([k, [ko, d]]) => `${k} (${ko}) ${d}. params: ${JSON.stringify(DEFAULTS[k])}`).join('\n') + '\n리스트형: ladder.brawlers는 1위부터, lineup.answer는 1부터. rank를 null로 주면 순위 숫자가 빠집니다.',
-    looks: `style: ${L(LOOKS)}\ntone: auto(캐릭터에 맞춤), ${L(TONES)}\npaper 무대 st.scene: ${L(SETS)} / poster: ${L(POSTER_SETS)}\nmap 테마 theme: ${L(THEME_KO)}`,
+    looks: `style: ${L(LOOKS)}\ntone: auto(캐릭터에 맞춤), ${L(TONES)}\npaper 무대 st.scene: ${L(SETS)} / poster: ${L(POSTER_SETS)} / freesia: ${L(ARENA_SETS)}\nfreesia는 프리지아 스튜디오(@Freesia_studio) 채널용입니다. 그 채널 영상을 만들 때 고르고 hint, rankcard, bigtitle, fact 템플릿과 함께 쓰세요. script는 한 줄에 2~8글자, 한 구절씩. 수치는 사용자가 준 것만 쓰고 source에 출처를 적으세요. 퀴즈는 답을 밝히지 않고 끝내 처음으로 이어지게 합니다. 음성은 기본으로 꺼져 있습니다\nmap 테마 theme: ${L(THEME_KO)}`,
     scene: `장면 set: duration(초), out: ${pairs(OUT)}
 shot: ${pairs(SHOT)}; cam.zoom 0.5~2.5, cam.x/y, cam.orbit/roll(도), drift(천천히 다가가기 0~0.3)
 look, tone, theme; pal.base/l0/l1/l2/ink/pop/paper(색 직접)
 bg.mode: stage(무대), solid(bg.c1), gradient(bg.c1,c2,angle), image(bg.url, zoom, dim), green(크로마키)
 st.set/ground/rays(true|false), st.light 0.2~1.6, fx.density, fx.power`,
-    elements: `좌표 at=[가로, 세로, 앞뒤]. 화면 가운데 가로 0, 바닥 0, 머리 위 약 3.5. 가로는 -1.4~1.4 안쪽이 보임. 앞뒤는 클수록 앞.
+    elements: `좌표 at=[가로, 세로, 앞뒤]. 화면 가운데 가로 0, 바닥 0, 머리 위 약 3.5. 가로는 9:16에서 -1.4~1.4, 16:9에서 -4.4~4.4 안쪽이 보임. 앞뒤는 클수록 앞.
 actors: {brawler, clip:'win|lose|still|skin:제목|pin:제목|file:ID', at, height(기본 2.4), flip, silhouette(true 또는 밝혀지는 초), glow:'#색', say:{line}|{mood}|false, enter, exit, actions:[{t,type,dur}]}
  actions type: jump, squash, stretch, shake, tremble, hit, spin, fall, wiggle, nod, grow(to), flash
 texts: {style: ${L(Object.fromEntries(Object.entries(TEXT_KO).filter(([k]) => k !== 'caption')))}, text, at, size, max(최대 너비), color, font, rz(기울기), enter}. bubble은 on:'캐릭터 id'

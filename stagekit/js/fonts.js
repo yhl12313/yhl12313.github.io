@@ -8,6 +8,7 @@ export const OFFICIAL = [
   { id: 'BrawlKo40', label: 'KoBrawl Gothic 40', re: /KoBrawl Gothic40/i, note: '팬 키트 · 한글(가는 굵기)' },
   { id: 'BrawlNougat', label: 'Nougat ExtraBlack', re: /nougat/i, note: '팬 키트 · 영문/숫자' },
   { id: 'BlackHanSans', label: '검은고딕', url: 'fonts/BlackHanSans-Regular.ttf', note: '종이 극장 기본' },
+  { id: 'NotoSansKR', label: '본고딕 ExtraBold', url: 'fonts/NotoSansKR-ExtraBold.woff2', note: '프리지아 기본 자막' },
   { id: 'GasoekOne', label: '가석 One', url: 'fonts/GasoekOne-Regular.ttf', note: '포스터 기본' },
 ];
 export const fonts = OFFICIAL.map((o) => ({ ...o, ready: false })); // {id, label, note, user, ready, variable:[min,max]|null, korean}

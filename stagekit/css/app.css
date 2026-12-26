@@ -350,3 +350,14 @@ select,.txt,textarea{font-size:16px}.ibtn{width:40px;height:40px}.ibtn.s{width:3
 .cmd{position:relative;margin:0 0 12px;padding:12px 44px 12px 14px;border-radius:12px;background:var(--fill);font:12px/18px ui-monospace,Consolas,monospace;letter-spacing:0;white-space:pre-wrap;word-break:break-all;user-select:all}
 .cmd .ibtn{position:absolute;top:6px;right:6px}
 .steps{margin:0 0 12px;padding:0 0 0 20px;color:var(--fg2)}.steps li{margin-bottom:6px}
+
+.keys+.keys{margin-top:20px}.keys h4{margin:0 0 8px;font-size:13px;line-height:18px;color:var(--fg3);font-weight:500}.keys dl{display:grid;grid-template-columns:max-content 1fr;gap:8px 20px;margin:0;align-items:center}.keys dt{display:flex;gap:4px}.keys dd{margin:0}.keys kbd{min-width:24px;padding:2px 7px;border-radius:6px;background:var(--fill);font:inherit;font-size:12px;line-height:18px;text-align:center;white-space:nowrap}
+
+/* ratio switch and channel sets */
+#ratio{width:216px;margin-right:4px;padding:3px;border-radius:10px}#ratio button{min-height:26px;padding:3px 2px;font-size:12px;border-radius:7px;white-space:nowrap}
+.sets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:8px}
+.set{display:block;padding:0 0 8px;border:0;border-radius:14px;background:var(--fill2);text-align:center;overflow:hidden}
+.set svg{display:block;width:100%;height:auto;aspect-ratio:96/84;margin-bottom:8px}
+.set b{display:block;padding:0 6px;font-size:12px;line-height:16px;font-weight:600;word-break:keep-all}.set small{color:var(--fg3);font-size:12px;line-height:16px}
+.set:hover{box-shadow:inset 0 0 0 2px var(--fg)}
+@media(max-width:860px){#ratio{width:auto;display:flex;margin-right:0}#ratio button{padding:3px 4px}#ratio button:nth-child(2):not([aria-pressed=true]),#ratio button:nth-child(3):not([aria-pressed=true]){display:none}}

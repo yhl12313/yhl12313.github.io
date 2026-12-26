@@ -1,7 +1,7 @@
 SKILL.md for STAGEKIT starts below this line
 ---
 name: "stagekit"
-description: "Makes and edits Brawl Stars fan Shorts in STAGEKIT, the web studio at yhl12313.github.io/stagekit, through the stagekit MCP tools: ranking, quiz, versus, dialogue and reveal scenes on an artboard the user is watching, checked by snapshot and exported to MP4. Use when the user wants a Brawl Stars short built or changed in STAGEKIT, or says 스테이지킷, STAGEKIT, 대지에 장면 추가, 브롤 쇼츠 만들어줘, 순위 영상, 브롤러 퀴즈, 영상 사이트에서 편집, 지금 대지 고쳐줘."
+description: "Makes and edits Brawl Stars fan Shorts and 16:9 videos in STAGEKIT, the web studio at yhl12313.github.io/stagekit, through the stagekit MCP tools: ranking, quiz, versus, dialogue and reveal scenes on an artboard the user is watching, checked by snapshot and exported to MP4. Use when the user wants a Brawl Stars short built or changed in STAGEKIT, or says 스테이지킷, STAGEKIT, 대지에 장면 추가, 브롤 쇼츠 만들어줘, 순위 영상, 브롤러 퀴즈, 프리지아 스튜디오 영상, 가로 영상, 영상 사이트에서 편집, 지금 대지 고쳐줘."
 ---
 
 # STAGEKIT
@@ -40,6 +40,18 @@ STAGEKIT is a web editor for Brawl Stars fan Shorts. The user watches an artboar
   {"op": "add_scene", "template": "split", "params": {"left": "leon", "right": "shelly", "title": "Pick one"}}
 ]}
 ```
+
+## Shape
+
+- 9:16 (`1080x1920`) unless the user says otherwise. For 16:9 send `{"op": "project", "set": {"size": "1920x1080"}}`; every template then lays itself out side by side. Elements placed by hand keep their coordinates, so check them again after changing the shape.
+
+## Videos for the channel 프리지아 스튜디오 (@Freesia_studio)
+
+- Use `style: "freesia"`: a 3D game map seen from above, mint numbers, white captions one phrase at a time, the channel logo on top. Its templates are `hint`, `rankcard`, `bigtitle` and `fact`.
+- `script` has one phrase per line, 2 to 8 characters each. `*word*` is mint. `{이름}` and `{순위}` fill themselves in.
+- Quiz: a single `hint` scene of 8 to 14 seconds that never reveals the answer, so the end runs back into the beginning.
+- Ranking: `bigtitle`, then `rankcard` from the lowest place to first. Use only figures the user gave and put where they come from in `source`.
+- Characters stay silent in these templates unless `say` is set, because the channel narrates its own videos.
 
 ## Style
 

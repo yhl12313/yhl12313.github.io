@@ -1,5 +1,5 @@
 // Everything that adds, removes, swaps or copies a source. Library, canvas, layer list, timeline and keyboard all end up here.
-import { app, $, scene, cscene, change, commit, amend, bind, find, select, add, remove, refresh, seek, localTime, defaultAt, getEngine, undo, renderAll } from './app.js';
+import { app, $, scene, cscene, change, commit, amend, bind, find, select, add, remove, refresh, seek, localTime, defaultAt, getEngine, undo, renderAll, goScene } from './app.js';
 import { toast, menu, pickFile } from './ui.js';
 import { db } from './store.js';
 import { uid } from './compile.js';
@@ -19,10 +19,10 @@ export function useItem(item, pos) {
   const { sect } = item, s = scene(), c = cscene(), x = structuredClone(item.x), n = s.a[sect]?.length || 0; let k;
   if (sect === 'actors') {
     const pre = { tease: 's', ending: 'e', lineup: 'l', ladder: 'r' }[s.t]; if (pre && s.p.brawlers.length < (pre === 'l' || pre === 'r' ? 5 : 6) && !pos) { change(() => s.p.brawlers.push(x.brawler)); refresh(); k = pre + (s.p.brawlers.length - 1); select('actors', k); commit(); reveal((find(app.sel).enter?.t ?? 0) + 0.5); }
-    else { k = add('actors', { clip: 'win', at: c.all.actors.length ? POS[n % POS.length] : [0, 0, 0], height: c.all.actors.length ? 2 : 2.4, enter: { t: before(), type: { paper: 'flip', poster: 'push' }[c.look] || 'pop' }, ...x }); reveal(before() + 0.4); }
+    else { k = add('actors', { clip: 'win', at: c.all.actors.length ? POS[n % POS.length] : [0, 0, 0], height: c.all.actors.length ? 2 : 2.4, enter: { t: before(), type: { paper: 'flip', poster: 'push', freesia: 'push' }[c.look] || 'pop' }, ...x }); reveal(before() + 0.4); }
   } else if (sect === 'texts') {
     if (x.style === 'bubble') { const a = c.actors[0]; if (!a) return toast('말풍선을 달 캐릭터를 먼저 추가하세요', 'bad'); x.on = (app.sel?.sect === 'actors' && find(app.sel)?.id) || a.id; }
-    x.enter = { type: { paper: 'slap', poster: 'push' }[c.look] || 'stamp', ...x.enter, t: before() }; if (x.enter.type === 'push') x.enter.from = [0, -3, 0]; k = add(sect, x); reveal(x.enter.t + 0.4);
+    x.enter = { type: { paper: 'slap', poster: 'push', freesia: 'pop' }[c.look] || 'stamp', ...x.enter, t: before() }; if (x.enter.type === 'push') x.enter.from = [0, -3, 0]; k = add(sect, x); reveal(x.enter.t + 0.4);
   } else if (sect === 'captions') { x.t = before(); x.end = c.duration; k = add(sect, x); reveal(x.t + 0.3); }
   else if (sect === 'props') { x.enter = { type: 'pop', ...x.enter, t: before() }; x.at ??= [[0.95, 1.6, 0.4], [-0.95, 1.6, 0.4], [0.95, 2.6, 0.4], [-0.95, 2.6, 0.4]][n % 4]; k = add(sect, x); reveal(x.enter.t + 0.45); }
   else if (sect === 'events') { x.t = ['snow', 'rain'].includes(x.type) ? 0 : localTime(); k = add(sect, x); reveal(x.t + 0.18); toast(`${x.t.toFixed(1)}초에 ‘${labelOf(sect, x)}’ 추가`, '', UNDO); }
@@ -56,8 +56,12 @@ function paste1({ sect, x }, off) {
   if (y.enter) y.enter.t = Math.min(y.enter.t, D - 0.3); const k = add(sect, y); reveal((y.enter?.t ?? 0) + 0.4); return k;
 }
 export function duplicate(s = app.sel) { const x = s && find(s); if (!x) return; paste1({ sect: s.sect, x: clean(s.sect, x) }, true); toast(`‘${labelOf(s.sect, x)}’ 복제`, '', UNDO); }
-export function copyItem(s = app.sel) { const x = s && find(s); if (!x) return false; app.clip = { sect: s.sect, x: clean(s.sect, x), from: scene().id }; navigator.clipboard?.writeText('STAGEKIT').catch(() => {}); toast(`‘${labelOf(s.sect, x)}’ 복사. 다른 장면에서도 붙여넣을 수 있습니다`); return true; }
-export function pasteItem() { if (app.clip) paste1(app.clip, app.clip.from === scene().id); }
+// The marker replaces whatever was on the system clipboard, so an old picture there is not pasted instead.
+const mark = () => navigator.clipboard?.writeText('STAGEKIT').catch(() => {});
+export function copyItem(s = app.sel, cut) { const x = s && find(s); if (!x) return false; app.clip = { sect: s.sect, x: clean(s.sect, x), from: cut ? null : scene().id }; mark(); if (!cut) toast(`‘${labelOf(s.sect, x)}’ 복사. 다른 장면에서도 붙여넣을 수 있습니다`); return true; }
+export function pasteItem() { const c = app.clip; if (c?.scene) return pasteScene(); if (!c) return; const k = paste1(c, c.from === scene().id); if (k) toast(`‘${labelOf(c.sect, find({ sect: c.sect, k }) || c.x)}’ 붙여넣기`, '', UNDO); }
+export function copyScene(cut) { app.clip = { scene: structuredClone(scene()) }; mark(); if (!cut) toast(`${app.i + 1}번 장면 복사. Ctrl+V로 붙여넣습니다`); }
+export function pasteScene() { const n = structuredClone(app.clip?.scene); if (!n) return; n.id = uid(); const at = app.i + 1; change((P) => P.scenes.splice(at, 0, n)); refresh(); goScene(at); app.clipPick = true; commit(); toast(`${at + 1}번 자리에 장면 붙여넣기`, '', UNDO); }
 export const hide = (s = app.sel) => { const x = s && find(s); if (!x) return; change(() => { const own = scene().a[s.sect]?.find((q) => q.id === s.k), v = !x.off; if (own) v ? (own.off = true) : delete own.off; else { const o = scene().o, id = `${s.sect}:${s.k}`; o[id] = { ...o[id] }; v ? (o[id].off = true) : delete o[id].off; } }, { panel: true }); commit(); };
 export function order(d, s = app.sel) { const x = s && find(s); if (!x) return; const a = x.at || defaultAt(x, s.sect); bind(s.sect, s.k, 'at').set([a[0], a[1], +Math.max(-5, Math.min(3, a[2] + d * 0.35)).toFixed(3)]); commit(); renderAll(); }
 export function nudge(dx, dy) { const s = app.sel, x = s && find(s); if (!x || s.sect === 'events' || s.sect === 'sfx') return false; if (s.sect === 'captions') { bind(s.sect, s.k, 'x').set(+Math.max(0, Math.min(1, (x.x ?? 0.5) + dx * 0.2)).toFixed(3)); bind(s.sect, s.k, 'y').set(+Math.max(0, Math.min(1, (x.y ?? 0.79) - dy * 0.2)).toFixed(3)); } else if (x.on) { bind(s.sect, s.k, 'dx').set(+((x.dx ?? 0.35) + dx * (x.side === 'left' ? -1 : 1)).toFixed(3)); bind(s.sect, s.k, 'dy').set(+((x.dy ?? 0) + dy).toFixed(3)); } else { const a = x.at || defaultAt(x, s.sect); bind(s.sect, s.k, 'at').set([+(a[0] + dx).toFixed(3), +(a[1] + dy).toFixed(3), a[2]]); } return true; }
@@ -67,7 +71,7 @@ export function restoreAll() { change(() => { const o = scene().o; for (const k 
 // ---- menus -------------------------------------------------------------------------------
 export function itemMenu(at, s = app.sel) {
   if (s && (app.sel?.k !== s.k || app.sel?.sect !== s.sect)) select(s.sect, s.k); const x = s && find(s); if (!x) return; const flat = ['events', 'sfx', 'captions'].includes(s.sect) || x.on;
-  menu(at, [canSwap(s) && { icon: 'swap', label: '교체', kbd: 'R', fn: () => startSwap(s) }, { icon: 'copy', label: '복제', kbd: 'Ctrl D', fn: () => duplicate(s) }, { icon: 'paste', label: '복사', kbd: 'Ctrl C', fn: () => copyItem(s) }, !flat && '-', !flat && { icon: 'front', label: '앞으로 가져오기', kbd: ']', fn: () => order(1, s) }, !flat && { icon: 'back', label: '뒤로 보내기', kbd: '[', fn: () => order(-1, s) }, '-', { icon: x.off ? 'eye' : 'eyeoff', label: x.off ? '다시 보이기' : '숨기기', kbd: 'H', fn: () => hide(s) }, { icon: 'trash', label: '삭제', kbd: 'Delete', del: true, fn: () => remove(s.sect, s.k) }]);
+  menu(at, [canSwap(s) && { icon: 'swap', label: '교체', kbd: 'R', fn: () => startSwap(s) }, { icon: 'copy', label: '복제', kbd: 'Ctrl D', fn: () => duplicate(s) }, { icon: 'paste', label: '복사', kbd: 'Ctrl C', fn: () => copyItem(s) }, { icon: 'cut', label: '잘라내기', kbd: 'Ctrl X', fn: () => { copyItem(s, true); remove(s.sect, s.k); } }, !flat && '-', !flat && { icon: 'front', label: '앞으로 가져오기', kbd: ']', fn: () => order(1, s) }, !flat && { icon: 'back', label: '뒤로 보내기', kbd: '[', fn: () => order(-1, s) }, '-', { icon: x.off ? 'eye' : 'eyeoff', label: x.off ? '다시 보이기' : '숨기기', kbd: 'H', fn: () => hide(s) }, { icon: 'trash', label: '삭제', kbd: 'Delete', del: true, fn: () => remove(s.sect, s.k) }]);
 }
 const go = (lib) => () => { app.lib = lib; app.libOpen = true; app.sheet = 'lib'; app.swap = null; renderAll(); };
 export const canvasMenu = (at) => menu(at, [{ icon: 'brush', label: '스타일 바꾸기', fn: go('style') }, { icon: 'paste', label: '붙여넣기', kbd: 'Ctrl V', disabled: !app.clip, fn: pasteItem }, '-', { icon: 'user', label: '캐릭터 추가', fn: go('char') }, { icon: 'image', label: '이미지·소품 추가', fn: go('image') }, { icon: 'text', label: '글자 추가', fn: go('text') }, { icon: 'fx', label: '효과 추가', fn: go('fx') }, { icon: 'bg', label: '배경 바꾸기', fn: go('bg') }]);

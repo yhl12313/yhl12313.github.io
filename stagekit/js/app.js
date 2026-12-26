@@ -5,18 +5,19 @@ import { db } from './store.js';
 import * as fk from './fankit.js';
 import { loadVoices } from './voices.js';
 import { initFonts, ensureFont, fonts, setBase, OFFICIAL } from './fonts.js';
-import { compile, newProject, newScene, setPath, getPath, decode, check, uid, isEmpty, LOOKS } from './compile.js';
+import { compile, newProject, newScene, setPath, getPath, decode, check, uid, isEmpty, isWide, LOOKS } from './compile.js';
 import { initAI, aiButton } from './ai.js';
 import * as au from './audio.js';
 import { LIB, renderLibrary, registerFonts, loadExtraFonts, refreshFiles, use } from './library.js';
 import { renderInspector } from './inspector.js';
-import { useItem, duplicate, copyItem, pasteItem, hide, order, nudge, startSwap, canSwap, itemMenu, canvasMenu, addImageFiles, storeFile, UNDO } from './ops.js';
-import { exportModal, projectMenu, share, openJSON, fileUrl } from './share.js';
-import { labelOf } from './names.js';
+import { useItem, duplicate, startSwap, canSwap, itemMenu, canvasMenu, addImageFiles, storeFile, UNDO } from './ops.js';
+import { exportModal, projectMenu, share, openJSON, fileUrl, keepProject } from './share.js';
+import { initKeys, helpModal } from './keys.js';
+import { labelOf, RATIO } from './names.js';
 import { initTimeline, renderTimeline, tickTimeline } from './timeline.js';
 
 export const $ = (s) => document.querySelector(s);
-export const app = { P: null, story: null, i: 0, sel: null, lib: 'char', libOpen: true, sheet: 'lib', swap: null, clip: null, drag: null, fxTab: 'events', T: 0, playing: false, loopScene: false, muted: false, guide: false, busy: false, progress: new Map() };
+export const app = { P: null, story: null, i: 0, sel: null, lib: 'char', libOpen: true, sheet: 'lib', swap: null, clip: null, clipPick: false, drag: null, fxTab: 'events', T: 0, playing: false, loopScene: false, muted: false, guide: false, busy: false, progress: new Map() };
 let engine, dirty = true, need = false, past = [], future = [], snap = '', sound = null, soundKey = '', startAt = 0, startT = 0;
 export const getEngine = () => engine;
 
@@ -39,10 +40,10 @@ export function replace(P) { commit(); if (app.playing) stop(); app.P = P; app.i
 
 export function refresh() {
   need = false; const P = app.P; setBase(P.font && fonts.some((f) => f.id === P.font && f.ready) ? P.font : ''); app.story = compile(P); engine.setStory(app.story, P.look); if (app.T > app.story.duration) app.T = Math.max(0, app.story.duration - 0.01); if (app.sel && !find(app.sel)) app.sel = null; dirty = true; wantClips(); wantVoices(); wantFonts();
-  const k = JSON.stringify([app.story.cues, app.story.duration, P.audio]); if (k !== soundKey) { soundKey = k; sound = null; if (app.playing) remix(); } renderTimeline(); if (ref) { ref = false; renderAll(); } resize();
+  const k = JSON.stringify([app.story.cues, app.story.duration, P.audio]); if (k !== soundKey) { soundKey = k; sound = null; if (app.playing) remix(); } renderTimeline(); if (ref) { ref = false; renderAll(); } ratioSync(); resize();
 }
 export const find = (s) => app.story?.scenes[app.i]?.all[s.sect]?.find((x) => x._k === s.k);
-export function select(sect, k) { app.sel = sect ? { sect, k } : null; if (app.swap && app.swap.k !== k) app.swap = null; renderAll(); renderTimeline(); dirty = true; }
+export function select(sect, k) { app.sel = sect ? { sect, k } : null; if (sect) app.clipPick = false; if (app.swap && app.swap.k !== k) app.swap = null; renderAll(); renderTimeline(); dirty = true; }
 // A bound value on an element: template elements store the difference, added elements are edited directly.
 export function bind(sect, k, path, def) {
   const own = () => scene().a[sect]?.find((x) => x.id === k), key = `${sect}:${k}`;
@@ -58,6 +59,7 @@ export function remove(sect, k, { quiet, hold } = {}) {
   if (hold) return; refresh(); commit(); if (!quiet && nm) toast(`‘${nm}’ 삭제`, '', UNDO);
 }
 export function add(sect, x) { const id = 'n' + uid(); change(() => { (scene().a[sect] ??= []).push({ ...x, id }); }); refresh(); select(sect, id); commit(); return id; }
+export const saveNow = () => { commit(); if (isEmpty(app.P)) return toast('아직 보관할 내용이 없습니다'); keepProject(); };
 export function goScene(i, { keep } = {}) { app.i = Math.max(0, Math.min(app.P.scenes.length - 1, i)); app.sel = null; app.swap = null; if (!keep) { const s = app.story.scenes[app.i]; if (app.playing) stop(); seek(s.start + Math.min(s.duration * 0.72, s.duration - 0.25)); } renderAll(); renderTimeline(); }
 export function addScene(t, p, at = app.i + 1) { change((P) => P.scenes.splice(at, 0, newScene(t, p))); refresh(); goScene(at); commit(); }
 export function moveScene(from, to) { if (to < 0 || to >= app.P.scenes.length || from === to) return; change((P) => P.scenes.splice(to, 0, P.scenes.splice(from, 1)[0])); refresh(); goScene(to); commit(); }
@@ -103,7 +105,7 @@ let boxE, hovE, octE, octKey = '', hov = null, dragging = false;
 const put = (e, b, k) => { e.hidden = !b; if (b) Object.assign(e.style, { left: `${b.x0 * k}px`, top: `${b.y0 * k}px`, width: `${(b.x1 - b.x0) * k}px`, height: `${(b.y1 - b.y0) * k}px` }); };
 function overlay() {
   const o = $('#overlay'), f = $('#frame'), k = f.clientWidth / engine.size[0]; if (!boxE) { boxE = h('div.box', {}, h('i.grip', { title: '끌어서 크기 조절' })); hovE = h('div.hover'); octE = h('div.octx', { role: 'toolbar', 'aria-label': '선택한 소스' }); o.append(h('div.safe', {}, h('span', {}, '쇼츠 화면 버튼이 가리는 영역(대략)')), hovE, boxE, octE); }
-  o.firstChild.hidden = !app.guide; blankHint(); const s = app.playing || app.busy ? null : app.sel, H = engine.hits(), of = (q) => q && H.find((x) => x.sect === q.sect && x.k === q.k), b = of(s), hb = !app.playing && hov && !(s && s.k === hov.k && s.sect === hov.sect) && of(hov); put(boxE, b, k); put(hovE, hb, k); octE.hidden = !b || dragging; if (octE.hidden) return;
+  o.firstChild.hidden = !app.guide || isWide(app.P); blankHint(); const s = app.playing || app.busy ? null : app.sel, H = engine.hits(), of = (q) => q && H.find((x) => x.sect === q.sect && x.k === q.k), b = of(s), hb = !app.playing && hov && !(s && s.k === hov.k && s.sect === hov.sect) && of(hov); put(boxE, b, k); put(hovE, hb, k); octE.hidden = !b || dragging; if (octE.hidden) return;
   const key = s.sect + s.k + app.i; if (key !== octKey) { octKey = key; const B = (ic, label, fn, cls = '', word) => h('button', { type: 'button', class: cls + (word ? '' : ' i'), title: label, 'aria-label': label, onclick: fn }, icon(ic, 17), word && h('span', {}, word)); octE.replaceChildren(...[canSwap(s) && B('swap', '교체 (R)', () => startSwap(app.sel), '', '교체'), (s.sect === 'texts' || s.sect === 'captions') && B('font', '서체 고르기', () => { app.lib = 'font'; app.libOpen = true; app.sheet = 'lib'; renderAll(); }, '', '서체'), B('copy', '복제 (Ctrl+D)', () => duplicate(app.sel)), B('trash', '삭제 (Delete)', () => remove(app.sel.sect, app.sel.k), 'del'), B('more', '더 보기', (e) => itemMenu(e.currentTarget))].filter(Boolean)); }
   const v = $('#view'), fx = f.offsetLeft, fy = f.offsetTop, w = octE.offsetWidth, ht = octE.offsetHeight, x = ((b.x0 + b.x1) / 2) * k - w / 2, up = b.y0 * k - ht - 10, dn = b.y1 * k + 14, y = up + fy >= 8 ? up : dn + fy + ht < v.clientHeight - 8 ? dn : Math.max(8 - fy, b.y0 * k + 10); octE.style.transform = `translate(${Math.round(Math.max(8 - fx, Math.min(v.clientWidth - fx - w - 8, x)))}px, ${Math.round(y)}px)`;
 }
@@ -129,7 +131,7 @@ function initCanvas() {
   f.addEventListener('pointerdown', (e) => {
     if (e.button || app.busy || e.target.closest('.octx')) return; if (app.playing) return stop(); const r = f.getBoundingClientRect(), k = engine.size[0] / r.width, x = (e.clientX - r.left) * k, y = (e.clientY - r.top) * k, H = engine.hits(); f.focus({ preventScroll: true });
     if (e.target.classList.contains('grip') && app.sel) { const b = H.find((q) => q.sect === app.sel.sect && q.k === app.sel.k), v = curSize(app.sel); if (b) d = { grip: true, cx: (b.x0 + b.x1) / 2, cy: app.sel.sect === 'actors' || app.sel.sect === 'props' ? b.y1 : (b.y0 + b.y1) / 2, v, r0: 1, k, r }; d && (d.r0 = Math.max(8, Math.hypot(x - d.cx, y - d.cy))); }
-    else { const b = H.find((q) => x >= q.x0 - 6 && x <= q.x1 + 6 && y >= q.y0 - 6 && y <= q.y1 + 6); if (!b) { if (app.sel) select(null); return; } app.sheet = 'insp'; if (app.sel?.k !== b.k || app.sel?.sect !== b.sect) select(b.sect, b.k); const it = find(app.sel); d = { b, x, y, k, r, from: b.unit === null ? [it.x ?? 0.5, it.y ?? 0.79] : b.on ? [it.dx ?? 0.35, it.dy ?? 0] : [...(it.at || defaultAt(it, b.sect))] }; }
+    else { const b = H.find((q) => x >= q.x0 - 6 && x <= q.x1 + 6 && y >= q.y0 - 6 && y <= q.y1 + 6); if (!b) { if (app.sel) select(null); return; } app.sheet = 'insp'; if (app.sel?.k !== b.k || app.sel?.sect !== b.sect) select(b.sect, b.k); const it = find(app.sel); d = { b, x, y, k, r, from: b.unit === null ? [it.x ?? 0.5, it.y ?? cscene().capY] : b.on ? [it.dx ?? 0.35, it.dy ?? 0] : [...(it.at || defaultAt(it, b.sect))] }; }
     if (d) { f.setPointerCapture(e.pointerId); e.preventDefault(); }
   });
   f.addEventListener('pointermove', (e) => {
@@ -140,7 +142,7 @@ function initCanvas() {
 }
 import { styleOf, effectiveSize } from '../engine/text.js';
 export const defaultAt = (it, sect) => (sect === 'texts' ? styleOf(it).at : [0, 0, 0]);
-export const curSize = (s) => { const it = find(s); return s.sect === 'texts' ? effectiveSize(it) : s.sect === 'captions' ? it.size ?? 86 : s.sect === 'actors' ? it.height ?? 2.4 : it.scale ?? 1; };
+export const curSize = (s) => { const it = find(s); return s.sect === 'texts' ? effectiveSize(it) : s.sect === 'captions' ? it.size ?? it.base?.size ?? 86 : s.sect === 'actors' ? it.height ?? 2.4 : it.scale ?? 1; };
 
 // ---- shell ----------------------------------------------------------------------------
 function renderRail() {
@@ -151,10 +153,13 @@ export function renderAll() { if (!app.story) return; const a = $('#app'); a.dat
 app.redrawPanels = () => { renderInspector(); };
 function titleSync() { const t = $('#title'); if (t && document.activeElement !== t) t.value = app.P.title || ''; }
 const themeIcon = () => (document.documentElement.dataset.theme === 'dark' ? 'sun' : 'moon');
+// Templates lay themselves out again for the new shape; only values the user moved by hand stay put.
+function setRatio(v) { if (app.P.size.join('x') === v) return; change((P) => { P.size = v.split('x').map(Number); }, { panel: true }); refresh(); commit(); }
+function ratioSync() { const v = app.P.size.join('x'); for (const b of document.querySelectorAll('#ratio button')) b.setAttribute('aria-pressed', String(b.dataset.v === v)); const g = $('#guideb'); if (g) g.disabled = isWide(app.P); }
 function topBar() {
   const logo = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); logo.setAttribute('viewBox', '0 0 32 32'); logo.setAttribute('width', 26); logo.setAttribute('height', 26); logo.setAttribute('aria-hidden', 'true'); for (const [d, o] of [['M13 3h6l7 21H6z', 1], ['M6 24a10 3.5 0 0 0 20 0a10 3.5 0 0 0-20 0z', 0.35]]) { const p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); p.setAttribute('d', d); p.setAttribute('fill', 'currentColor'); p.setAttribute('opacity', o); logo.append(p); }
   const title = h('input', { id: 'title', type: 'text', maxlength: '80', 'aria-label': '영상 제목', placeholder: '영상 제목', oninput: (e) => change((P) => { P.title = e.target.value; }), onchange: commit, onkeydown: (e) => { if (e.key === 'Enter') e.target.blur(); } }), H = (k, l, fn) => { const b = iconBtn(k, l, fn); b.id = k; return b; };
-  $('#top').append(h('div.logo', {}, logo, h('strong', {}, 'STAGEKIT'), h('small', {}, '비공식 팬 도구')), title, iconBtn('folder', '프로젝트', (e) => projectMenu(e.currentTarget)), h('span.grow'), H('undo', '되돌리기 (Ctrl+Z)', undo), H('redo', '다시 실행 (Ctrl+Shift+Z)', redo), iconBtn(themeIcon(), '밝은 화면/어두운 화면', (e) => { const r = document.documentElement, v = r.dataset.theme === 'dark' ? 'light' : 'dark'; r.dataset.theme = v; try { localStorage.setItem('sk-theme', v); } catch { /* private mode */ } e.currentTarget.replaceChildren(icon(themeIcon())); }, { class: 'hide-m' }), aiButton(), btn('공유', share, { icon: 'share', class: 'hide-m' }), btn('내보내기', exportModal, { class: 'key' })); titleSync();
+  $('#top').append(h('div.logo', {}, logo, h('strong', {}, 'STAGEKIT'), h('small', {}, '비공식 팬 도구')), title, iconBtn('folder', '프로젝트', (e) => projectMenu(e.currentTarget)), h('span.grow'), H('undo', '되돌리기 (Ctrl+Z)', undo), H('redo', '다시 실행 (Ctrl+Shift+Z)', redo), iconBtn(themeIcon(), '밝은 화면/어두운 화면', (e) => { const r = document.documentElement, v = r.dataset.theme === 'dark' ? 'light' : 'dark'; r.dataset.theme = v; try { localStorage.setItem('sk-theme', v); } catch { /* private mode */ } e.currentTarget.replaceChildren(icon(themeIcon())); }, { class: 'hide-m' }), iconBtn('keys', '단축키 (?)', helpModal, { class: 'hide-m' }), aiButton(), btn('공유', share, { icon: 'share', class: 'hide-m' }), btn('내보내기', exportModal, { class: 'key' })); titleSync();
 }
 const FONT = /\.(ttf|otf|ttc|otc|woff2?)$/i;
 async function takeFiles(L, pos) { const J = L.find((f) => /\.json$/i.test(f.name)); if (J) return openJSON(J); const F = L.filter((f) => FONT.test(f.name)), A = L.filter((f) => /^audio\//.test(f.type)); let n = F.length + A.length; if (F.length) { app.lib = 'font'; app.libOpen = true; await registerFonts(F); renderAll(); } for (const f of A) useItem({ sect: 'sfx', x: { src: await storeFile(f), title: f.name.replace(/\.\w+$/, '') } }); n += await addImageFiles(L, pos); refreshFiles(); if (!n && L.length) toast('이미지, 서체(TTF, OTF, TTC, WOFF), 소리, 프로젝트(JSON) 파일을 넣을 수 있습니다', 'bad'); }
@@ -167,19 +172,11 @@ async function boot() {
   let again = false; try { again = sessionStorage.getItem('sk-open') === '1'; } catch { /* private mode */ }
   if (!P) { const s = await db.get('projects', 'current'); if (s?.scenes) try { const q = { ...check(s), id: s.id || uid() }; if (again) P = q; else if (!isEmpty(q)) { if (!(await db.get('projects', 'p:' + q.id))) await db.set('projects', 'p:' + q.id, { ...q, at: Date.now(), auto: true }); } } catch { /* start fresh */ } }
   if (!P) app.resume = (await db.all('projects')).filter(([k]) => k.startsWith('p:')).sort((a, b) => b[1].at - a[1].at)[0]?.[1] || null; app.P = P || newProject(); app.lib = P ? 'char' : 'tpl'; app.story = null;
-  $('#transport').append(iconBtn('first', '처음으로', () => seek(0)), h('button#play.playb', { type: 'button', 'aria-label': '재생', id: 'play', onclick: togglePlay }), h('span', { id: 'time' }), iconBtn('loop', '현재 장면만 반복', (e) => { app.loopScene = !app.loopScene; e.currentTarget.setAttribute('aria-pressed', app.loopScene); }, { on: false }), iconBtn('sound', '소리 켜기/끄기', (e) => { app.muted = !app.muted; au.setMuted(app.muted); e.currentTarget.setAttribute('aria-pressed', !app.muted); e.currentTarget.replaceChildren(icon(app.muted ? 'mute' : 'sound')); }, { on: true }), h('span.grow'), iconBtn('guide', '쇼츠 안전 영역 표시', (e) => { app.guide = !app.guide; e.currentTarget.setAttribute('aria-pressed', app.guide); redraw(); }, { on: false }));
+  $('#transport').append(iconBtn('first', '처음으로', () => seek(0)), h('button#play.playb', { type: 'button', 'aria-label': '재생', id: 'play', onclick: togglePlay }), h('span', { id: 'time' }), iconBtn('loop', '현재 장면만 반복', (e) => { app.loopScene = !app.loopScene; e.currentTarget.setAttribute('aria-pressed', app.loopScene); }, { on: false }), iconBtn('sound', '소리 켜기/끄기', (e) => { app.muted = !app.muted; au.setMuted(app.muted); e.currentTarget.setAttribute('aria-pressed', !app.muted); e.currentTarget.replaceChildren(icon(app.muted ? 'mute' : 'sound')); }, { on: true }), h('span.grow'), h('div.seg.ratio', { id: 'ratio', role: 'group', 'aria-label': '화면 비율', style: { '--c': 4 } }, RATIO.map(([v, t]) => h('button', { type: 'button', 'data-v': v, title: `${t} (${v.replace('x', '×')})`, onclick: () => setRatio(v) }, t))), iconBtn('guide', '쇼츠 안전 영역 표시', (e) => { app.guide = !app.guide; e.currentTarget.setAttribute('aria-pressed', app.guide); redraw(); }, { on: false })); $('#transport').lastChild.id = 'guideb';
   topBar(); playButton(); initTimeline(); initCanvas(); refresh(); goScene(0); commit(); new ResizeObserver(() => { resize(); renderRail(); }).observe($('#view')); loop(); $('#boot').remove(); initAI(hash); if (app.shared) setTimeout(() => { const m = missingFonts(); toast(m.length ? `공유받은 영상입니다. ‘${m[0]}’ 글꼴이 없어 기본 글꼴로 보입니다` : '공유받은 영상을 열었습니다'); }, 600);
   initFonts(() => { fontsChanged(); renderLibrary(true); }).catch((e) => toast(e.message, 'bad'));
   $('#rail').addEventListener('keydown', (e) => { const n = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key]; if (!n) return; e.preventDefault(); const L = [...e.currentTarget.children].filter((b) => b.offsetParent), i = L.indexOf(document.activeElement); L[(i + n + L.length) % L.length]?.focus(); });
-  addEventListener('keydown', (e) => {
-    const T = e.target, typing = /TEXTAREA|SELECT/.test(T.tagName) || (T.tagName === 'INPUT' && !['range', 'checkbox', 'color'].includes(T.type)), c = e.ctrlKey || e.metaKey, k = e.code; if (typing) return; if (document.querySelector('dialog[open], .menu') || app.busy) return;
-    if (c && k === 'KeyZ') { e.preventDefault(); e.shiftKey ? redo() : undo(); return; } if (c && k === 'KeyY') { e.preventDefault(); redo(); return; } const s = app.sel, press = /^(BUTTON|SUMMARY|A)$/.test(T.tagName) || T.getAttribute?.('role') === 'button';
-    if (c) { if (!s) return; if (k === 'KeyD') { e.preventDefault(); duplicate(); } else if (k === 'KeyC' && !String(getSelection())) { e.preventDefault(); copyItem(); } return; }
-    if (k === 'Space' && !press) { e.preventDefault(); togglePlay(); } else if (k === 'Comma') seek(app.T - 1 / 30); else if (k === 'Period') seek(app.T + 1 / 30); else if (k === 'Escape') { if (app.swap) { app.swap = null; renderAll(); } else if (s) select(null); }
-    else if (!s) return; else if (k === 'Delete' || k === 'Backspace') { e.preventDefault(); remove(s.sect, s.k); } else if (k === 'KeyR') startSwap(); else if (k === 'KeyH') hide(); else if (k === 'BracketRight') order(1); else if (k === 'BracketLeft') order(-1);
-    else if (/^Arrow/.test(k) && T.type !== 'range' && !T.closest?.('#rail')) { const q = e.shiftKey ? 0.1 : 0.02; if (nudge(k === 'ArrowRight' ? q : k === 'ArrowLeft' ? -q : 0, k === 'ArrowUp' ? q : k === 'ArrowDown' ? -q : 0)) e.preventDefault(); }
-  });
-  addEventListener('paste', (e) => { if (/INPUT|TEXTAREA/.test(e.target.tagName) || document.querySelector('dialog[open]') || app.busy) return; const L = [...(e.clipboardData?.files || [])]; if (L.length) { e.preventDefault(); takeFiles(L); } else if (app.clip) { e.preventDefault(); pasteItem(); } });
+  initKeys(takeFiles);
   addEventListener('dragover', (e) => e.preventDefault()); addEventListener('drop', (e) => { e.preventDefault(); const L = [...e.dataTransfer.files]; if (L.length && !app.busy) takeFiles(L); }); addEventListener('beforeunload', (e) => { if (app.busy) e.preventDefault(); });
 }
 window.STAGEKIT = { app, getEngine, seek, play, stop, change, refresh, getSound, select, load, clip: (c) => !!fk.clips[c], ready: () => !!app.story && !app.progress.size && fonts.some((f) => f.ready) && app.story.scenes.every((s) => !LOOKS[s.look].font || fonts.find((f) => f.id === LOOKS[s.look].font)?.ready) };
