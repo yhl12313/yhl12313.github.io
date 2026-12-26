@@ -1,6 +1,6 @@
 // Left side: everything that can be put into the video. One rule for all of it: click to add, drag to choose the place.
-import { app, $, scene, cscene, change, commit, bind, bindScene, bindP, find, addScene, goScene, refresh, missingFonts, fontsChanged, renderAll } from './app.js';
-import { h, icon, btn, iconBtn, section, fold, row, note, slider, color, toggle, seg, toast, modal, pickFile } from './ui.js';
+import { app, $, scene, cscene, change, commit, bind, bindScene, bindP, find, addScene, goScene, refresh, resound, missingFonts, fontsChanged, renderAll } from './app.js';
+import { h, icon, btn, iconBtn, section, fold, row, note, slider, color, toggle, seg, select as pickFam, toast, modal, pickFile } from './ui.js';
 import * as fk from './fankit.js';
 import { db } from './store.js';
 import { fonts, addFont, removeFont, restoreFont, ensureFont } from './fonts.js';
@@ -10,6 +10,7 @@ import { SETS } from '../engine/papercraft.js';
 import { voiceSet } from './voices.js';
 import { audition } from './audio.js';
 import { SFX, SFX_KO } from './sfx.js';
+import { hasPack, packReady, packFiles, installPack, removePack } from './pack.js';
 import { EVENTS, PROPS_KO, TEXT_KO, THEME_KO, TPL_ICON, EV_ICON, PROP_ICON, KIND, labelOf } from './names.js';
 import { useItem, storeFile, pickImages, UNDO } from './ops.js';
 import { setFaces } from './inspector.js';
@@ -146,14 +147,26 @@ function bgTab() {
 }
 
 // ---- sound ------------------------------------------------------------------------------------------------------------
-const hear = (src) => audition(src).catch((e) => toast(e.message, 'bad'));
+const hear = (src) => audition(src, false, app.P.audio.kit).catch((e) => toast(e.message, 'bad'));
 const soundLine = (title, src, add) => h('div.line', {}, iconBtn('play', `${title} 듣기`, () => hear(src), { class: 's', size: 14 }), h('button.nm', { type: 'button', title: `${title} ${app.swap ? '교체' : '추가'}`, onclick: add }, title), iconBtn(app.swap ? 'swap' : 'plus', `${title} ${app.swap ? '교체' : '추가'}`, add, { size: 18 }));
+// The user's own copy of the Motion Bro pack. It is kept in this browser and never leaves it.
+export async function addPack(zip) {
+  if (!zip) return;
+  try { const n = await installPack(await fk.soundsIn(zip)); if (app.P.audio.kit) { change((P) => { delete P.audio.kit; }); commit(); } resound(); st.snd = 'fx'; app.lib = 'sound'; app.libOpen = true; renderAll(); renderLibrary(true); toast(`효과음 ${n}개를 넣었습니다. 모든 장면의 소리가 바뀌었습니다`); } catch (e) { toast(e.message, 'bad'); }
+}
+const FAMILY = { 'AMZA - Impact': '충격', 'AMZA - Kick': '킥', 'DA - Bells': '종', 'DA - Book Drop': '책 떨어짐', 'DA - Chimes': '차임', 'DA - Coin': '동전', 'DA - Data': '데이터', 'DA - Digital Click': '디지털 클릭', 'DA - Keyboard': '키보드', 'DA - Paper Crumple': '종이 구김', 'DA - Paper Tear': '종이 찢기', 'DA - Paper Turn': '종이 넘김', 'DA - Pencil': '연필', 'DA - Pop': '팝', 'DA - Whoosh': '바람', 'DA - Whoosh Big': '큰 바람', 'DA - Whoosh Digital': '디지털 바람', 'KF - Cinematic Hit': '영화 타격', 'KF - Cyber Impact': '사이버 충격', 'KF - Downer': '하강', 'KF - Epic Hit': '웅장한 타격', 'KF - Hit Signal': '신호 타격', 'KF - Transforming': '변신', 'KF - Transforming Element': '변신 부품', 'KF - UI Click': 'UI 클릭', 'KF - UI Glitch': 'UI 글리치', 'KF - Whoosh Dramatic': '극적인 바람', 'KF - Whoosh Soft': '부드러운 바람', 'SCH - Button': '버튼', 'SCH - Click': '클릭', 'SCH - Cyber Rise': '사이버 상승', 'SCH - Glitch': '글리치', 'SCH - Epic Impact': '웅장한 충격', 'SCH - Impact': '충격 2', 'SCH - Stretch': '늘어남', 'SCH - Subdrop': '저음 낙하', 'SCH - Subdrop Low': '깊은 저음 낙하', 'SCH - Whoosh': '바람 2', 'SCH - Whoosh Fast': '빠른 바람', 'VGT - Bad Signal': '끊긴 신호', 'VGT - Digital TV': '디지털 TV', 'VGT - Digital TV Elements': '디지털 TV 조각', 'VGT - Flash': '플래시', 'VGT - Glitch': '글리치 2', 'VGT - Noise': '잡음', 'VGT - Roughly': '거친 소리', 'VGT - TV': 'TV' };
+function packPart() {
+  if (!hasPack()) return [h('button.drop', { type: 'button', onclick: async () => addPack((await pickFile('.zip,application/zip'))[0]) }, icon('up', 22), 'Motion Bro 효과음 팩 넣기', h('small', {}, '받은 ZIP 파일을 그대로 고르면 모든 효과음이 바뀝니다'), h('small', {}, '이 브라우저에만 저장되고 올라가지 않습니다'))];
+  const G = {}; for (const f of packFiles()) (G[f.replace(/ - \d+$/, '')] ??= []).push(f); const fams = Object.keys(G).sort((a, b) => (FAMILY[a] || a).localeCompare(FAMILY[b] || b, 'ko')), cur = G[st.fam] ? st.fam : fams[0];
+  return [seg('효과음 종류', { get: () => (app.P.audio.kit === 'basic' ? 'basic' : 'pack'), set: (v) => { change((P) => { if (v === 'basic') P.audio.kit = v; else delete P.audio.kit; }); commit(); } }, [['pack', 'Motion Bro 팩'], ['basic', '내장 소리']]),
+    fold('pack', `팩에서 직접 고르기 (${packFiles().length}개)`, false, pickFam('소리 묶음', { get: () => cur, set: (v) => { st.fam = v; setTimeout(() => renderLibrary(true), 0); } }, fams.map((k) => [k, `${FAMILY[k] || k.split(' - ')[1]} (${G[k].length})`])), G[cur].map((f) => { const t = `${FAMILY[cur] || cur.split(' - ')[1]} ${f.match(/\d+$/)[0]}`; return soundLine(t, 'mb:' + f, () => useItem({ sect: 'sfx', x: { src: 'mb:' + f, title: t } })); }), row(btn('이 브라우저에서 팩 지우기', async () => { await removePack(); resound(); renderAll(); renderLibrary(true); toast('효과음 팩을 지웠습니다. 내장 소리로 나옵니다'); }, { icon: 'trash', class: 'soft' })))];
+}
 function soundTab() {
   const A = app.P.audio, dB = { min: -20, max: 10, step: 0.5, unit: 'dB', digits: 1 }, top = seg('', { get: () => st.snd, set: (v) => { st.snd = v; setTimeout(() => renderLibrary(true), 0); } }, [['fx', '효과음'], ['fk', '팬 키트'], ['music', '음악'], ['mix', '음량']]), setMusic = (m) => { change((P) => { P.audio.music = m; }, { panel: true }); commit(); toast(m ? `배경음악 ‘${m.name}’ 추가` : '배경음악 삭제', '', UNDO); };
   if (st.snd === 'fk') return [section('', top), fankit('audio', (a) => soundLine(a.title, a.url, () => useItem({ sect: 'sfx', x: { src: a.url, title: a.title } })))];
   if (st.snd === 'music') return [section('', top, A.music ? h('div.ctl', {}, h('div.item', {}, icon('sound', 18), h('span', { style: { flex: 1 } }, A.music.name), iconBtn('trash', '배경음악 삭제', () => setMusic(null), { class: 'del' })), slider('음악 크기', bindP('audio.music.gain', -17), { min: -40, max: 0, step: 0.5, unit: 'dB', digits: 1 }), slider('시작 지점', bindP('audio.music.start', 0), { min: 0, max: 180, step: 0.1, unit: '초', digits: 1 })) : h('button.drop', { type: 'button', onclick: async () => { const [f] = await pickFile('audio/*'); if (f) setMusic({ src: await storeFile(f), name: f.name, gain: -17, start: 0 }); } }, icon('up', 22), '음악 파일 올리기', h('small', {}, 'MP3, WAV, M4A')), row(btn('팬 키트에서 찾기', () => fankitModal('audio', (a) => setMusic({ src: a.src, name: a.title, gain: -17, start: 0 })), { icon: 'search', class: 'soft' })), note('음성이 나올 때 음악은 자동으로 작아집니다.'))];
   if (st.snd === 'mix') return [section('', top, toggle('캐릭터 음성', bindP('audio.voice', true)), slider('음성 크기', bindP('audio.voiceGain', 0), dB), toggle('자동 효과음', bindP('audio.sfx', true), '등장과 효과에 맞춰 넣습니다'), slider('효과음 크기', bindP('audio.sfxGain', 0), dB), slider('말할 때 튀는 정도', bindP('audio.bounce', 1), { min: 0, max: 3, scale: 100, unit: '%' }), app.story.warn.length > 0 && note(app.story.warn.join('. ')))];
-  return [section('', top, note('재생 위치에 들어갑니다. 캐릭터 음성은 캐릭터를 누르면 고를 수 있습니다.'), h('div', {}, SFX.map((n) => soundLine(SFX_KO[n] || n, 'sfx:' + n, () => useItem({ sect: 'sfx', x: { name: n, title: SFX_KO[n] || n } }))), row(btn('내 소리 파일', async () => { for (const f of await pickFile('audio/*', true)) useItem({ sect: 'sfx', x: { src: await storeFile(f), title: f.name.replace(/\.\w+$/, '') } }); }, { icon: 'up', class: 'soft' }))))];
+  return [section('', top, ...packPart()), section('기본 효과음', note('재생 위치에 들어갑니다. 캐릭터 음성은 캐릭터를 누르면 고를 수 있습니다.'), h('div', {}, SFX.map((n) => soundLine(SFX_KO[n] || n, 'sfx:' + n, () => useItem({ sect: 'sfx', x: { name: n, title: SFX_KO[n] || n } }))), row(btn('내 소리 파일', async () => { for (const f of await pickFile('audio/*', true)) useItem({ sect: 'sfx', x: { src: await storeFile(f), title: f.name.replace(/\.\w+$/, '') } }); }, { icon: 'up', class: 'soft' }))))];
 }
 
 // ---- render ---------------------------------------------------------------------------------------------------------------

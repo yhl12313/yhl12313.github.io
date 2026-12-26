@@ -124,8 +124,10 @@ const HEARD = {
   tremble: (x, d, p) => p(d - 0.7, 'tension', -15), brace: (x, d, p) => p(0, 'creak', -15), swell: (x, d, p) => p(d - 1, 'riser', -11), levitate: (x, d, p) => { p(d - 0.8, 'inhale', -12); p(d + 0.2, 'land', -6); },
 };
 function cues(story) {
-  const out = [], put = (T, c) => out.push({ T, ...c });
+  const out = []; let at = 0;
   for (const s of story.scenes) {
+    // Where it happens decides the material, and a repeated sound takes the next of its recordings.
+    const used = {}, first = at++, put = (T, c) => out.push({ T, ...c, world: s.worldKey, look: s.look, tpl: s._t });
     const A = [], a = (t, name, gain, max) => A.push({ t: Math.max(0, t), name, gain, ...(max ? { max } : {}) }); for (const e of s.events) if (EVENT_SFX[e.type] && !e.mute) a(e.t, ...EVENT_SFX[e.type]);
     for (const [o, q] of [...s.actors.map((x) => [x, 0]), ...s.props.map((x) => [x, -4]), ...s.texts.map((x) => [x, 0])]) {
       if (o.enter && !o.voiced && !o.mute) heard(o, q, s.worldKey, a);
@@ -139,6 +141,7 @@ function cues(story) {
     // Stacked hits on one frame turn to mud: keep the loudest of the same sound within 60 ms.
     A.sort((x, y) => y.gain - x.gain); for (const c of A) if (!out.some((o) => o.name === c.name && Math.abs(o.T - s.start - c.t) < 0.06)) put(s.start + c.t, c);
     for (const c of s.sfx) if (!c._own) put(s.start + c.t, { name: c.name, gain: c.gain ?? -6 });
+    for (const c of out.filter((q) => q.T >= s.start - 1e-6 && q.turn === undefined).sort((x, y) => x.T - y.T)) { used[c.name] = (used[c.name] ?? first - 1) + 1; c.turn = used[c.name]; }
   }
   return out;
 }

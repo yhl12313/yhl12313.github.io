@@ -1,9 +1,11 @@
 // Turns a Fankit GIF, frame-sequence ZIP or picture into trimmed transparent frames. Runs off the main thread.
 const MAXH = 1150, median = (a) => a.slice().sort((x, y) => x - y)[a.length >> 1];
 
-async function download(url, say, total, signal) {
-  const r = await fetch(url, { signal }); if (!r.ok) throw new Error(`다운로드 실패 (${r.status})`); const size = +r.headers.get('content-length') || total || 0; if (!r.body) return new Uint8Array(await r.arrayBuffer());
-  const rd = r.body.getReader(), parts = []; let n = 0, last = 0; for (;;) { let slow; const { value, done } = await Promise.race([rd.read(), new Promise((_, j) => { slow = setTimeout(() => { rd.cancel().catch(() => {}); j(new Error('다운로드가 멈췄습니다')); }, 30000); })]).finally(() => clearTimeout(slow)); if (done) break; parts.push(value); n += value.length; if (performance.now() - last > 120) { last = performance.now(); say({ stage: 'download', done: n, total: size }); } }
+// disk: hand back a Blob. The browser moves its parts out of memory as they come, so an original of 800 MB fits.
+async function download(url, say, total, signal, disk) {
+  const r = await fetch(url, { signal }); if (!r.ok) throw new Error(`다운로드 실패 (${r.status})`); const size = +r.headers.get('content-length') || total || 0; if (!r.body) return disk ? r.blob() : new Uint8Array(await r.arrayBuffer()); const kept = []; let held = 0;
+  const rd = r.body.getReader(), parts = []; let n = 0, last = 0; for (;;) { let slow; const { value, done } = await Promise.race([rd.read(), new Promise((_, j) => { slow = setTimeout(() => { rd.cancel().catch(() => {}); j(new Error('다운로드가 멈췄습니다')); }, 45000); })]).finally(() => clearTimeout(slow)); if (done) break; parts.push(value); n += value.length; if (disk && (held += value.length) > 24e6) { kept.push(new Blob(parts)); parts.length = held = 0; } if (performance.now() - last > 120) { last = performance.now(); say({ stage: 'download', done: n, total: size }); } }
+  if (disk) { if (total && n < total * 0.9) throw new Error('다운로드가 끊겼습니다'); return new Blob([...kept, ...parts]); }
   const out = new Uint8Array(n); let o = 0; for (const p of parts) { out.set(p, o); o += p.length; } return out;
 }
 
@@ -43,6 +45,15 @@ function trimEdge(px, W, H) { const o = px.slice(), a = (x, y) => (x < 0 || y < 
 function zipEntries(b) {
   const v = new DataView(b.buffer, b.byteOffset, b.length); let e = b.length - 22; while (e >= 0 && v.getUint32(e, true) !== 0x06054b50) e--; if (e < 0) throw new Error('ZIP 형식이 아닙니다'); const n = v.getUint16(e + 10, true); let p = v.getUint32(e + 16, true); const out = [];
   for (let i = 0; i < n; i++) { const m = v.getUint16(p + 10, true), cs = v.getUint32(p + 20, true), nl = v.getUint16(p + 28, true), xl = v.getUint16(p + 30, true), cl = v.getUint16(p + 32, true), lo = v.getUint32(p + 42, true), name = new TextDecoder().decode(b.subarray(p + 46, p + 46 + nl)), s = lo + 30 + v.getUint16(lo + 26, true) + v.getUint16(lo + 28, true); out.push({ name, packed: () => ({ raw: b.slice(s, s + cs), zipped: !!m }), async data() { const raw = b.subarray(s, s + cs); if (!m) return raw; return new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer()); } }); p += 46 + nl + xl + cl; }
+  return out.filter((x) => !/__MACOSX|\/\.|^\./.test(x.name));
+}
+
+// The same list for a ZIP kept as a Blob: only the index is read, and each file when it is needed.
+async function zipIndex(blob) {
+  const read = async (a, b) => new Uint8Array(await blob.slice(a, b).arrayBuffer()), view = (u) => new DataView(u.buffer), tail = view(await read(Math.max(0, blob.size - 66000), blob.size)); let e = tail.byteLength - 22; while (e >= 0 && tail.getUint32(e, true) !== 0x06054b50) e--; if (e < 0) throw new Error('ZIP 형식이 아닙니다');
+  const end = Math.max(0, blob.size - 66000) + e, len = tail.getUint32(e + 12, true), n = tail.getUint16(e + 10, true), lost = Math.max(0, tail.getUint32(e + 16, true) + len - end), at = tail.getUint32(e + 16, true) - lost, cd = await read(at, at + len), // lost: a file in the Fan Kit whose first bytes are missing (Kaze's defeat)
+    v = view(cd), out = []; let p = 0;
+  for (let i = 0; i < n; i++) { const m = v.getUint16(p + 10, true), cs = v.getUint32(p + 20, true), nl = v.getUint16(p + 28, true), xl = v.getUint16(p + 30, true), cl = v.getUint16(p + 32, true), lo = v.getUint32(p + 42, true) - lost; out.push({ name: new TextDecoder().decode(cd.subarray(p + 46, p + 46 + nl)), gone: lo < 0, async packed() { const h = view(await read(lo, lo + 30)), s = lo + 30 + h.getUint16(26, true) + h.getUint16(28, true); return { raw: await read(s, s + cs), zipped: !!m }; } }); p += 46 + nl + xl + cl; }
   return out.filter((x) => !/__MACOSX|\/\.|^\./.test(x.name));
 }
 
@@ -108,6 +119,7 @@ function team() {
   let id = 0; return { size: W.length, end: () => W.forEach((w) => w.terminate()), run: (args) => new Promise((r, j) => { const w = W.find((x) => x.free); w.free = false; w.onmessage = ({ data: d }) => { w.free = true; d.error ? j(new Error(d.error)) : r(d.ok); }; w.onerror = () => { w.free = true; j(new Error('프레임을 풀지 못했습니다')); }; w.postMessage({ id: ++id, type: 'frame', args }, [args.raw.buffer]); }) };
 }
 
+let turn = Promise.resolve();
 const JOBS = {
   async gif({ url, blob }, say) {
     const b = blob ? new Uint8Array(await blob.arrayBuffer()) : await download(url, say), boxes = []; let cs = 0, n = 0; for (const f of gifFrames(b)) { const q = bboxOf(f.px, f.W, f.H); if (q) boxes.push(q); cs += f.delay; n++; }
@@ -115,23 +127,27 @@ const JOBS = {
     const raw = n / (cs / 100), fps = url && Math.abs(raw - 100 / 3) < 0.6 ? 30 : raw; // GIF delays are whole 1/100 s, so the Fan Kit's 30 fps comes out as 33.3
     return { ...P.meta, frames: n, fps, duration: n / fps, kind: 'gif', blobs };
   },
-  async zip({ url, size, sd }, say, signal) {
-    const b = await download(url, say, size, signal), E = zipEntries(b).filter((e) => /\.png$/i.test(e.name)).sort((p, q) => p.name.localeCompare(q.name, 'en', { numeric: true })); if (E.length < 2) throw new Error('프레임 시퀀스가 없습니다'); let n = 0;
-    const step = Math.max(2, Math.floor(E.length / 60)), all = E.length + Math.ceil(E.length / step), seen = Array(E.length).fill(null), T = team(), one = async (i, P) => { if (signal?.aborted) throw new Error('멈춤'); const r = await T.run({ ...E[i].packed(), P }); say({ stage: 'frames', done: ++n, total: all }); return r; };
+  async zip({ url, size, sd, only }, say, signal) {
+    const b = await download(url, say, size, signal, true); let free; const mine = turn; turn = new Promise((r) => { free = r; }); await mine; // several download together, one unpacks at a time
+    try { return await this.unpack({ b, sd, only }, say, signal); } finally { free(); }
+  },
+  async unpack({ b, sd, only }, say, signal) {
+    const E = (await zipIndex(b)).filter((e) => /\.png$/i.test(e.name)).sort((p, q) => p.name.localeCompare(q.name, 'en', { numeric: true })); if (E.length < 2) throw new Error('프레임 시퀀스가 없습니다'); let n = 0;
+    const step = Math.max(2, Math.floor(E.length / 60)), all = E.length + Math.ceil(E.length / step), seen = Array(E.length).fill(null), T = team(), one = async (i, P) => { if (signal?.aborted) throw new Error('멈춤'); const r = E[i].gone ? null : await T.run({ ...(await E[i].packed()), P, only }); say({ stage: 'frames', done: ++n, total: all }); return r; };
     try {
-      await pool(E.map((_, i) => i).filter((i) => i % step === 0), T.size, async (i) => { seen[i] = await one(i); }); const spot = sd ? sizeFrom(sd, await edgesOf(sd), seen.map((b) => b && [b[0], b[1] + 1, b[2], b[3] + 1]), E.length) : null; if (sd && !spot) return { differs: true };
+      await pool(E.map((_, i) => i).filter((i) => i % step === 0), T.size, async (i) => { seen[i] = await one(i); }); const spot = sd ? sizeFrom(sd, await edgesOf(sd), seen.map((b) => b && [b[0], b[1] + 1, b[2], b[3] + 1]), E.length) : null; if (sd && !spot) return { differs: true }; // some files hold another skin (Gray's win is the detective)
       const P = plan(seen.filter(Boolean), 0, spot), blobs = await pool(E, T.size, (_, i) => one(i, P)); return { ...P.meta, frames: blobs.length, fps: 30, duration: blobs.length / 30, kind: 'sequence', hd: true, blobs };
     } finally { T.end(); }
   },
   // One frame of a sequence: its outline when P is missing, otherwise the trimmed picture.
-  async frame({ raw, zipped, P, badge: b }) {
+  async frame({ raw, zipped, P, only, badge: b }) {
     if (b) return badge(raw);
-    const im = await createImageBitmap(zipped ? await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).blob() : new Blob([raw])); try { if (P) return await crop(im, P); const k = Math.max(1, Math.max(im.width, im.height) / 480), w = Math.round(im.width / k), h = Math.round(im.height / k), g = new OffscreenCanvas(w, h).getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0, w, h); return bboxOf(g.getImageData(0, 0, w, h).data, w, h, k); } finally { im.close(); }
+    let im = await createImageBitmap(zipped ? await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).blob() : new Blob([raw])); if (only) { const whole = im; im = await createImageBitmap(whole, ...only); whole.close(); } try { if (P) return await crop(im, P); const k = Math.max(1, Math.max(im.width, im.height) / 480), w = Math.round(im.width / k), h = Math.round(im.height / k), g = new OffscreenCanvas(w, h).getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0, w, h); return bboxOf(g.getImageData(0, 0, w, h).data, w, h, k); } finally { im.close(); }
   },
   // The GIF often leaves out the first frames of the sequence. Find where it starts; -1 = it is the same motion resampled.
   async align({ sd, hd, sized }) {
     const m = sized ? null : sizeFrom(sd, await edgesOf(sd), await edgesOf(hd), hd.frames), body = m ? { refHeight: +m.ref.toFixed(1), anchorX: +m.cx.toFixed(1), footY: +m.foot.toFixed(1), lowRes: m.ref < 500 } : {}; hd = { ...hd, ...body };
-    const S = 96, thumb = (c) => { const m = new Map(); return async (i) => { if (!m.has(i)) { const im = await createImageBitmap(c.blobs[i]), k = 50 / c.refHeight, o = new OffscreenCanvas(S, S), g = o.getContext('2d', { willReadFrequently: true }); g.drawImage(im, S / 2 - c.anchorX * k, S * 0.75 - c.footY * k, im.width * k, im.height * k); im.close(); m.set(i, g.getImageData(0, 0, S, S).data); } return m.get(i); }; };
+    const S = 96, thumb = (c) => { const m = new Map(); return async (i) => { if (!c.blobs[i]) return new Uint8ClampedArray(S * S * 4); if (!m.has(i)) { const im = await createImageBitmap(c.blobs[i]), k = 50 / c.refHeight, o = new OffscreenCanvas(S, S), g = o.getContext('2d', { willReadFrequently: true }); g.drawImage(im, S / 2 - c.anchorX * k, S * 0.75 - c.footY * k, im.width * k, im.height * k); im.close(); m.set(i, g.getImageData(0, 0, S, S).data); } return m.get(i); }; };
     const extra = hd.frames - sd.frames; if (extra < 0) return { offset: -1, body }; const A = thumb(sd), B = thumb(hd), step = Math.max(1, Math.floor(sd.frames / 16)), pick = []; for (let i = 0; i < sd.frames; i += step) pick.push(i);
     const score = async (at) => { let s = 0; for (const i of pick) { const a = await A(i), b = await B(at(i)); for (let k = 0; k < a.length; k++) s += Math.abs(a[k] - b[k]); } return s; }; let best = await score((i) => Math.min(hd.frames - 1, Math.floor((i * hd.frames) / sd.frames + 1e-4))), offset = extra ? -1 : 0;
     for (let o = 0; o <= extra; o++) { const s = await score((i) => i + o); if (s < best) { best = s; offset = o; } } return { offset, body };
@@ -149,6 +165,7 @@ const JOBS = {
     try { dec.ondequeue = () => wake?.(); dec.configure(cfg); for (const s of T.samples) { await calm(() => dec.decodeQueueSize < 6 && todo.length < 8); if (bad) break; dec.decode(new EncodedVideoChunk({ type: s.key ? 'key' : 'delta', timestamp: s.ts, data: s.data })); } if (!bad) await dec.flush(); await calm(() => !todo.length && !busy); } catch (e) { bad ??= e; } finally { if (dec.state !== 'closed') dec.close(); crew.end(); }
     if (bad || !got.length) throw new Error('이 영상을 풀지 못했습니다'); got.sort((a, b) => a.at - b.at); return { ...meta, frames: got.length, fps: T.fps, duration: got.length / T.fps, kind: 'video', blobs: got.map((q) => q.blob) };
   },
+  async sounds({ blob }) { const E = (await zipIndex(blob)).filter((e) => /\.(mp3|wav|ogg|m4a)$/i.test(e.name)); return Promise.all(E.map(async (e) => { const { raw, zipped } = await e.packed(); return { name: e.name, blob: new Blob([zipped ? await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer() : raw], { type: 'audio/mpeg' }) }; })); },
   async font({ url }, say) { const e = zipEntries(await download(url, say)).find((x) => /\.(ttf|otf)$/i.test(x.name)); if (!e) throw new Error('글꼴 파일이 없습니다'); return { name: e.name, blob: new Blob([await e.data()], { type: 'font/ttf' }) }; },
 };
 const live = new Map();

@@ -9,7 +9,8 @@ import { initFonts, ensureFont, fonts, setBase, OFFICIAL } from './fonts.js';
 import { compile, newProject, newScene, setPath, getPath, decode, check, uid, isEmpty, isWide, LOOKS } from './compile.js';
 import { initAI, aiButton } from './ai.js';
 import * as au from './audio.js';
-import { LIB, renderLibrary, registerFonts, loadExtraFonts, refreshFiles, use } from './library.js';
+import { LIB, renderLibrary, registerFonts, loadExtraFonts, refreshFiles, use, addPack } from './library.js';
+import { packReady } from './pack.js';
 import { renderInspector } from './inspector.js';
 import { useItem, duplicate, startSwap, canSwap, itemMenu, canvasMenu, addImageFiles, storeFile, UNDO } from './ops.js';
 import { exportModal, projectMenu, share, openJSON, fileUrl, keepProject } from './share.js';
@@ -43,6 +44,7 @@ export function refresh() {
   need = false; const P = app.P; setBase(P.font && fonts.some((f) => f.id === P.font && f.ready) ? P.font : ''); app.story = compile(P); engine.setStory(app.story, P.look); if (app.T > app.story.duration) app.T = Math.max(0, app.story.duration - 0.01); if (app.sel && !find(app.sel)) app.sel = null; dirty = true; wantClips(); wantVoices(); wantFonts();
   const k = JSON.stringify([app.story.cues, app.story.duration, P.audio]); if (k !== soundKey) { soundKey = k; sound = null; if (app.playing) remix(); } renderTimeline(); if (ref) { ref = false; renderAll(); } ratioSync(); resize();
 }
+export function resound() { sound = null; soundKey = ''; refresh(); }
 export const find = (s) => app.story?.scenes[app.i]?.all[s.sect]?.find((x) => x._k === s.k);
 export function select(sect, k) { app.sel = sect ? { sect, k } : null; if (sect) app.clipPick = false; if (app.swap && app.swap.k !== k) app.swap = null; renderAll(); renderTimeline(); dirty = true; }
 // A bound value on an element: template elements store the difference, added elements are edited directly.
@@ -69,22 +71,24 @@ export const localTime = () => +(Math.max(0, Math.min(cscene().duration - 0.05, 
 // ---- sources -------------------------------------------------------------------
 const failed = new Set(); let clipT;
 function wantClips() { const L = app.story.clips.filter((c) => !fk.clips[c] && fk.clipState(c) === 'none' && !failed.has(c)), cur = cscene()?.actors.flatMap((a) => a.play.map((p) => p.clip)) || []; L.sort((a, b) => cur.includes(b) - cur.includes(a)); for (const id of L.slice(0, 3)) { app.progress.set(id, { stage: 'download', done: 0 }); status(); fk.loadClip(id, (p) => { app.progress.set(id, p); status(); }).then(() => { dirty = true; }).catch((e) => { failed.add(id); toast(e.message, 'bad'); }).finally(() => { app.progress.delete(id); status(); clearTimeout(clipT); clipT = setTimeout(() => { wantClips(); if (app.sel?.sect === 'actors') renderInspector(); }, 30); }); } wantHD(); }
-// Originals (17-75 MB each) follow on their own, one at a time, the scene on screen first. A character that left the video stops downloading.
-let hdNow = null, hdT; const hdBad = new Set(), saver = () => !!navigator.connection?.saveData;
-export const hdState = (id) => (hdNow === id ? 'now' : saver() || hdBad.has(id) ? 'off' : 'wait');
+// Originals (17-75 MB each, a few up to 860) follow on their own, three at a time, the scene on screen first. The Fan Kit is slow at times: a broken download starts again later. A character that left the video stops downloading.
+let hdT; const hdNow = new Map(), hdBad = new Set(), hdTry = new Map(), hdLater = new Set(), saver = () => !!navigator.connection?.saveData || navigator.connection?.type === 'cellular';
+export const hdProgress = (id) => hdNow.get(id);
+export const hdState = (id) => (hdNow.has(id) ? 'now' : saver() || hdBad.has(id) ? 'off' : 'wait');
 function wantHD() { clearTimeout(hdT); if (saver()) return; hdT = setTimeout(() => {
-  const L = app.story.clips; if (hdNow) { if (!L.includes(hdNow)) fk.stopHD(hdNow); return; } if (app.busy || app.progress.size) return wantHD();
-  const cur = cscene()?.actors.flatMap((a) => a.play.map((p) => p.clip)) || [], id = L.filter((c) => fk.needsHD(c) && !hdBad.has(c)).sort((a, b) => cur.includes(b) - cur.includes(a))[0]; if (!id) return;
-  const panel = () => { if (app.sel?.sect === 'actors') renderInspector(); }; hdNow = id; app.hd = { id, p: { stage: 'download', done: 0 } }; status(); panel();
-  fk.loadHD(id, (p) => { app.hd = { id, p }; status(); }).catch((e) => { if (e.stopped) return; hdBad.add(id); toast(`${clipName(id)} 원본을 받지 못해 가벼운 화질로 보입니다`, 'bad'); }).finally(() => { hdNow = app.hd = null; dirty = true; status(); panel(); wantHD(); });
+  const L = app.story.clips; for (const id of hdNow.keys()) if (!L.includes(id)) fk.stopHD(id); if (app.busy || app.progress.size) return wantHD();
+  const cur = cscene()?.actors.flatMap((a) => a.play.map((p) => p.clip)) || [], next = L.filter((c) => fk.needsHD(c) && !hdNow.has(c) && !hdBad.has(c) && !hdLater.has(c)).sort((a, b) => cur.includes(b) - cur.includes(a));
+  const panel = () => { if (app.sel?.sect === 'actors') renderInspector(); }; const show = () => { const L = [...hdNow]; app.hd = L.length ? { id: L[0][0], p: L[0][1], more: L.length - 1 } : null; status(); };
+  for (const id of next.slice(0, Math.max(0, 3 - hdNow.size))) { hdNow.set(id, { stage: 'download', done: 0 }); show(); panel();
+  fk.loadHD(id, (p) => { hdNow.set(id, p); show(); }).catch((e) => { if (e.stopped) return; const n = (hdTry.get(id) || 0) + 1; hdTry.set(id, n); if (n < 5) { hdLater.add(id); setTimeout(() => { hdLater.delete(id); wantHD(); }, 3000 * 2 ** n); return; } hdBad.add(id); toast(`${clipName(id)} 원본을 받지 못해 가벼운 화질로 보입니다`, 'bad'); }).finally(() => { hdNow.delete(id); show(); dirty = true; panel(); wantHD(); }); }
 }, 700); }
-export const retryClips = () => { failed.clear(); hdBad.clear(); wantClips(); };
+export const retryClips = () => { failed.clear(); hdBad.clear(); hdTry.clear(); wantClips(); };
 const askedV = new Set(); function wantVoices() { for (const c of app.story.voices) if (!askedV.has(c.url)) { askedV.add(c.url); au.loadVoice(c.url).then(() => change(() => {})).catch(() => {}); } }
 const askedF = new Set(); function wantFonts() { const used = new Set([app.P.font, ...app.story.scenes.flatMap((s) => [...s.texts, ...s.captions].map((t) => t.font)), ...app.story.scenes.map((s) => LOOKS[s.look].font)]); for (const id of used) if (OFFICIAL.some((o) => o.id === id) && !fonts.find((f) => f.id === id)?.ready && !askedF.has(id)) { askedF.add(id); ensureFont(id).then(() => fontsChanged()).catch((e) => { askedF.delete(id); toast(e.message, 'bad'); }); } }
 export const missingFonts = () => [...new Set([app.P.font, ...app.story.scenes.flatMap((s) => [...s.texts, ...s.captions].map((t) => t.font))].filter((id) => id && !fonts.some((f) => f.id === id)))].map((x) => x.replace(/^U-/, ''));
 export function fontsChanged() { engine.fontsChanged(); ref = true; refresh(); }
 const clipName = (id) => { const [k, w] = id.split('/'); return id.startsWith('file:') ? '내 이미지' : id.startsWith('rank:') ? `${TIERS[id.slice(5)]?.ko || ''} 티어` : `${fk.nameOf(k)}${w === 'win' ? ' 승리' : w === 'lose' ? ' 패배' : ''}`; };
-function status() { const e = $('#status'), L = [...app.progress.entries()], big = !L.length && app.hd; if (big) L.push([app.hd.id, app.hd.p]); if (!L.length) { e.hidden = true; return; } e.hidden = false; const [id, p] = L[0]; e.textContent = `${clipName(id)} ${big ? '고화질 원본 ' : ''}${p.stage === 'frames' ? `프레임 정리 ${Math.round((p.done / p.total) * 100)}%` : `받는 중 ${(p.done / 1e6).toFixed(big ? 0 : 1)}${big && p.total ? `/${(p.total / 1e6).toFixed(0)}` : ''}MB`}${L.length > 1 ? ` 외 ${L.length - 1}개` : ''}`; }
+function status() { const e = $('#status'), L = [...app.progress.entries()], big = !L.length && app.hd; if (big) L.push([app.hd.id, app.hd.p]); if (!L.length) { e.hidden = true; return; } e.hidden = false; const [id, p] = L[0]; e.textContent = `${clipName(id)} ${big ? '고화질 원본 ' : ''}${p.stage === 'frames' ? `프레임 정리 ${Math.round((p.done / p.total) * 100)}%` : `받는 중 ${(p.done / 1e6).toFixed(big ? 0 : 1)}${big && p.total ? `/${(p.total / 1e6).toFixed(0)}` : ''}MB`}${L.length > 1 || (big && app.hd.more) ? ` 외 ${big ? app.hd.more : L.length - 1}개` : ''}`; }
 
 // ---- playback --------------------------------------------------------------------
 let mixing = null; export async function getSound() { const key = soundKey; if (sound?.key === key) return sound; if (mixing?.key === key) return mixing.p; const p = au.mix(app.story, app.P.audio).then((m) => { const s = { ...m, key, buffer: au.toBuffer(m) }; if (key === soundKey) sound = s; if (m.fail.length) toast(m.fail[0], 'bad'); return s; }).finally(() => { if (mixing?.key === key) mixing = null; }); mixing = { key, p }; return p; }
@@ -173,7 +177,7 @@ function topBar() {
   $('#top').append(h('div.logo', {}, logo, h('strong', {}, 'STAGEKIT'), h('small', {}, '비공식 팬 도구')), title, iconBtn('folder', '프로젝트', (e) => projectMenu(e.currentTarget)), h('span.grow'), H('undo', '되돌리기 (Ctrl+Z)', undo), H('redo', '다시 실행 (Ctrl+Shift+Z)', redo), iconBtn(themeIcon(), '밝은 화면/어두운 화면', (e) => { const r = document.documentElement, v = r.dataset.theme === 'dark' ? 'light' : 'dark'; r.dataset.theme = v; try { localStorage.setItem('sk-theme', v); } catch { /* private mode */ } e.currentTarget.replaceChildren(icon(themeIcon())); }, { class: 'hide-m' }), iconBtn('keys', '단축키 (?)', helpModal, { class: 'hide-m' }), aiButton(), btn('공유', share, { icon: 'share', class: 'hide-m' }), btn('내보내기', exportModal, { class: 'key' })); titleSync();
 }
 const FONT = /\.(ttf|otf|ttc|otc|woff2?)$/i;
-async function takeFiles(L, pos) { const J = L.find((f) => /\.json$/i.test(f.name)); if (J) return openJSON(J); const F = L.filter((f) => FONT.test(f.name)), A = L.filter((f) => /^audio\//.test(f.type)); let n = F.length + A.length; if (F.length) { app.lib = 'font'; app.libOpen = true; await registerFonts(F); renderAll(); } for (const f of A) useItem({ sect: 'sfx', x: { src: await storeFile(f), title: f.name.replace(/\.\w+$/, '') } }); n += await addImageFiles(L, pos); refreshFiles(); if (!n && L.length) toast('이미지, 서체(TTF, OTF, TTC, WOFF), 소리, 프로젝트(JSON) 파일을 넣을 수 있습니다', 'bad'); }
+async function takeFiles(L, pos) { const J = L.find((f) => /\.json$/i.test(f.name)); if (J) return openJSON(J); const Z = L.find((f) => /\.zip$/i.test(f.name)); if (Z) return addPack(Z); const F = L.filter((f) => FONT.test(f.name)), A = L.filter((f) => /^audio\//.test(f.type)); let n = F.length + A.length; if (F.length) { app.lib = 'font'; app.libOpen = true; await registerFonts(F); renderAll(); } for (const f of A) useItem({ sect: 'sfx', x: { src: await storeFile(f), title: f.name.replace(/\.\w+$/, '') } }); n += await addImageFiles(L, pos); refreshFiles(); if (!n && L.length) toast('이미지, 서체(TTF, OTF, TTC, WOFF), 소리, 프로젝트(JSON) 파일을 넣을 수 있습니다', 'bad'); }
 
 async function boot() {
   try { engine = createEngine($('#c')); } catch (e) { $('#boot').textContent = 'WebGL2를 쓸 수 없는 브라우저입니다. 최신 Chrome이나 Edge에서 열어 주세요.'; return; }
@@ -187,7 +191,7 @@ async function boot() {
   topBar(); playButton(); initTimeline(); initCanvas(); refresh(); goScene(0); commit(); new ResizeObserver(() => { resize(); renderRail(); }).observe($('#view')); loop(); $('#boot').remove(); initAI(hash); if (app.shared) setTimeout(() => { const m = missingFonts(); toast(m.length ? `공유받은 영상입니다. ‘${m[0]}’ 글꼴이 없어 기본 글꼴로 보입니다` : '공유받은 영상을 열었습니다'); }, 600);
   initFonts(() => { fontsChanged(); renderLibrary(true); }).catch((e) => toast(e.message, 'bad'));
   $('#rail').addEventListener('keydown', (e) => { const n = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key]; if (!n) return; e.preventDefault(); const L = [...e.currentTarget.children].filter((b) => b.offsetParent), i = L.indexOf(document.activeElement); L[(i + n + L.length) % L.length]?.focus(); });
-  initKeys(takeFiles);
+  packReady().then((on) => on && app.lib === 'sound' && renderLibrary(true)); initKeys(takeFiles);
   addEventListener('dragover', (e) => e.preventDefault()); addEventListener('drop', (e) => { e.preventDefault(); const L = [...e.dataTransfer.files]; if (L.length && !app.busy) takeFiles(L); }); addEventListener('beforeunload', (e) => { if (app.busy) e.preventDefault(); });
 }
 window.STAGEKIT = { app, getEngine, seek, play, stop, change, refresh, getSound, select, load, clip: (c) => !!fk.clips[c], original: () => app.story.clips.every((c) => fk.clips[c] && !fk.needsHD(c)), ready: () => !!app.story && !app.progress.size && fonts.some((f) => f.ready) && app.story.scenes.every((s) => !LOOKS[s.look].font || fonts.find((f) => f.id === LOOKS[s.look].font)?.ready) };
