@@ -128,7 +128,7 @@ export const TEMPLATES = {
     duration: 3.6, rays: false, props: [{ type: 'tearsheet', at: [0, 0, 0], open: 1.2, text: p.clue ?? '?' }],
     actors: [act(p, { at: [p.rank === undefined ? 0 : 0.42, 0, 0], height: 2.55, actions: [{ t: 1.5, type: 'jump', dur: 0.34 }], ...say(p, 1.75, rankMood(p)) })],
     events: [{ t: 1.35, type: 'scraps', at: [0, 2.6, 1.2], power: 0.8 }], texts: [...(p.rank === undefined ? [] : [{ style: 'number', text: String(p.rank) }]), ...nameText(p, 2.05).map((x) => ({ ...x, enter: { t: 2.05, type: 'slap' } }))],
-    sfx: [{ t: 1.16, name: 'tear', gain: -3 }], out: 'sheet' }) },
+    out: 'sheet' }) },
   lineup: { need: ['brawlers'], doc: '키 재는 벽 앞에 실루엣이 늘어서고, 고리가 옮겨 다니다 answer번째(1부터)를 지목하며 공개. 퀴즈', make: (p, W) => {
     const B = p.brawlers.slice(0, 5), n = B.length, ans = Math.max(0, Math.min(n - 1, (p.answer ?? 1) - 1)), w = n < 2 ? 0 : W ? Math.min(1.8, 6.6 / (n - 1)) : Math.min(0.95, 1.95 / (n - 1)), xs = B.map((_, i) => (i - (n - 1) / 2) * w), hop = [0, n - 1, Math.floor(n / 2), 0, ans].filter((v, i, a) => !i || v !== a[i - 1]), t0 = 0.75, st = 0.34, H = W ? 2.3 : n > 4 ? 1.35 : n > 3 ? 1.55 : 1.9, X = W ? 1.5 : 0, stops = hop.map((v, i) => [+(t0 + i * st).toFixed(2), xs[v], H * 0.68]), r = +(t0 + (hop.length - 1) * st + 0.5).toFixed(2);
     return { duration: +(r + 2).toFixed(2), rays: false, camera: [{ t: 0, pos: [0, 1.7, 9.8], look: [0, 1.7, 0], fov: 31 }, { t: r, dur: 0.6, pos: [0, 1.75, 8.6], look: [0, 1.7, 0], fov: 31, ease: 'soft' }], drift: 0.02,

@@ -60,7 +60,8 @@ export const KIND = {
   splash: { n: 30, geo: () => new THREE.SphereGeometry(0.1, 10, 8), mat: (k) => k.mat('#fff', { rough: 0.2, noFreeze: true }), colors: ['#bff4ff', '#ffffff', '#7fdcf5'], v: 6.5, up: 1.1, drag: 0.7, g: 14, spin: 2, life: 1, floor: true, size: [0.5, 1.6], shrink: true },
 };
 
-function burst(kit, e, kind, seed) {
+// Where every piece of a burst flies and when it touches the floor (p.tl). burst() draws them, landings() tells the mixer.
+function pieces(e, kind, seed) {
   const K = KIND[kind], R = rng(seed), n = Math.max(1, Math.round((e.count ?? K.n) * (e.density ?? 1))), at = e.at || [0, 1, 0], pw = e.power ?? 1, sc = e.scale ?? 1, cols = e.colors || K.colors || ['#ffffff'], P = [];
   for (let i = 0; i < n; i++) {
     const a = R() * Math.PI * 2, r = Math.sqrt(R()), v = K.v * pw * (0.45 + 0.75 * R()), up = K.up * (0.55 + 0.75 * R()), sp = e.spread ?? K.spread ?? 0.15;
@@ -69,6 +70,10 @@ function burst(kit, e, kind, seed) {
     if (K.floor) { const fl = 0.1 * p.s; let lo = 0.02, hi = 8; for (let k = 0; k < 30; k++) { const mid = (lo + hi) / 2; if (y(mid) > fl || mid < (p.vy > 0 ? 0.08 : 0)) lo = mid; else hi = mid; } p.tl = hi; p.fl = fl; }
     P.push(p);
   }
+  return P;
+}
+function burst(kit, e, kind, seed) {
+  const K = KIND[kind], P = pieces(e, kind, seed), n = P.length;
   const pos = (p, t) => { let q = t, yy; if (K.floor && t > p.tl) { const d = t - p.tl, b = K.bounce ?? 0.22, per = 0.42 * Math.sqrt(b / 0.3); yy = p.fl + Math.abs(Math.sin((d / per) * Math.PI)) * b * Math.exp(-d * 3.4); q = p.tl + ((1 - Math.exp(-3 * d)) / 3) * 0.5; } else yy = p.fy(t); const k = (1 - Math.exp(-K.drag * q)) / K.drag; return [p.x + p.vx * k, yy, p.z + p.vz * k, q]; };
   const O = new THREE.Object3D(), C = new THREE.Color();
   if (K.puff) {
@@ -86,12 +91,24 @@ function burst(kit, e, kind, seed) {
   } };
 }
 
+// Explosions and freezes are several effects at once. Every effect gets its own seed, the same for picture and sound.
+function unfold(sc, seed) {
+  let events = [...sc.events]; if (sc.theme === 'snow' && !events.some((e) => e.type === 'snow')) events.push({ type: 'snow', t: -5 });
+  return events.flatMap((e) => (e.type === 'explosion' ? [{ ...e, type: 'smoke', scale: (e.scale ?? 1) * 1.5, colors: ['#ffb43a', '#fff0a0', '#d8431a'] }, { ...e, type: 'sparks', power: 1.3 }, { ...e, type: 'debris' }, { ...e, type: 'shockwave' }] : e.type === 'freeze' ? [e, { type: 'snow', t: e.t }] : [e])).map((e, i) => [e, (seed + hash(e.type) + i * 977) >>> 0]);
+}
+// The pieces that can be heard coming down: big and fast ones first, never two at once. again = the bounce after it.
+export function landings(sc, seed, most = 6) {
+  return unfold(sc, seed).flatMap(([e, s]) => {
+    const K = KIND[e.type], got = []; if (!K?.floor || e.mute) return [];
+    const L = pieces(e, e.type, s).map((p) => { const u = p.tl / p.life, size = p.s * (K.shrink ? 1 - E.in(clamp(u)) : clamp((1 - u) / 0.15)); return { type: e.type, t: e.t + p.tl, size, v: (p.fy(p.tl - 0.01) - p.fy(p.tl)) / 0.01 }; }).filter((q) => q.size > 0.4 && q.v > 0.5).sort((a, b) => b.size * b.v - a.size * a.v);
+    for (const q of L) if (got.length < most && !got.some((x) => Math.abs(x.t - q.t) < 0.055)) got.push(q); const b = K.bounce, per = b && 0.42 * Math.sqrt(b / 0.3);
+    return got.concat(b ? got.slice(0, 2).map((q) => ({ ...q, t: q.t + per, v: q.v * 0.45, again: true })) : []);
+  });
+}
+
 export function buildFx(kit, sc, seed) {
   const g = new THREE.Group(), L = [], add = (x) => { g.add(x.obj); L.push(x); };
-  let events = [...sc.events]; if (sc.theme === 'snow' && !events.some((e) => e.type === 'snow')) events.push({ type: 'snow', t: -5 });
-  events = events.flatMap((e) => (e.type === 'explosion' ? [{ ...e, type: 'smoke', scale: (e.scale ?? 1) * 1.5, colors: ['#ffb43a', '#fff0a0', '#d8431a'] }, { ...e, type: 'sparks', power: 1.3 }, { ...e, type: 'debris' }, { ...e, type: 'shockwave' }] : e.type === 'freeze' ? [e, { type: 'snow', t: e.t }] : [e]));
-  events.forEach((e, i) => {
-    const s = (seed + hash(e.type) + i * 977) >>> 0;
+  unfold(sc, seed).forEach(([e, s]) => {
     if (KIND[e.type]) return add(burst(kit, e, e.type, s)); if (e.type === 'air') return add(drift(e, s));
     // A comic-book blast: spiked paper stars that jump out behind the smoke.
     if (e.type === 'burst') { const at = e.at || [0, 1, 0], R = rng(s), q = new THREE.Group(); (e.colors || ['#ff4a1a', '#ffb52e', '#fff6c0']).forEach((c, k) => { const n = 15, S = new THREE.Shape(); for (let j = 0; j < n * 2; j++) { const a = (j / (n * 2)) * Math.PI * 2, r = (j % 2 ? 0.62 : 1 + R() * 0.28) * (1 - k * 0.27); S[j ? 'lineTo' : 'moveTo'](Math.cos(a) * r, Math.sin(a) * r); } S.closePath(); const m = new THREE.Mesh(new THREE.ShapeGeometry(S), new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(1 + k * 0.12), transparent: true, depthWrite: false })); m.position.z = k * 0.03; m.renderOrder = 4 + k; m.userData.d = k * 0.03; q.add(m); }); q.position.set(...at); add({ obj: q, update(t, cam) { const tau = t - e.t, D = e.dur ?? 0.5; q.visible = tau >= 0 && tau < D; if (!q.visible) return; q.quaternion.copy(cam.quaternion); q.rotateZ(tau * 0.4); for (const m of q.children) { const u = clamp((tau - m.userData.d) / 0.26), v = clamp((tau - D * 0.55) / (D * 0.45)); m.scale.setScalar(Math.max(1e-3, E.back(u) * 1.9 * (e.scale ?? 1) * (1 + v * 0.25))); m.material.opacity = 1 - v; } } }); }

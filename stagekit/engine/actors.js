@@ -3,13 +3,13 @@ import * as THREE from 'three';
 import { clamp, lerp, E, talkLevel } from './util.js';
 import { xform, sway } from './motion.js';
 
-const cache = new Map(); // clip uid + frame -> Promise<ImageBitmap>, small LRU so long clips do not fill memory
+const cache = new Map(); let held = 0; // clip uid + frame -> { p: Promise<ImageBitmap>, n: bytes }, the latest ones only, so long or large clips do not fill memory
 export const quality = { maxH: 0 }; // preview decodes large frames smaller; 0 = full size
 export function bitmap(clip, f) {
   const small = quality.maxH && clip.height > quality.maxH * 1.3, key = `${clip.uid}/${f}/${small ? quality.maxH : 0}`;
-  if (cache.has(key)) { const v = cache.get(key); cache.delete(key); cache.set(key, v); return v; }
+  if (cache.has(key)) { const v = cache.get(key); cache.delete(key); cache.set(key, v); return v.p; }
   const p = createImageBitmap(clip.blobs[f], { imageOrientation: 'flipY', premultiplyAlpha: 'premultiply', colorSpaceConversion: 'none', ...(small ? { resizeHeight: quality.maxH, resizeWidth: Math.max(1, Math.round((clip.width * quality.maxH) / clip.height)), resizeQuality: 'medium' } : {}) });
-  cache.set(key, p); if (cache.size > 120) cache.delete(cache.keys().next().value);
+  const n = clip.width * clip.height * 4 * (small ? (quality.maxH / clip.height) ** 2 : 1); cache.set(key, { p, n }); held += n; while (cache.size > 120 || (held > 6e8 && cache.size > 12)) { const [k, v] = cache.entries().next().value; cache.delete(k); held -= v.n; }
   return p;
 }
 // What a picture really covers, in its own pixels: centre and width of the body, its height, and centre and width of the part on the floor. Shadows are cut to these.

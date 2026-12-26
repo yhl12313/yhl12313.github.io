@@ -74,17 +74,26 @@ async function pool(list, n, fn) { const out = Array(list.length); let i = 0; aw
 // The sequence takes its scale and feet from the GIF it replaces: a rope or a thrown prop can make the two measure differently. Compares the outline of matching frames; null = no clear match.
 const CORES = Math.max(3, Math.min(6, (navigator.hardwareConcurrency || 4) >> 1));
 const edgesOf = (c) => pool(c.blobs, CORES, async (b) => { const im = await createImageBitmap(b), k = Math.max(1, Math.max(im.width, im.height) / 320), w = Math.max(1, Math.round(im.width / k)), h = Math.max(1, Math.round(im.height / k)), g = new OffscreenCanvas(w, h).getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0, w, h); const sx = im.width / w, sy = im.height / h; im.close(); const q = bboxOf(g.getImageData(0, 0, w, h).data, w, h); return q && [q[0] * sx, (q[1] + 1) * sx, q[2] * sy, (q[3] + 1) * sy]; });
-function sizeFrom(sd, A, B, frames) {
-  const fit = (at) => {
-    let P = [], r = 0, dx = 0, dy = 0, err = Infinity; A.forEach((a, i) => { const b = B[at(i)]; if (a && b && a[3] - a[2] > sd.refHeight * 0.3) for (let j = 0; j < 4; j++) P.push([a[j], b[j], j > 1]); });
+// The GIF shows either every picture of the sequence, thinned out, or a stretch of it. Thinned out would mean the original runs at up to 60 a second.
+const thinned = (sd, frames) => frames / (sd.frames / sd.fps) <= 62;
+// long: much longer than the GIF. start: only the first pictures were measured, to see whether the GIF simply begins there.
+function sizeFrom(sd, A, B, frames, long, start) {
+  let trim = false; const off = (v, j) => trim && Math.abs(v - sd.canvas[j]) < 2.5; // where the picture is cut off by the border of the GIF, its outline says nothing
+  const fit = (at, every = 1) => {
+    let P = [], r = 0, dx = 0, dy = 0, err = Infinity; A.forEach((a, i) => { const b = i % every ? null : B[at(i)]; if (a && b && a[3] - a[2] > sd.refHeight * 0.3) for (let j = 0; j < 4; j++) if (!off(a[j], j)) P.push([a[j], b[j], j > 1]); });
     for (let n = 0; n < 3 && P.length > 7; n++) {
       const m = [0, 1].map((ax) => { const Q = P.filter((p) => +p[2] === ax), l = Q.length || 1; return [Q.reduce((s, p) => s + p[0], 0) / l, Q.reduce((s, p) => s + p[1], 0) / l]; }); let u = 0, v = 0; for (const [a, b, y] of P) { const [ma, mb] = m[+y]; u += (a - ma) * (b - mb); v += (a - ma) ** 2; }
       r = u / v; dx = m[0][1] - r * m[0][0]; dy = m[1][1] - r * m[1][0]; const e = P.map(([a, b, y]) => Math.abs(b - r * a - (y ? dy : dx))), md = median(e); err = md / r / sd.refHeight; P = P.filter((_, i) => e[i] <= md * 3 + 0.5);
     }
     return { r, dx, dy, err };
   };
-  let q = fit((i) => Math.min(frames - 1, Math.floor((i * frames) / sd.frames + 1e-4))); for (let o = 0; o <= frames - sd.frames; o++) { const w = fit((i) => i + o); if (w.err < q.err) q = w; }
-  return q.err < 0.03 && q.r > 0 ? { ref: sd.refHeight * q.r, cx: sd.anchorX * q.r + q.dx, foot: sd.footY * q.r + q.dy } : null;
+  const every = long ? Math.ceil(sd.frames / 120) : 1, find = () => {
+    let q = !start && thinned(sd, frames) ? { ...fit((i) => Math.min(frames - 1, Math.floor((i * frames) / sd.frames + 1e-4))), at: -1 } : { err: Infinity };
+    for (const rate of long ? [1, 2, 3, 4] : [1]) for (let o = 0; o + (sd.frames - 1) * rate < frames; o++) { const w = fit((i) => o + i * rate, every); if (w.err < q.err) q = { ...w, at: o, rate }; } // Juju's win takes every third picture
+    return every > 1 && q.at >= 0 ? { ...q, ...fit((i) => q.at + i * q.rate) } : q;
+  };
+  let q = find(); if (sd.canvas && (long || q.err >= 0.03)) { trim = true; const w = find(); if (w.err < q.err) q = w; }
+  return q.err < (start ? 0.01 : 0.03) && q.r > 0 ? { ref: sd.refHeight * q.r, cx: sd.anchorX * q.r + q.dx, foot: sd.footY * q.r + q.dy, at: q.at, rate: q.rate || 1, err: q.err } : null;
 }
 
 // ---- MP4 of an official badge animation ----------------------------------------------------------
@@ -116,40 +125,47 @@ async function badge(raw) { const { w, h } = RANK, d = new ImageData(new Uint8Cl
 // Frames are decoded and packed by a few helpers side by side; without nested workers they run here.
 function team() {
   let W = []; try { W = Array.from({ length: CORES }, () => { const w = new Worker(self.location.href); w.free = true; return w; }); } catch { return { size: 2, run: (a) => JOBS.frame(a), end() {} }; }
-  let id = 0; return { size: W.length, end: () => W.forEach((w) => w.terminate()), run: (args) => new Promise((r, j) => { const w = W.find((x) => x.free); w.free = false; w.onmessage = ({ data: d }) => { w.free = true; d.error ? j(new Error(d.error)) : r(d.ok); }; w.onerror = () => { w.free = true; j(new Error('프레임을 풀지 못했습니다')); }; w.postMessage({ id: ++id, type: 'frame', args }, [args.raw.buffer]); }) };
+  let id = 0; return { size: W.length, end: () => W.forEach((w) => w.terminate()), run: (args) => new Promise((r, j) => { const w = W.find((x) => x.free); w.free = false; w.onmessage = ({ data: d }) => { w.free = true; d.error ? j(new Error(d.error)) : r(d.ok); }; w.onerror = () => { w.free = true; j(new Error('프레임을 풀지 못했습니다')); }; w.postMessage({ id: ++id, type: 'frame', args }, [args.raw.buffer, ...(args.over ? [args.over.raw.buffer] : [])]); }) };
 }
 
 let turn = Promise.resolve();
 const JOBS = {
   async gif({ url, blob }, say) {
-    const b = blob ? new Uint8Array(await blob.arrayBuffer()) : await download(url, say), boxes = []; let cs = 0, n = 0; for (const f of gifFrames(b)) { const q = bboxOf(f.px, f.W, f.H); if (q) boxes.push(q); cs += f.delay; n++; }
-    const P = plan(boxes), blobs = []; let src = null; for (const f of gifFrames(b)) { src ??= new OffscreenCanvas(f.W, f.H); src.getContext('2d').putImageData(new ImageData(trimEdge(f.px, f.W, f.H), f.W, f.H), 0, 0); blobs.push(await crop(src, P)); if (blobs.length % 12 === 0) say({ stage: 'frames', done: blobs.length, total: n }); }
-    const raw = n / (cs / 100), fps = url && Math.abs(raw - 100 / 3) < 0.6 ? 30 : raw; // GIF delays are whole 1/100 s, so the Fan Kit's 30 fps comes out as 33.3
-    return { ...P.meta, frames: n, fps, duration: n / fps, kind: 'gif', blobs };
+    const b = blob ? new Uint8Array(await blob.arrayBuffer()) : await download(url, say), boxes = [], D = []; for (const f of gifFrames(b)) { const q = bboxOf(f.px, f.W, f.H); if (q) boxes.push(q); D.push(f.delay); } const n = D.length;
+    const P = plan(boxes), blobs = []; let src = null, canvas; for (const f of gifFrames(b)) { canvas ??= [-P.sx, f.W - P.sx, -P.sy, f.H - P.sy].map((v) => v * P.k); src ??= new OffscreenCanvas(f.W, f.H); src.getContext('2d').putImageData(new ImageData(trimEdge(f.px, f.W, f.H), f.W, f.H), 0, 0); blobs.push(await crop(src, P)); if (blobs.length % 12 === 0) say({ stage: 'frames', done: blobs.length, total: n }); }
+    // GIF times are whole 1/100 s, so the Fan Kit's 30 and 60 pictures a second read as 33.3 and 50. It also stops a GIF at 500 pictures and leaves all the time that is left on the last one.
+    const each = D.slice(0, -1).reduce((s, d) => s + d, 0) / (n - 1), held = n > 8 && D[n - 1] > each * 4, raw = 100 / (held ? each : D.reduce((s, d) => s + d, 0) / n), near = (v) => url && Math.abs(raw - v) < 0.6, fps = near(100 / 3) ? 30 : near(50) ? 60 : raw;
+    return { ...P.meta, frames: n, fps, duration: n / fps, kind: 'gif', paced: true, canvas, blobs };
   },
-  async zip({ url, size, sd, only }, say, signal) {
-    const b = await download(url, say, size, signal, true); let free; const mine = turn; turn = new Promise((r) => { free = r; }); await mine; // several download together, one unpacks at a time
-    try { return await this.unpack({ b, sd, only }, say, signal); } finally { free(); }
+  // over: a second sequence drawn on top of the first, frame by frame: { url, size, at: [x, y] in the first }.
+  async zip({ url, size, sd, only, over }, say, signal) {
+    const total = size + (over?.size || 0), part = (from) => (p) => say({ ...p, done: from + p.done, total }), b = await download(url, part(0), size, signal, true), b2 = over && (await download(over.url, part(size), over.size, signal, true)); let free; const mine = turn; turn = new Promise((r) => { free = r; }); await mine; // several download together, one unpacks at a time
+    try { return await this.unpack({ b, sd, only, over: over && { b: b2, at: over.at } }, say, signal); } finally { free(); }
   },
-  async unpack({ b, sd, only }, say, signal) {
-    const E = (await zipIndex(b)).filter((e) => /\.png$/i.test(e.name)).sort((p, q) => p.name.localeCompare(q.name, 'en', { numeric: true })); if (E.length < 2) throw new Error('프레임 시퀀스가 없습니다'); let n = 0;
-    const step = Math.max(2, Math.floor(E.length / 60)), all = E.length + Math.ceil(E.length / step), seen = Array(E.length).fill(null), T = team(), one = async (i, P) => { if (signal?.aborted) throw new Error('멈춤'); const r = E[i].gone ? null : await T.run({ ...(await E[i].packed()), P, only }); say({ stage: 'frames', done: ++n, total: all }); return r; };
+  async unpack({ b, sd, only, over }, say, signal) {
+    const list = async (z) => (await zipIndex(z)).filter((e) => /\.png$/i.test(e.name)).sort((p, q) => p.name.localeCompare(q.name, 'en', { numeric: true })), E = await list(b), E2 = over && (await list(over.b)); if (E.length < 2) throw new Error('프레임 시퀀스가 없습니다'); let n = 0;
+    // A GIF can be a short cut out of a long sequence: then every picture is measured to find where it starts, and only that stretch is kept.
+    const long = sd && E.length - sd.frames > 240, step = long ? 1 : Math.max(2, Math.floor(E.length / 60)); let all = long ? sd.frames * 2 + 16 : E.length + Math.ceil(E.length / step); const seen = Array(E.length).fill(null), T = team(), one = async (i, P) => { if (signal?.aborted) throw new Error('멈춤'); const r = E[i].gone ? null : await T.run({ ...(await E[i].packed()), P, only, ...(E2?.[i] ? { over: { ...(await E2[i].packed()), at: over.at } } : {}) }); say({ stage: 'frames', done: ++n, total: all }); return r; };
     try {
-      await pool(E.map((_, i) => i).filter((i) => i % step === 0), T.size, async (i) => { seen[i] = await one(i); }); const spot = sd ? sizeFrom(sd, await edgesOf(sd), seen.map((b) => b && [b[0], b[1] + 1, b[2], b[3] + 1]), E.length) : null; if (sd && !spot) return { differs: true }; // some files hold another skin (Gray's win is the detective)
-      const P = plan(seen.filter(Boolean), 0, spot), blobs = await pool(E, T.size, (_, i) => one(i, P)); return { ...P.meta, frames: blobs.length, fps: 30, duration: blobs.length / 30, kind: 'sequence', hd: true, blobs };
+      const look = (from, to) => pool(E.map((_, i) => i).filter((i) => i >= from && i < to && i % step === 0), T.size, async (i) => { seen[i] = await one(i); }), size = (n, ...how) => sizeFrom(sd, edges, seen.slice(0, n).map((b) => b && [b[0], b[1] + 1, b[2], b[3] + 1]), n, ...how), edges = sd && (await edgesOf(sd)), head = long ? sd.frames + 8 : 0; let spot = null;
+      if (long) { await look(0, head); spot = size(head, false, true); } if (!spot) { if (long) all = E.length + head; await look(head, E.length); if (sd) spot = size(E.length, long); } if (sd && !spot) return { differs: true }; // some files hold another skin (Gray's win is the detective)
+      const cut = long && spot.at >= 0, rate = cut ? spot.rate : 1, whole = rate === 1 && sd?.frames >= 500 && E.length - Math.max(0, spot.at) <= 900, z = cut && !whole ? Math.min(E.length, spot.at + (sd.frames + 4) * rate) : E.length, keep = []; for (let i = cut ? Math.max(spot.at % rate, spot.at - 4 * rate) : 0; i < z; i += rate) keep.push(i); all = n + keep.length; // the Fan Kit stops its GIFs at 500 pictures: the ending comes back unless it is very long
+      const P = plan(keep.map((i) => seen[i]).filter(Boolean), 0, spot), blobs = await pool(keep, T.size, (i) => one(i, P)); return { ...P.meta, frames: blobs.length, fps: 30, duration: blobs.length / 30, kind: 'sequence', hd: true, whole, blobs };
     } finally { T.end(); }
   },
   // One frame of a sequence: its outline when P is missing, otherwise the trimmed picture.
-  async frame({ raw, zipped, P, only, badge: b }) {
+  async frame({ raw, zipped, P, only, over, badge: b }) {
     if (b) return badge(raw);
-    let im = await createImageBitmap(zipped ? await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).blob() : new Blob([raw])); if (only) { const whole = im; im = await createImageBitmap(whole, ...only); whole.close(); } try { if (P) return await crop(im, P); const k = Math.max(1, Math.max(im.width, im.height) / 480), w = Math.round(im.width / k), h = Math.round(im.height / k), g = new OffscreenCanvas(w, h).getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0, w, h); return bboxOf(g.getImageData(0, 0, w, h).data, w, h, k); } finally { im.close(); }
+    const open = async (f) => createImageBitmap(f.zipped ? await new Response(new Blob([f.raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).blob() : new Blob([f.raw])); let im = await open({ raw, zipped }); if (only) { const whole = im; im = await createImageBitmap(whole, ...only); whole.close(); }
+    if (over) { const top = await open(over), c = new OffscreenCanvas(im.width, im.height), g = c.getContext('2d'); g.drawImage(im, 0, 0); g.drawImage(top, over.at[0] - (only?.[0] || 0), over.at[1] - (only?.[1] || 0)); im.close(); top.close(); im = c.transferToImageBitmap(); }
+    try { if (P) return await crop(im, P); const k = Math.max(1, Math.max(im.width, im.height) / 480), w = Math.round(im.width / k), h = Math.round(im.height / k), g = new OffscreenCanvas(w, h).getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0, w, h); return bboxOf(g.getImageData(0, 0, w, h).data, w, h, k); } finally { im.close(); }
   },
   // The GIF often leaves out the first frames of the sequence. Find where it starts; -1 = it is the same motion resampled.
   async align({ sd, hd, sized }) {
     const m = sized ? null : sizeFrom(sd, await edgesOf(sd), await edgesOf(hd), hd.frames), body = m ? { refHeight: +m.ref.toFixed(1), anchorX: +m.cx.toFixed(1), footY: +m.foot.toFixed(1), lowRes: m.ref < 500 } : {}; hd = { ...hd, ...body };
     const S = 96, thumb = (c) => { const m = new Map(); return async (i) => { if (!c.blobs[i]) return new Uint8ClampedArray(S * S * 4); if (!m.has(i)) { const im = await createImageBitmap(c.blobs[i]), k = 50 / c.refHeight, o = new OffscreenCanvas(S, S), g = o.getContext('2d', { willReadFrequently: true }); g.drawImage(im, S / 2 - c.anchorX * k, S * 0.75 - c.footY * k, im.width * k, im.height * k); im.close(); m.set(i, g.getImageData(0, 0, S, S).data); } return m.get(i); }; };
     const extra = hd.frames - sd.frames; if (extra < 0) return { offset: -1, body }; const A = thumb(sd), B = thumb(hd), step = Math.max(1, Math.floor(sd.frames / 16)), pick = []; for (let i = 0; i < sd.frames; i += step) pick.push(i);
-    const score = async (at) => { let s = 0; for (const i of pick) { const a = await A(i), b = await B(at(i)); for (let k = 0; k < a.length; k++) s += Math.abs(a[k] - b[k]); } return s; }; let best = await score((i) => Math.min(hd.frames - 1, Math.floor((i * hd.frames) / sd.frames + 1e-4))), offset = extra ? -1 : 0;
+    const score = async (at) => { let s = 0; for (const i of pick) { const a = await A(i), b = await B(at(i)); for (let k = 0; k < a.length; k++) s += Math.abs(a[k] - b[k]); } return s; }; let best = thinned(sd, hd.frames) ? await score((i) => Math.min(hd.frames - 1, Math.floor((i * hd.frames) / sd.frames + 1e-4))) : Infinity, offset = extra ? -1 : 0;
     for (let o = 0; o <= extra; o++) { const s = await score((i) => i + o); if (s < best) { best = s; offset = o; } } return { offset, body };
   },
   async image({ url, blob, ref }, say) {

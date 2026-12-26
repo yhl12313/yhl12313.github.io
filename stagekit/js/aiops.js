@@ -187,7 +187,7 @@ captions: {text(*강조*), t, end, x 0~1, y 0~1, size px}. 쇼츠 화면의 아�
 props: type ${L(PROPS_KO)}
 props color2(둘째 색), dynamite는 explode(터지는 초)를 주면 심지가 타다 사라짐
 events: {type, t, at?, density, power, color, colors}. air는 kind(${keys(AIR_KO)}), slash는 angle. type ${L(EVENTS)}
-sfx: {name|src, t, gain dB}. 등장과 효과에는 효과음이 자동으로 붙으니 보통 필요 없음.
+sfx: {name|src, t, gain dB}. 등장, 효과, 파편이 바닥에 닿는 순간, 말풍선, 전환에는 효과음이 자동으로 붙고, Motion Bro 팩이 있으면 효과 종류와 소품 재질(나무, 쇠, 돌, 유리, 천, 고무), 로봇 브롤러, 템플릿에 맞춰 소리가 달라지니 보통 필요 없음.
 enter/exit: {t, type, dur}. type: ${pairs(ENTER)}`,
     voice: `공식 음성만 씁니다. 등장하면 자동으로 어울리는 대사가 붙습니다. 직접 고르려면 search kind:'voice'로 찾은 line을 actors의 say:{line:'...'}에 넣으세요. mood: ${L(MOODS)}. 공식 음성이 없는 캐릭터는 무음입니다. 목소리를 새로 만들거나 흉내 내지 마세요.`,
     rules: `Supercell 팬 콘텐츠 정책: 비공식임을 밝히고, 공식 소스를 변형하거나 유료로 팔지 않습니다. 영상을 저장한 뒤 설명란에 비공식 고지문을 넣도록 사용자에게 알려 주세요.`,

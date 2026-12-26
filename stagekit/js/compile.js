@@ -5,7 +5,9 @@ import { BRAWLERS, COLORS } from './fankit.js';
 import { LOOKS, TONES, autoTone, tune, textBase, captionBase, actorBase, restage, spread } from '../engine/looks.js';
 import { STYLES } from '../engine/text.js';
 import { prepareTemplate, voicePlan } from './voices.js';
-import { EVENT_SFX, noteName } from './sfx.js';
+import { EVENT_SFX, FALL_SFX, ALONE_SFX, noteName } from './sfx.js';
+import { madeOf } from './recipes.js';
+import { landings } from '../engine/fx.js';
 import { E } from '../engine/util.js';
 import { enterDur, bounces, steps, byLetter, letterGap, CLASH, BLITZ } from '../engine/motion.js';
 import { envOf, durOf } from './audio.js';
@@ -88,7 +90,7 @@ function scene(s, i, P) {
 export function compile(P) {
   const story = { fps: P.fps, size: P.size, seed: P.seed, scenes: P.scenes.map((s, i) => scene(s, i, P)) }; let T = 0; story.scenes.forEach((s, k) => { s.duration = Math.round(s.duration * P.fps) / P.fps; s.start = T; T += s.duration; s.in = k ? story.scenes[k - 1].out : 'cut'; s.inCover = k ? story.scenes[k - 1].cover : undefined; }); story.duration = T; story.frames = Math.round(T * P.fps);
   const V = voicePlan(story, P.audio, durOf, envOf); for (const s of story.scenes) for (const p of s.props) if (p.type === 'wave') p.env = s.actors.find((a) => a.id === p.of)?.talk || [];
-  story.voices = V.cues; story.warn = V.warn; story.cues = [...(P.audio.sfx === false ? [] : cues(story)), ...own(story), ...V.cues].sort((x, y) => x.T - y.T); story.clips = [...new Set(story.scenes.flatMap((s) => s.actors.flatMap((a) => a.play.map((p) => p.clip))))]; return story;
+  story.voices = V.cues; story.warn = V.warn; story.cues = [...(P.audio.sfx === false ? [] : cues(story, P.audio.kit === 'basic')), ...own(story), ...V.cues].sort((x, y) => x.T - y.T); story.clips = [...new Set(story.scenes.flatMap((s) => s.actors.flatMap((a) => a.play.map((p) => p.clip))))]; return story;
 }
 const own = (story) => story.scenes.flatMap((s) => s.sfx.filter((c) => c._own).map((c) => ({ T: s.start + c.t, name: c.name, src: c.src, title: c.title, gain: c.gain ?? -6 })));
 // ---- movement -> sound ----------------------------------------------------------------------------------
@@ -123,25 +125,37 @@ const HEARD = {
   hit: (x, d, p) => p(0, 'hit', -5), jump: (x, d, p) => { p(d * 0.3, 'swoosh', -17); p(d, 'land', -12); }, fall: (x, d, p) => { p(0, 'creak', -13); p(d, 'thud', -9); }, spin: (x, d, p) => p(0, 'spin', -13), stretch: (x, d, p) => p(d * 0.25, 'swoosh', -17), take: (x, d, p) => p(d * 0.28, 'pop', -16),
   tremble: (x, d, p) => p(d - 0.7, 'tension', -15), brace: (x, d, p) => p(0, 'creak', -15), swell: (x, d, p) => p(d - 1, 'riser', -11), levitate: (x, d, p) => { p(d - 0.8, 'inhale', -12); p(d + 0.2, 'land', -6); },
 };
-function cues(story) {
+function cues(story, basic) {
   const out = []; let at = 0;
   for (const s of story.scenes) {
     // Where it happens decides the material, and a repeated sound takes the next of its recordings.
     const used = {}, first = at++, put = (T, c) => out.push({ T, ...c, world: s.worldKey, look: s.look, tpl: s._t });
-    const A = [], a = (t, name, gain, max) => A.push({ t: Math.max(0, t), name, gain, ...(max ? { max } : {}) }); for (const e of s.events) if (EVENT_SFX[e.type] && !e.mute) a(e.t, ...EVENT_SFX[e.type]);
+    // el: what makes the sound. The pack has a sound of its own for each; the built-in ones only know the name.
+    const A = [], a = (t, name, gain, max, el) => A.push({ t: Math.max(0, t), name, gain, ...(max ? { max } : {}), ...(el ? { el } : {}) }); let dim = 0;
+    for (const e of [...s.events].sort((x, y) => x.t - y.t)) {
+      const q = EVENT_SFX[e.type], el = 'fx.' + e.type; if (e.type === 'dark') { const l = e.level ?? 0.85; if (l > dim + 0.2 && e.t > 0.1 && !e.mute) a(e.t, 'dark', -11); dim = l; }
+      if (e.type === 'rain' && !e.mute) for (let t = Math.max(0, e.t); t < s.duration - 0.2; t += 3.5) a(t, 'rain', -17, s.duration - t); if (!q || e.mute) continue;
+      // A curtain of cloud shuts before its time and opens after it; a whirl is loudest when it lets go.
+      if (e.type === 'cloud') { if (e.from !== 'cover') a(e.t - 0.22, 'swoosh', -12, 0, el); a(e.t + (e.hold ?? 0.45), ...q, 0, el); } else a(e.type === 'swirl' ? e.t + (e.hold ?? 1.1) - 1.1 : e.t, ...q, 0, el);
+    }
+    for (const q of landings(s, (story.seed + first * 7919) >>> 0)) { const f = FALL_SFX[q.type]; if (f && q.t < s.duration - 0.05) a(q.t, f[0], f[1] + Math.max(-7, Math.min(2, 20 * Math.log10((q.size * q.v) / 6))), 0, 'fall.' + q.type); }
     for (const [o, q] of [...s.actors.map((x) => [x, 0]), ...s.props.map((x) => [x, -4]), ...s.texts.map((x) => [x, 0])]) {
-      if (o.enter && !o.voiced && !o.mute) heard(o, q, s.worldKey, a);
-      for (const x of o.actions || []) if (HEARD[x.type] && !x.quiet) HEARD[x.type](x, x.dur ?? 0.45, (dt, n, g) => a(x.t + dt, n, g + q, dt < 0 ? undefined : (x.dur ?? 0.45) + 0.6));
-      for (const m of o.moves || []) { const d = m.dur ?? 0.5; if (m.style === 'jump') { a(m.t + d * 0.24, 'swoosh', -19 + q); a(m.t + d, 'tap', -11 + q); } else if (m.style === 'dash') a(m.t + d * 0.15, 'dash', -12 + q); else if (m.style === 'hop' || m.style === 'walk') for (let i = 1, n = Math.max(1, Math.round(d / 0.38)); i <= n; i++) a(m.t + (d * i) / n, 'step', -14 + q); }
+      const el = madeOf(o), b = (t, name, gain, max) => a(t, name, gain, max, el); if (o.enter && !o.mute) { if (o.voiced) a(o.enter.t, 'pop', -13, 0, 'bubble'); else heard(o, q, s.worldKey, b); }
+      for (const x of o.actions || []) if (HEARD[x.type] && !x.quiet) HEARD[x.type](x, x.dur ?? 0.45, (dt, n, g) => b(x.t + dt, n, g + q, dt < 0 ? undefined : (x.dur ?? 0.45) + 0.6));
+      for (const m of o.moves || []) { const d = m.dur ?? 0.5; if (m.style === 'jump') { a(m.t + d * 0.24, 'swoosh', -19 + q); a(m.t + d, 'tap', -11 + q, 0, o.style ? 'hop' : el); } else if (m.style === 'dash') a(m.t + d * 0.15, 'dash', -12 + q); else if (m.style === 'hop' || m.style === 'walk') for (let i = 1, n = Math.max(1, Math.round(d / 0.38)); i <= n; i++) b(m.t + (d * i) / n, 'step', -14 + q); }
       // A counter ticks as fast as its digits run, so the ticks bunch in the middle and thin out at the end.
       if (o.count) { const c = o.count, D = c.dur ?? 0.8, t0 = (o.enter?.t ?? 0) + (c.delay ?? 0.1); for (let i = 1, k = 0; i <= 80 && k < 14; i++) if (E.soft(i / 80) >= (k + 1) / 14) { a(t0 + (i / 80) * D, 'tick', -17); while (E.soft(i / 80) >= (k + 1) / 14) k++; } a(t0 + D, 'number', -9); }
-      if (o.type === 'jackbox' && o.open) { a(Math.max(0.02, o.open - 1.05), 'crank', -9); a(o.open, 'boing', -6); }
+      // Props that do something by themselves.
+      if (o.type === 'jackbox' && o.open) { a(Math.max(0.02, o.open - 1.05), 'crank', -9); a(o.open, 'boing', -6); } if (o.type === 'giftbox' && o.open) { a(o.open, 'pop', -6); a(o.open + 0.05, 'sparkle', -12, 0, 'fx.stars'); }
+      if (o.type === 'popbook') { const t = o.open ?? 0.5; a(t, 'paper', -6, 0, 'mat.book'); a(t + 0.46, 'tap', -13); } if (o.type === 'tearsheet') a((o.open ?? 1.3) - 0.04, 'tear', -3); if (o.explode) a(o.explode, 'boom', -5, 0, 'fx.burst');
     }
-    if (s.out === 'zoomflash') a(s.duration - 0.24, 'swoosh', -11); if (s.out === 'glide') a(s.duration - 0.26, 'whoosh', -11); if (s.out === 'whip' || s.out === 'wipe') a(s.duration - 0.18, 'swoosh', -9); if (s.out === 'sheet') a(s.duration - 0.18, 'paper', -6);
+    const O = { zoomflash: [0.24, 'swoosh', -11], glide: [0.26, 'whoosh', -11], whip: [0.18, 'swoosh', -9], wipe: [0.18, 'swoosh', -9], sheet: [0.18, 'paper', -6], iris: [0.35, 'swoosh', -13], fade: [0.3, 'dark', -15] }[s.out]; if (O) a(s.duration - O[0], O[1], O[2], 0, 'out.' + s.out);
+    for (const c of s.sfx) if (!c._own) a(c.t, c.name, c.gain ?? -6); for (const e of s.events) { const q = ALONE_SFX[e.type]; if (q && !e.mute && !A.some((c) => c.gain >= -13 && Math.abs(c.t - e.t) < 0.12)) a(e.t, ...q, 0, 'fx.' + e.type); }
     // Stacked hits on one frame turn to mud: keep the loudest of the same sound within 60 ms.
-    A.sort((x, y) => y.gain - x.gain); for (const c of A) if (!out.some((o) => o.name === c.name && Math.abs(o.T - s.start - c.t) < 0.06)) put(s.start + c.t, c);
-    for (const c of s.sfx) if (!c._own) put(s.start + c.t, { name: c.name, gain: c.gain ?? -6 });
-    for (const c of out.filter((q) => q.T >= s.start - 1e-6 && q.turn === undefined).sort((x, y) => x.T - y.T)) { used[c.name] = (used[c.name] ?? first - 1) + 1; c.turn = used[c.name]; }
+    const kind = (c) => (basic || !c.el ? c.name : c.name + c.el); A.sort((x, y) => y.gain - x.gain); for (const c of A) if (!out.some((o) => kind(o) === kind(c) && Math.abs(o.T - s.start - c.t) < 0.06)) put(s.start + c.t, c);
+    // Two equal hits right after each other are heard as a rattle: the first becomes a grace note for the second.
+    const row = out.filter((q) => q.T >= s.start - 1e-6 && q.turn === undefined).sort((x, y) => x.T - y.T); for (const c of row) if (/^(slap|land|thud|stamp|hit|tap)$/.test(c.name) && row.some((q) => q.name === c.name && q.T > c.T && q.T - c.T < 0.15 && Math.abs(q.gain - c.gain) < 2)) c.gain -= 6;
+    for (const c of row) { const k = kind(c); used[k] = (used[k] ?? first - 1) + 1; c.turn = used[k]; }
   }
   return out;
 }
