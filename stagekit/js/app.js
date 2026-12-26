@@ -3,6 +3,7 @@ import { createEngine, resolver } from '../engine/engine.js';
 import { h, toast, icon, iconBtn, btn, menu, closeMenu, dropUndo } from './ui.js';
 import { db } from './store.js';
 import * as fk from './fankit.js';
+import { TIERS } from '../engine/worlds.js';
 import { loadVoices } from './voices.js';
 import { initFonts, ensureFont, fonts, setBase, OFFICIAL } from './fonts.js';
 import { compile, newProject, newScene, setPath, getPath, decode, check, uid, isEmpty, isWide, LOOKS } from './compile.js';
@@ -82,7 +83,7 @@ const askedV = new Set(); function wantVoices() { for (const c of app.story.voic
 const askedF = new Set(); function wantFonts() { const used = new Set([app.P.font, ...app.story.scenes.flatMap((s) => [...s.texts, ...s.captions].map((t) => t.font)), ...app.story.scenes.map((s) => LOOKS[s.look].font)]); for (const id of used) if (OFFICIAL.some((o) => o.id === id) && !fonts.find((f) => f.id === id)?.ready && !askedF.has(id)) { askedF.add(id); ensureFont(id).then(() => fontsChanged()).catch((e) => { askedF.delete(id); toast(e.message, 'bad'); }); } }
 export const missingFonts = () => [...new Set([app.P.font, ...app.story.scenes.flatMap((s) => [...s.texts, ...s.captions].map((t) => t.font))].filter((id) => id && !fonts.some((f) => f.id === id)))].map((x) => x.replace(/^U-/, ''));
 export function fontsChanged() { engine.fontsChanged(); ref = true; refresh(); }
-const clipName = (id) => { const [k, w] = id.split('/'); return id.startsWith('file:') ? '내 이미지' : `${fk.nameOf(k)}${w === 'win' ? ' 승리' : w === 'lose' ? ' 패배' : ''}`; };
+const clipName = (id) => { const [k, w] = id.split('/'); return id.startsWith('file:') ? '내 이미지' : id.startsWith('rank:') ? `${TIERS[id.slice(5)]?.ko || ''} 티어` : `${fk.nameOf(k)}${w === 'win' ? ' 승리' : w === 'lose' ? ' 패배' : ''}`; };
 function status() { const e = $('#status'), L = [...app.progress.entries()], big = !L.length && app.hd; if (big) L.push([app.hd.id, app.hd.p]); if (!L.length) { e.hidden = true; return; } e.hidden = false; const [id, p] = L[0]; e.textContent = `${clipName(id)} ${big ? '고화질 원본 ' : ''}${p.stage === 'frames' ? `프레임 정리 ${Math.round((p.done / p.total) * 100)}%` : `받는 중 ${(p.done / 1e6).toFixed(big ? 0 : 1)}${big && p.total ? `/${(p.total / 1e6).toFixed(0)}` : ''}MB`}${L.length > 1 ? ` 외 ${L.length - 1}개` : ''}`; }
 
 // ---- playback --------------------------------------------------------------------

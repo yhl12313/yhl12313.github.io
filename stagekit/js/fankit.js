@@ -1,5 +1,6 @@
 // Live access to the official Brawl Stars Fan Kit (fankit.supercell.com). Nothing from it is stored in this repository.
 import { db } from './store.js';
+import { TIERS } from '../engine/worlds.js';
 const B = 'https://fankit.supercell.com';
 export const DOC = { art: 324, logo: 325, audio: 373 };
 const norm = (s) => String(s).toLowerCase().normalize('NFC').replace(/[\s._\-&'’]/g, '');
@@ -36,7 +37,7 @@ export const portraits = () => (faces ??= list('Brawler Portraits').then((l) => 
 let W, seq = 0; const wait = new Map();
 function job(type, args, onProgress, started) { if (!W) { W = new Worker(new URL('./clip-worker.js', import.meta.url)); W.onmessage = ({ data: d }) => { const w = wait.get(d.id); if (!w) return; if (d.progress) return w.p?.(d.progress); wait.delete(d.id); d.error ? w.j(Object.assign(new Error(d.error), { stopped: d.stopped })) : w.r(d.ok); }; } return new Promise((r, j) => { const id = ++seq; started?.(() => W.postMessage({ type: 'cancel', args: id })); wait.set(id, { r, j, p: onProgress }); W.postMessage({ id, type, args }); }); }
 
-// ---- clips: "<brawler>/win", "/lose", "/still", "/skin:TITLE", "/pin:TITLE", "file:ID" ---------------------
+// ---- clips: "rank:TIER", "<brawler>/win", "/lose", "/still", "/skin:TITLE", "/pin:TITLE", "file:ID" ---------------------
 export const clips = {}; const loading = new Map(), VER = 4; let uid = 0; const put = (id, c) => (clips[id] = { ...c, uid: ++uid });
 export const clipState = (id) => (loading.has(id) ? 'loading' : clips[id] ? 'ready' : 'none');
 // Pictures and trims made before this version are made again; animation frames already on the device stay.
@@ -47,6 +48,7 @@ export function loadClip(id, onProgress) {
   const p = (async () => {
     const sd = await db.get('clips', `sd:${VER}:${id}`), big = await db.get('clips', `hd:${VER}:${id}`); if (fresh(id, big)) { if (big.v >= MADE || !sd) return put(id, big); const m = await job('align', { sd, hd: big }).catch(() => ({})), r = m.body?.refHeight; if (r && Math.abs(r / big.refHeight - 1) < 0.12) { Object.assign(big, m.body, { v: MADE }); db.set('clips', `hd:${VER}:${id}`, big); return put(id, big); } await db.del('clips', `hd:${VER}:${id}`); /* measured wrongly before: fetch it again */ } if (fresh(id, sd)) return put(id, sd); let c;
     if (id.startsWith('file:')) { const f = await db.get('files', id.slice(5)); if (!f) throw new Error('이 브라우저에 등록되지 않은 이미지입니다'); c = await job(/gif/.test(f.blob.type) ? 'gif' : 'image', { blob: f.blob }, onProgress); }
+    else if (id.startsWith('rank:')) { const w = TIERS[id.slice(5)]; if (!w) throw new Error(`알 수 없는 티어: ${id.slice(5)}`); c = { ...(await job('rank', { url: w.clip }, onProgress)), title: `ranked_${id.slice(5)}_26` }; }
     else {
       const [key, what] = [id.slice(0, id.indexOf('/')), id.slice(id.indexOf('/') + 1)]; if (!BRAWLERS[key]) throw new Error(`알 수 없는 브롤러: ${key}`); let a = null;
       if (what === 'win' || what === 'lose') { a = await animationOf(key, what); if (a) c = { ...(await job('gif', { url: a.url }, onProgress)), title: a.title, anim: true }; }

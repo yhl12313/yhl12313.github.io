@@ -76,6 +76,32 @@ function sizeFrom(sd, A, B, frames) {
   return q.err < 0.03 && q.r > 0 ? { ref: sd.refHeight * q.r, cx: sd.anchorX * q.r + q.dx, foot: sd.footY * q.r + q.dy } : null;
 }
 
+// ---- MP4 of an official badge animation ----------------------------------------------------------
+// The Fan Kit CDN serves its MOV files as H.264 on black. Read the picture track of the file, sample by sample.
+function mp4Track(b) {
+  const v = new DataView(b.buffer, b.byteOffset, b.length), u32 = (o) => v.getUint32(o), tag = (o) => String.fromCharCode(b[o], b[o + 1], b[o + 2], b[o + 3]);
+  const kids = (s, e) => { const L = []; for (let p = s; p + 8 <= e; ) { let n = u32(p), h = 8; if (n === 1) { n = Number(v.getBigUint64(p + 8)); h = 16; } if (!n) n = e - p; if (n < h) break; L.push({ t: tag(p + 4), s: p + h, e: p + n }); p += n; } return L; }, sub = (x, t) => x && kids(x.s, x.e).find((q) => q.t === t);
+  const moov = kids(0, b.length).find((x) => x.t === 'moov'); for (const trak of moov ? kids(moov.s, moov.e).filter((x) => x.t === 'trak') : []) {
+    const mdia = sub(trak, 'mdia'), hd = sub(mdia, 'hdlr'); if (!hd || tag(hd.s + 8) !== 'vide') continue; const st = sub(sub(mdia, 'minf'), 'stbl'), md = sub(mdia, 'mdhd'), scale = u32(md.s + (b[md.s] ? 20 : 12)), S = (t) => sub(st, t)?.s;
+    const e = S('stsd') + 8, avcC = kids(e + 86, e + u32(e)).find((x) => x.t === 'avcC'); if (!avcC) break; const desc = b.slice(avcC.s, avcC.e), z = S('stsz'), n = u32(z + 8), size = (i) => u32(z + 4) || u32(z + 12 + i * 4), co = S('stco') ?? S('co64'), wide = !S('stco'), nc = u32(co + 4), sc = S('stsc'), ns = u32(sc + 4), out = [];
+    for (let c = 0, r = 0, i = 0; c < nc && i < n; c++) { while (r + 1 < ns && u32(sc + 8 + (r + 1) * 12) <= c + 1) r++; let at = wide ? Number(v.getBigUint64(co + 8 + c * 8)) : u32(co + 8 + c * 4); for (let k = u32(sc + 12 + r * 12); k-- && i < n; i++) { out.push({ at, n: size(i) }); at += size(i); } }
+    const runs = (o, fn) => { if (o === undefined) return; let i = 0; for (let k = 0; k < u32(o + 4); k++) for (let c = u32(o + 8 + k * 8); c-- && i < n; i++) fn(out[i], v.getInt32(o + 12 + k * 8)); }; let t = 0; runs(S('stts'), (x, d) => { x.dts = t; x.d = d; t += d; }); runs(S('ctts'), (x, d) => { x.off = d; });
+    const ss = S('stss'), key = ss === undefined ? null : new Set(Array.from({ length: u32(ss + 4) }, (_, i) => u32(ss + 8 + i * 4) - 1)); return { codec: 'avc1.' + [1, 2, 3].map((i) => desc[i].toString(16).padStart(2, '0')).join(''), desc, fps: (n * scale) / t, samples: out.map((x, i) => ({ key: !key || key.has(i), ts: Math.round(((x.dts + (x.off || 0)) / scale) * 1e6), data: b.subarray(x.at, x.at + x.n) })) };
+  }
+  throw new Error('영상을 읽지 못했습니다');
+}
+// Black that reaches the border is background. What stays keeps an even black outline, as the badge has in the game; black inside the drawing is left alone.
+function matte(px, W, H, R = 8) {
+  const N = W * H, out = new Uint8Array(N), q = new Int32Array(N); let n = 0; const go = (i) => { if (!out[i] && px[i * 4] < 30 && px[i * 4 + 1] < 30 && px[i * 4 + 2] < 30) { out[i] = 1; q[n++] = i; } };
+  for (let x = 0; x < W; x++) { go(x); go(N - 1 - x); } for (let y = 0; y < H; y++) { go(y * W); go(y * W + W - 1); } for (let k = 0; k < n; k++) { const i = q[k], x = i % W; if (x) go(i - 1); if (x < W - 1) go(i + 1); if (i >= W) go(i - W); if (i < N - W) go(i + W); }
+  const D = new Float32Array(N), a = 1, b = 1.4142; for (let i = 0; i < N; i++) D[i] = out[i] ? 99 : 0;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = y * W + x; if (!D[i]) continue; let d = D[i]; if (x) d = Math.min(d, D[i - 1] + a); if (y) { d = Math.min(d, D[i - W] + a); if (x) d = Math.min(d, D[i - W - 1] + b); if (x < W - 1) d = Math.min(d, D[i - W + 1] + b); } D[i] = d; }
+  for (let y = H - 1; y >= 0; y--) for (let x = W - 1; x >= 0; x--) { const i = y * W + x; if (!D[i]) continue; let d = D[i]; if (x < W - 1) d = Math.min(d, D[i + 1] + a); if (y < H - 1) { d = Math.min(d, D[i + W] + a); if (x) d = Math.min(d, D[i + W - 1] + b); if (x < W - 1) d = Math.min(d, D[i + W + 1] + b); } D[i] = d; if (d > R) px[i * 4 + 3] = Math.max(0, 255 * (1 - (d - R) / 1.6)); }
+}
+// All eight badges share one frame, so they come out the same size and stand on the same line.
+const RANK = { x: 142, y: 142, w: 776, h: 800, mid: 512, foot: 790, ref: 560 };
+async function badge(raw) { const { w, h } = RANK, d = new ImageData(new Uint8ClampedArray(raw.buffer), w, h), c = new OffscreenCanvas(w, h); matte(d.data, w, h); c.getContext('2d').putImageData(d, 0, 0); return c.convertToBlob({ type: 'image/webp', quality: 0.94 }); }
+
 // Frames are decoded and packed by a few helpers side by side; without nested workers they run here.
 function team() {
   let W = []; try { W = Array.from({ length: CORES }, () => { const w = new Worker(self.location.href); w.free = true; return w; }); } catch { return { size: 2, run: (a) => JOBS.frame(a), end() {} }; }
@@ -98,7 +124,8 @@ const JOBS = {
     } finally { T.end(); }
   },
   // One frame of a sequence: its outline when P is missing, otherwise the trimmed picture.
-  async frame({ raw, zipped, P }) {
+  async frame({ raw, zipped, P, badge: b }) {
+    if (b) return badge(raw);
     const im = await createImageBitmap(zipped ? await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).blob() : new Blob([raw])); try { if (P) return await crop(im, P); const k = Math.max(1, Math.max(im.width, im.height) / 480), w = Math.round(im.width / k), h = Math.round(im.height / k), g = new OffscreenCanvas(w, h).getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0, w, h); return bboxOf(g.getImageData(0, 0, w, h).data, w, h, k); } finally { im.close(); }
   },
   // The GIF often leaves out the first frames of the sequence. Find where it starts; -1 = it is the same motion resampled.
@@ -112,6 +139,15 @@ const JOBS = {
   async image({ url, blob, ref }, say) {
     const im = await createImageBitmap(blob || new Blob([await download(url, say)])), k = Math.max(1, Math.max(im.width, im.height) / 1600), w = Math.round(im.width / k), h = Math.round(im.height / k), c = new OffscreenCanvas(w, h), g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0, w, h); const box = bboxOf(g.getImageData(0, 0, w, h).data, w, h, k), P = plan(box ? [box] : [[0, im.width - 1, 0, im.height - 1]], ref || (url && box ? Math.max(box[3] - box[2] + 1, (box[1] - box[0] + 1) * 0.98) : 0)); // a body wider than tall is sized by its width, or it fills the screen
     return { ...P.meta, frames: 1, fps: 1, duration: 1, kind: 'still', blobs: [await crop(im, P)] };
+  },
+  async rank({ url }, say) {
+    const { x, y, w, h, mid, foot, ref } = RANK, meta = { width: w, height: h, refHeight: ref, anchorX: mid - x, footY: foot - y, lowRes: false }, g = new OffscreenCanvas(w, h).getContext('2d', { willReadFrequently: true }), read = (src) => { g.drawImage(src, -x, -y); return new Uint8Array(g.getImageData(0, 0, w, h).data.buffer); };
+    const still = async () => { const im = await createImageBitmap(new Blob([await download(url + '?width=1024&format=webp', say)])); return { ...meta, frames: 1, fps: 1, duration: 1, kind: 'still', fallback: true, blobs: [await badge(read(im))] }; };
+    if (!self.VideoDecoder) return still(); const T = mp4Track(await download(url + '?width=1024&format=mp4', say)), cfg = { codec: T.codec, description: T.desc }; if (!(await VideoDecoder.isConfigSupported(cfg).catch(() => ({}))).supported) return still();
+    const crew = team(), todo = [], got = []; let busy = 0, done = 0, bad = null, wake = null; const next = () => { while (busy < crew.size && todo.length) { const { at, raw } = todo.shift(); busy++; crew.run({ raw, badge: true }).then((blob) => { got.push({ at, blob }); if (++done % 6 === 0) say({ stage: 'frames', done, total: T.samples.length }); }, (e) => { bad = e; }).finally(() => { busy--; next(); }); } wake?.(); }, calm = (ok) => new Promise((r) => { const see = () => { if (bad || ok()) { wake = null; r(); } }; wake = see; see(); });
+    const dec = new VideoDecoder({ error: (e) => { bad = e; wake?.(); }, output: (f) => { try { todo.push({ at: f.timestamp, raw: read(f) }); } catch (e) { bad = e; } finally { f.close(); } next(); } });
+    try { dec.ondequeue = () => wake?.(); dec.configure(cfg); for (const s of T.samples) { await calm(() => dec.decodeQueueSize < 6 && todo.length < 8); if (bad) break; dec.decode(new EncodedVideoChunk({ type: s.key ? 'key' : 'delta', timestamp: s.ts, data: s.data })); } if (!bad) await dec.flush(); await calm(() => !todo.length && !busy); } catch (e) { bad ??= e; } finally { if (dec.state !== 'closed') dec.close(); crew.end(); }
+    if (bad || !got.length) throw new Error('이 영상을 풀지 못했습니다'); got.sort((a, b) => a.at - b.at); return { ...meta, frames: got.length, fps: T.fps, duration: got.length / T.fps, kind: 'video', blobs: got.map((q) => q.blob) };
   },
   async font({ url }, say) { const e = zipEntries(await download(url, say)).find((x) => /\.(ttf|otf)$/i.test(x.name)); if (!e) throw new Error('글꼴 파일이 없습니다'); return { name: e.name, blob: new Blob([await e.data()], { type: 'font/ttf' }) }; },
 };

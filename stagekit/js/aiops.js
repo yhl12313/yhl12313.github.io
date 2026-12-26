@@ -41,12 +41,12 @@ function field(kind, path, v) {
   if (/^(color|color2|strokeColor|outlineColor|depth|bubbleColor|hl|tint|glow)$/.test(k) && v !== false && !/^#[0-9a-f]{6}$/i.test(v)) bad(`${k}는 #rrggbb 색상값입니다`);
   if (/^(size|height|t|end|x|y|scale|max|gain|dur|stroke|outline|opacity|speed|from)$/.test(k) && !sub && !Number.isFinite(v)) bad(`${k}는 숫자입니다`);
   if (k === 'brawler') return brawler(v); if (k === 'url' || k === 'src') return url(v, k); if (k === 'text' || k === 'symbol') return String(v).slice(0, 200);
-  if (k === 'clip' && !/^(win|lose|still|skin:.+|pin:.+|file:\w+)$/.test(v)) bad("clip은 win, lose, still, 'skin:제목', 'pin:제목', 'file:ID' 중 하나입니다");
+  if (k === 'clip' && !/^(win|lose|still|skin:.+|pin:.+|file:\w+|rank:\w+)$/.test(v) || (/^rank:/.test(v) && !TIERS[v.slice(5)])) bad("clip은 win, lose, still, 'skin:제목', 'pin:제목', 'file:ID', 'rank:티어' 중 하나입니다");
   if (k === 'style') one(v, Object.keys(TEXT_KO).filter((q) => q !== 'caption'), '글자 종류'); if (k === 'type') one(v, Object.keys(kind === 'events' ? EVENTS : PROPS_KO), kind === 'events' ? '효과' : '소품'); if (k === 'kind') one(v, Object.keys(AIR_KO), '떠다니는 입자'); if (k === 'name' && kind === 'sfx') one(v, Object.keys(SFX_KO), '효과음'); if (k === 'font' && v && !fonts.some((f) => f.id === v)) bad(`서체 '${v}'가 없습니다. 쓸 수 있는 서체: ${fonts.map((f) => f.id).join(', ')}`);
   return v;
 }
 const need = { actors: ['brawler'], texts: ['style', 'text'], captions: ['text'], props: ['type'], events: ['type'], sfx: [] };
-function item(kind, x) { const y = {}; for (const [k, v] of Object.entries(x || {})) y[k] = field(kind, k, v); for (const k of need[kind]) if (y[k] === undefined) bad(`${kind}에는 ${k}가 꼭 필요합니다`); if (kind === 'sfx' && !y.name && !y.src) bad('sfx에는 name이나 src가 필요합니다'); if (kind === 'events' || kind === 'sfx') y.t ??= 0; if (kind === 'captions') y.t ??= 0; if (kind === 'actors') { y.clip ??= 'win'; y.at ??= [0, 0, 0]; } if (kind === 'props') { y.at ??= [0, 1.6, 0.4]; if (y.type === 'image') { if (!y.url) bad('image 소품에는 url이 필요합니다'); y.height ??= 1; } } return y; }
+function item(kind, x) { const y = {}; for (const [k, v] of Object.entries(x || {})) y[k] = field(kind, k, v); for (const k of need[kind]) if (y[k] === undefined && !(k === 'brawler' && /^(file|rank):/.test(y.clip))) bad(`${kind}에는 ${k}가 꼭 필요합니다`); if (kind === 'sfx' && !y.name && !y.src) bad('sfx에는 name이나 src가 필요합니다'); if (kind === 'events' || kind === 'sfx') y.t ??= 0; if (kind === 'captions') y.t ??= 0; if (kind === 'actors') { y.clip ??= 'win'; y.at ??= [0, 0, 0]; } if (kind === 'props') { y.at ??= [0, 1.6, 0.4]; if (y.type === 'image') { if (!y.url) bad('image 소품에는 url이 필요합니다'); y.height ??= 1; } } return y; }
 function sceneSet(k, v) {
   if (!SCENE.test(k)) bad(`장면 설정 '${k}'는 없습니다. stagekit_guide의 scene 항목을 보세요`); if (v === null) return v; if (k === 'duration' && !(v >= 0.3 && v <= 60)) bad('duration은 0.3~60초입니다'); if (k === 'out') one(v, outs, '전환'); if (k === 'shot') one(v, shots, '카메라 구도'); if (k === 'look') one(v, Object.keys(LOOKS), '스타일'); if (k === 'tone') one(v, Object.keys(TONES), '색 조합'); if (k === 'theme') one(v, Object.keys(THEMES), '테마'); if (k === 'world') one(v, ['auto', 'off', ...Object.keys(WORLDS)], '세계관'); if (k === 'world2') one(v, Object.keys(WORLDS), '세계관'); if (k === 'bg.mode') one(v, ['stage', 'solid', 'gradient', 'image', 'green'], '배경'); if (k === 'bg.url') url(v, k);
   if ((/^bg\.c|^pal\./.test(k)) && !/^#[0-9a-f]{6}$/i.test(v)) bad(`${k}는 #rrggbb 색상값입니다`); return v;
@@ -151,7 +151,7 @@ export function guide({ topic } = {}) {
 4. 대본의 말은 바꾸지 말고 captions로 넣습니다. 한 자막은 16자 안팎, 장면 안의 초(t, end)로 말의 순서에 맞춥니다. 인물의 대사는 talk의 lines나 bubble로 넣습니다.
 5. 대본에 적힌 행동은 장면에 직접 더합니다. 예: 다이너마이트를 던진다 → props {type:'dynamite', explode:1.2, enter:{t:0.4,type:'fly'}} + events explosion, burst, sticks를 t:1.2에. 웃는다 → actions jump, 놀란다 → actions shake + events zoom.
 6. 이야기의 장소가 정해져 있으면 장면 set의 world로 장소를 고정합니다. 예: 다이너마이크가 바다에 갔다 → world:'beach'.
-7. 경쟁전 티어 이야기는 tier 템플릿을 씁니다. params {tier:'gold', division:2, brawler}. 티어마다 무대와 공식 배지와 등장이 정해져 있습니다. 같은 티어의 다음 장면은 drop, versus, talk, ending에 set {world:'gold'}를 줘서 무대를 이어 갑니다. 티어 순서: 브론즈, 실버, 골드, 다이아몬드, 신화, 전설, 마스터, 프로. 프로에는 I~III 단계가 없습니다.
+7. 경쟁전 티어 이야기는 tier 템플릿을 씁니다. params {tier:'gold', division:2}. 공식 티어 애니메이션이 주인공이고, 티어마다 무대와 효과가 정해져 있습니다. 배지는 1.3초에 눈을 뜨며 오라가 터지니 자막도 그때에 맞춥니다. 캐릭터가 꼭 함께 나와야 할 때만 brawler를 주면 조연으로 옆에 섭니다. 다른 장면에 티어 배지를 세우려면 actors {clip:'rank:gold', at, height}를 추가합니다(brawler 없이). 같은 티어의 다음 장면은 drop, versus, talk, ending에 set {world:'gold'}를 줘서 무대를 이어 갑니다. 티어 순서: 브론즈, 실버, 골드, 다이아몬드, 신화, 전설, 마스터, 프로. 프로에는 I~III 단계가 없습니다.
 8. snapshot으로 전 장면을 보고, 행동이 있는 장면은 scene을 줘서 흐름까지 확인합니다.`,
     worlds: `world: auto(장면의 첫 브롤러에 맞춤, 새 프로젝트의 기본값), off(없음), ${Object.entries(WORLDS).filter(([, W]) => !W.tier).map(([k, W]) => `${k}(${W.ko}: ${[W.mark[0], ...W.near.map((n) => n[0])].join(', ')})`).join(', ')}
 경쟁전 티어 무대: ${Object.entries(TIERS).map(([k, W]) => `${k}(${W.ko}: ${[W.mark[0], ...W.near.map((n) => n[0])].join(', ')}, 등장 ${W.enter[0]})`).join(', ')}. 어떤 템플릿에도 world로 쓸 수 있습니다.
@@ -180,7 +180,7 @@ look, world, tone, theme; pal.base/l0/l1/l2/ink/pop/paper(색 직접)
 bg.mode: stage(무대), solid(bg.c1), gradient(bg.c1,c2,angle), image(bg.url, zoom, dim), green(크로마키)
 st.set/ground/rays(true|false), st.light 0.2~1.6, fx.density, fx.power`,
     elements: `좌표 at=[가로, 세로, 앞뒤]. 화면 가운데 가로 0, 바닥 0, 머리 위 약 3.5. 가로는 9:16에서 -1.4~1.4, 16:9에서 -4.4~4.4 안쪽이 보임. 앞뒤는 클수록 앞.
-actors: {brawler, clip:'win|lose|still|skin:제목|pin:제목|file:ID', at, height(기본 2.4), flip, silhouette(true 또는 밝혀지는 초), glow:'#색', say:{line}|{mood}|false, enter, exit, actions:[{t,type,dur}]}
+actors: {brawler, clip:'win|lose|still|skin:제목|pin:제목|file:ID|rank:티어', at, height(기본 2.4), flip, silhouette(true 또는 밝혀지는 초), glow:'#색', say:{line}|{mood}|false, enter, exit, actions:[{t,type,dur}]}
  actions type: jump, squash, stretch, shake, tremble, hit, spin, fall, wiggle, nod, grow(to), flash
 texts: {style: ${L(Object.fromEntries(Object.entries(TEXT_KO).filter(([k]) => k !== 'caption')))}, text, at, size, max(최대 너비), color, font, rz(기울기), enter}. bubble은 on:'캐릭터 id'
 captions: {text(*강조*), t, end, x 0~1, y 0~1, size px}. 쇼츠 화면의 아래 20%와 오른쪽 12%는 버튼에 가려지니 피하세요.

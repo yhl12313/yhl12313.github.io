@@ -49,7 +49,7 @@ export function replaceWith(k, item) {
 }
 
 // ---- copy ------------------------------------------------------------------------------
-const clean = (sect, x) => { const y = Object.fromEntries(Object.entries(x).filter(([k]) => !k.startsWith('_') && !['id', 'sayAuto', 'talk', 'voiced', 'off', 'del'].includes(k))); if (sect === 'actors') { const p = x.play[0]; y.clip = p.clip.startsWith('file:') ? p.clip : p.clip.slice(p.clip.indexOf('/') + 1); y.from = p.from; y.speed = p.speed; delete y.play; y.say = false; } return structuredClone(y); };
+const clean = (sect, x) => { const y = Object.fromEntries(Object.entries(x).filter(([k]) => !k.startsWith('_') && !['id', 'sayAuto', 'talk', 'voiced', 'off', 'del'].includes(k))); if (sect === 'actors') { const p = x.play[0]; y.clip = /^(file|rank):/.test(p.clip) ? p.clip : p.clip.slice(p.clip.indexOf('/') + 1); y.from = p.from; y.speed = p.speed; delete y.play; y.say = false; } return structuredClone(y); };
 function paste1({ sect, x }, off) {
   const D = cscene().duration, y = structuredClone(x); if (y.on && !cscene().actors.some((a) => a.id === y.on)) { if (!cscene().actors[0]) return toast('말풍선을 달 캐릭터가 이 장면에 없습니다', 'bad'); y.on = cscene().actors[0].id; }
   if (off) { if (sect === 'captions') y.y = Math.max(0.05, (y.y ?? 0.79) - 0.09); else if (y.on) y.dy = (y.dy ?? 0) + 0.3; else if (sect !== 'events' && sect !== 'sfx') { const a = y.at || defaultAt(y, sect); y.at = [+(a[0] + (a[0] > 0.6 ? -0.35 : 0.35)).toFixed(3), +(a[1] + (sect === 'actors' ? 0 : 0.2)).toFixed(3), +(a[2] + 0.05).toFixed(3)]; } else y.t = Math.min(D - 0.05, (y.t ?? 0) + 0.2); }

@@ -34,7 +34,7 @@ vec3 lin(vec3 c){return mix(c/12.92,pow((c+.055)/1.055,vec3(2.4)),step(.04045,c)
 float ring(float w){float a=0.;for(int i=0;i<20;i++){float t=float(i)*.31416;vec2 d=vec2(cos(t),sin(t))*px*w;a=max(a,T(vUv+d).a);a=max(a,T(vUv+d*.55).a);}return a;}
 void main(){ vec4 s=T(vUv); vec3 c=s.a>.001?s.rgb/s.a:vec3(0.); c=lin(clamp(c,0.,1.))*tint; c=mix(c,fc,fill); c=mix(c,vec3(1.),white);
  float o=ow>0.?smoothstep(.25,.75,ring(ow)):0.; float g=gw>0.?ring(ow+gw):0.; float a=max(max(s.a,o),g*.95); float sa=sk>0.?(sr>0.?soft(vUv-so):T(vUv-so).a)*sk:0.,A=a+sa*(1.-a); if(A*op<.02)discard;
- vec3 under=mix(gc,oc,o); vec3 col=mix(under,c,s.a); gl_FragColor=vec4((col*a+sc*sa*(1.-a))/A,A*op); }`;
+ vec3 under=mix(gc,oc,o); vec3 col=(under*(a-s.a)+c*s.a)/max(a,.001); gl_FragColor=vec4((col*a+sc*sa*(1.-a))/A,A*op); }`;
 
 export function buildActor(kit, a, clips) {
   const root = new THREE.Group(), flip = new THREE.Group(); root.add(flip);
