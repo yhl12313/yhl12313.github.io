@@ -142,7 +142,7 @@ function initCanvas() {
 }
 import { styleOf, effectiveSize } from '../engine/text.js';
 export const defaultAt = (it, sect) => (sect === 'texts' ? styleOf(it).at : [0, 0, 0]);
-export const curSize = (s) => { const it = find(s); return s.sect === 'texts' ? effectiveSize(it) : s.sect === 'captions' ? it.size ?? it.base?.size ?? 86 : s.sect === 'actors' ? it.height ?? 2.4 : it.scale ?? 1; };
+export const curSize = (s) => { const it = find(s); return s.sect === 'texts' ? effectiveSize(it) : s.sect === 'captions' ? it.size ?? 86 : s.sect === 'actors' ? it.height ?? 2.4 : it.scale ?? 1; };
 
 // ---- shell ----------------------------------------------------------------------------
 function renderRail() {

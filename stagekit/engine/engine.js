@@ -3,11 +3,10 @@ import * as THREE from 'three';
 import { clamp, E, ease, lerp, lerp3, xform, hash } from './util.js';
 import { makeKit, buildStage } from './stage.js';
 import * as helpers from './stage.js';
-import { buildPaperStage, buildPosterStage } from './papercraft.js';
-import { buildArenaStage } from './arena.js';
+import { buildPaperStage } from './papercraft.js';
 import { PROPS } from './props.js';
 import { buildActor, quality } from './actors.js';
-import { buildText, drawCaptions, drawMark } from './text.js';
+import { buildText, drawCaptions } from './text.js';
 import { buildFx, screenFx } from './fx.js';
 
 export const SHOTS = { hero: [[0, 1.4, 7.4], [0, 1.68, 0], 40], medium: [[0, 1.6, 5.4], [0, 1.6, 0], 40], close: [[0, 1.85, 3.7], [0, 1.8, 0], 40], face: [[0, 1.95, 2.6], [0, 1.9, 0], 40], wide: [[0, 2.9, 10.4], [0, 1.5, 0], 42], top: [[-1.6, 7.6, 8.2], [0, 0, -0.6], 40], low: [[0.6, 0.45, 6.1], [0, 1.9, 0], 42], prop: [[1.5, 2.05, 5.0], [0.15, 0.95, -0.4], 38], duo: [[0, 1.5, 8.6], [0, 1.75, 0], 40], left: [[-3.6, 1.7, 6.2], [0, 1.45, 0], 40], right: [[3.6, 1.7, 6.2], [0, 1.45, 0], 40], ground: [[0, 2.7, 5.6], [0, 0.2, -1], 40] };
@@ -60,8 +59,8 @@ export function createEngine(canvas) {
   }
 
   async function build(sc, idx) {
-    sc = { ...sc }; if (sc.bg?.mode === 'image' && sc.bg.url) sc.bgTex = await loadTexture(sc.bg.url).catch(() => null); const markTex = sc.mark ? await loadTexture(sc.mark.url).catch(() => null) : null;
-    const kit = makeKit(), seed = (story.seed + idx * 7919) >>> 0, scene = new THREE.Scene(), stage = ((sc.bg?.mode === 'stage' && { paper: buildPaperStage, poster: buildPosterStage, freesia: buildArenaStage }[sc.look]) || buildStage)(kit, sc, seed), hold = (t) => (sc.step ? Math.floor(t * sc.step + 1e-3) / sc.step : t); scene.add(stage.group); scene.fog = stage.fog;
+    sc = { ...sc }; if (sc.bg?.mode === 'image' && sc.bg.url) sc.bgTex = await loadTexture(sc.bg.url).catch(() => null);
+    const kit = makeKit(), seed = (story.seed + idx * 7919) >>> 0, scene = new THREE.Scene(), stage = (sc.bg?.mode === 'stage' && sc.look === 'paper' ? buildPaperStage : buildStage)(kit, sc, seed), hold = (t) => (sc.step ? Math.floor(t * sc.step + 1e-3) / sc.step : t); scene.add(stage.group); scene.fog = stage.fog;
     const cam = new THREE.PerspectiveCamera(40, W / H, 0.1, 80), actors = {}, props = [];
     for (const a of sc.actors) { a.seed = hash(a.id) % 100; a.boil = !!sc.step; const x = buildActor(kit, a, clips); actors[a.id] = x; scene.add(x.root); }
     for (const p of sc.props) {
@@ -69,7 +68,7 @@ export function createEngine(canvas) {
       const up = f({ THREE, kit, G, spec: p, tex, helpers, sc }); if (p.type === 'iceblock') G.traverse((m) => { if (m.isMesh) m.renderOrder = 1; }); props.push({ p, o, G, up });
     }
     const texts = sc.texts.map((s) => buildText(s)); texts.forEach((t) => scene.add(t.root)); const fx = buildFx(kit, sc, seed); scene.add(fx.group);
-    return { sc, scene, cam, stage, actors, props, texts, markImg: markTex?.image, async load(t) { t = hold(t); await Promise.all(Object.values(actors).map((a) => a.load(t))); },
+    return { sc, scene, cam, stage, actors, props, texts, async load(t) { t = hold(t); await Promise.all(Object.values(actors).map((a) => a.load(t))); },
       update(t, ft = t) {
         const sc = this.sc, c = cameraAt(sc, t), s = screenFx(sc, t), sk = look.shake ?? sc.post?.shake ?? LOOK.shake; s.shake = s.shake.map((x) => x * sk); let zf = 1 - s.zoom; const end = sc.duration - t; const tr = { white: 0, iris: 1, shift: 0, black: 0, cd: 0, cv: 0, ce: 0, cc: '#fff' }; for (const [on, u, d, c] of [[sc.out, 1 - end / 0.2, 1, sc.cover], [sc.in, t / 0.22, -1, sc.inCover]]) if ((on === 'sheet' || on === 'wipe') && u >= 0 && u < 1) Object.assign(tr, { cd: d, cv: -0.2 + 1.4 * (d > 0 ? E.inOut(u) : E.in(u)), ce: on === 'sheet' ? 1 : 0, cc: c || '#e5381f' });
         if (sc.out === 'zoomflash' && end < 0.2) { const u = E.in(1 - end / 0.2); zf *= 1 - 0.42 * u; tr.white = 0.55 * u; } if (sc.in === 'zoomflash') tr.white = Math.max(tr.white, 0.55 * clamp(1 - t / 0.14));
@@ -104,7 +103,7 @@ export function createEngine(canvas) {
     R.autoClear = true; matBright.uniforms.t.value = acc.texture; pass(matBright, bl[0]); for (let k = 1; k < 3; k++) { matBlur.uniforms.t.value = bl[0].texture; matBlur.uniforms.d.value.set((k * 4) / W, 0); pass(matBlur, bl[1]); matBlur.uniforms.t.value = bl[1].texture; matBlur.uniforms.d.value.set(0, (k * 4) / H); pass(matBlur, bl[0]); }
     if (sub > 1) s0.update(t0); const x = s0.screen, u = matPost.uniforms; u.fl.value = x.flash; u.fc.value.set(x.flashColor); u.wh.value = x.white; u.ir.value = x.iris; u.sh.value = x.shift; u.bk.value = x.black; u.ln.value = x.lines; u.tm.value = t0; u.cd.value = x.cd; u.cv.value = x.cv; u.ce.value = x.ce; u.cc.value.set(x.cc).convertLinearToSRGB();
     u.sat.value = lk.saturation; u.vg.value = lk.vignette; u.bm.value = lk.bloom; u.ex.value = lk.exposure; u.ct.value = lk.contrast; u.tp.value = lk.temp; u.gr.value = lk.grain; u.ca.value = lk.chroma; u.px.value = lk.pixel; u.ht.value = lk.halftone; u.sc.value = lk.scan; u.po.value = lk.poster;
-    const caps = drawCaptions(ovg, W, H, s0.sc.captions, t0); drawMark(ovg, W, H, s0.sc.mark, s0.markImg); ovT.needsUpdate = true; pass(matPost, null); if (s0.stale) { s0.stale.dispose(); s0.stale = null; } last = { x: s0, i, t: t0, caps };
+    const caps = drawCaptions(ovg, W, H, s0.sc.captions, t0); ovT.needsUpdate = true; pass(matPost, null); if (s0.stale) { s0.stale.dispose(); s0.stale = null; } last = { x: s0, i, t: t0, caps };
   }
   // Things drawn in the last frame, as output-pixel boxes, front first.
   function hits() {

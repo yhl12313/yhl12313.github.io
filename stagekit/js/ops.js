@@ -19,10 +19,10 @@ export function useItem(item, pos) {
   const { sect } = item, s = scene(), c = cscene(), x = structuredClone(item.x), n = s.a[sect]?.length || 0; let k;
   if (sect === 'actors') {
     const pre = { tease: 's', ending: 'e', lineup: 'l', ladder: 'r' }[s.t]; if (pre && s.p.brawlers.length < (pre === 'l' || pre === 'r' ? 5 : 6) && !pos) { change(() => s.p.brawlers.push(x.brawler)); refresh(); k = pre + (s.p.brawlers.length - 1); select('actors', k); commit(); reveal((find(app.sel).enter?.t ?? 0) + 0.5); }
-    else { k = add('actors', { clip: 'win', at: c.all.actors.length ? POS[n % POS.length] : [0, 0, 0], height: c.all.actors.length ? 2 : 2.4, enter: { t: before(), type: { paper: 'flip', poster: 'push', freesia: 'push' }[c.look] || 'pop' }, ...x }); reveal(before() + 0.4); }
+    else { k = add('actors', { clip: 'win', at: c.all.actors.length ? POS[n % POS.length] : [0, 0, 0], height: c.all.actors.length ? 2 : 2.4, enter: { t: before(), type: c.look === 'paper' ? 'flip' : 'pop' }, ...x }); reveal(before() + 0.4); }
   } else if (sect === 'texts') {
     if (x.style === 'bubble') { const a = c.actors[0]; if (!a) return toast('말풍선을 달 캐릭터를 먼저 추가하세요', 'bad'); x.on = (app.sel?.sect === 'actors' && find(app.sel)?.id) || a.id; }
-    x.enter = { type: { paper: 'slap', poster: 'push', freesia: 'pop' }[c.look] || 'stamp', ...x.enter, t: before() }; if (x.enter.type === 'push') x.enter.from = [0, -3, 0]; k = add(sect, x); reveal(x.enter.t + 0.4);
+    x.enter = { type: c.look === 'paper' ? 'slap' : 'stamp', ...x.enter, t: before() }; if (x.enter.type === 'push') x.enter.from = [0, -3, 0]; k = add(sect, x); reveal(x.enter.t + 0.4);
   } else if (sect === 'captions') { x.t = before(); x.end = c.duration; k = add(sect, x); reveal(x.t + 0.3); }
   else if (sect === 'props') { x.enter = { type: 'pop', ...x.enter, t: before() }; x.at ??= [[0.95, 1.6, 0.4], [-0.95, 1.6, 0.4], [0.95, 2.6, 0.4], [-0.95, 2.6, 0.4]][n % 4]; k = add(sect, x); reveal(x.enter.t + 0.45); }
   else if (sect === 'events') { x.t = ['snow', 'rain'].includes(x.type) ? 0 : localTime(); k = add(sect, x); reveal(x.t + 0.18); toast(`${x.t.toFixed(1)}초에 ‘${labelOf(sect, x)}’ 추가`, '', UNDO); }

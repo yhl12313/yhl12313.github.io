@@ -7,10 +7,6 @@ const act = (p, extra = {}) => ({ id: p.id || 'main', brawler: p.brawler, height
 const shift = (a, t) => { a.play = a.play.map((q, i) => (i === 0 && q.t === 0 ? { ...q, t } : q)); return a; };
 const nameText = (p, t) => (p.name === false ? [] : [{ style: 'name', text: p.name ?? '@name', color: p.nameColor, enter: { t, type: 'stamp' } }]);
 const rankText = (p, t, extra = {}) => (p.rank === undefined ? [] : [{ style: 'number', text: String(p.rank), enter: { t, type: 'zoom' }, ...extra }]);
-// One phrase per line, shown one after another at the speed someone reads them aloud.
-export const phrases = (p) => { let t = p.lead ?? 0; return String(p.script || '').split('\n').map((s) => s.trim()).filter(Boolean).map((text) => { const n = [...text.replace(/\{(이름|순위)\}/g, '가나')].reduce((a, c) => a + (/[가-힣a-z]/i.test(c) ? 1 : /\d/.test(c) ? 1.7 : 0.25), 0), d = Math.max(0.5, (0.24 + n * 0.092) / (p.pace || 1)), q = { text, t: +t.toFixed(2), end: +(t + d).toFixed(2) }; t += d; return q; }); };
-const hold = (C) => { if (C.length) C.at(-1).end = 99; return C; };
-const FLAT = [{ t: 0, pos: [0, 1.72, 10], look: [0, 1.72, 0], fov: 30 }];
 const REVEAL_CAM = (t) => [{ t: 0, shot: 'ground' }, { t, dur: 0.45, shot: 'hero', ease: 'out' }];
 
 export const TEMPLATES = {
@@ -75,28 +71,6 @@ export const TEMPLATES = {
     texts: [{ style: 'stat', text: p.label || '', count: { from: p.fromValue ?? 0, to: p.value, dur: 0.8, delay: 0.1, suffix: p.suffix ?? '%', decimals: p.decimals ?? 0 }, color: p.color, enter: { t: 0.4, type: 'pop' } }, ...nameText(p, 0.7)], out: 'whip' }) },
   ending: { need: ['brawlers', 'title'], doc: '여러 브롤러와 질문으로 마무리. 댓글 유도, 다음 편 예고', make: (p, W) => {
     const n = p.brawlers.length, w = W ? Math.min(2.1, 6 / Math.max(1, n - 1)) : Math.min(1.15, 2.3 / Math.max(1, n - 1)); return { duration: 2.6, camera: [W ? { t: 0, pos: [0, 1.5, 7.6], look: [0, 1.8, 0], fov: 40 } : { t: 0, shot: 'duo' }], actors: p.brawlers.map((b, i) => ({ id: 'e' + i, brawler: b, clip: p.clip || 'win', from: p.froms?.[i] ?? 0, at: [(i - (n - 1) / 2) * w, 0, i % 2 ? -0.7 : 0], height: W ? 2.55 : n > 3 ? 1.75 : 2.05, enter: { t: +(0.05 + i * 0.1).toFixed(2), type: 'pop' }, ...(i === (p.speaker ?? 0) ? say(p, 0.75, 'lead', 1.7) : { say: false }) })), events: [{ t: 0.55, type: 'confetti', at: [0, 3.2, -0.5], power: 0.8 }, { t: 0.55, type: 'flash', amount: 0.35 }], texts: [{ style: 'title', text: p.title, enter: { t: 0.5, type: 'stamp' }, at: [0, W ? 3.7 : 3.5, 0.2], ...(W ? { size: 0.8, max: 6.5 } : {}) }], out: 'cut' }; } },
-  hint: { need: ['brawler', 'script'], doc: '맵 위 검은 실루엣과 힌트 자막. script 한 줄이 자막 한 구절. reveal을 켜면 마지막에 정답 공개, 끄면 댓글로 맞히게 끝남', make: (p, W) => {
-    const C = phrases(p), end = C.at(-1)?.end ?? 1, cut = C.filter((_, i) => i && i % 2 === 0).map((c) => c.t), y = W ? 0.86 : 0.7, near = (i) => (i % 2 ? { pos: [W ? 0.5 : 0.16, 2.15, 8.1], look: [W ? 0.5 : 0.16, 2.15, 0] } : { pos: [0, 1.72, 10], look: [0, 1.72, 0] });
-    return { duration: +(end + (p.reveal ? 1.7 : 0.3)).toFixed(2), rays: false, cuts: cut, camera: [...FLAT, ...cut.map((t, i) => ({ t, ...near(i + 1), fov: 30 })), ...(p.reveal ? [{ t: end, dur: 0.2, ...near(0), fov: 30, ease: 'out' }] : [])], drift: 0.05,
-      actors: [act(p, { at: [W ? -0.2 : 0, W ? -0.1 : 0.5, 0], height: p.height ?? (W ? 3.7 : 2.75), silhouette: p.reveal ? end : true, outline: 0.03, outlineColor: '#ffffff', stand: false, shadow: false, say: false, actions: [...cut.map((t) => ({ t, type: 'squash', amount: 0.35 })), ...(p.reveal ? [{ t: end, type: 'jump', dur: 0.34 }] : [])], ...(p.say === undefined ? {} : say(p, end + 0.2, 'lead')) })],
-      events: p.reveal ? [{ t: end, type: 'confetti', at: [0, 2.6, -0.4] }] : [], captions: (p.reveal ? C : hold(C)).map((c) => ({ ...c, y })),
-      texts: [{ style: 'number', text: '?', at: W ? [2.6, 2.3, -1.2] : [0.98, 3, -1.2], size: W ? 3.2 : 1.8, max: 3, ...(p.reveal ? { exit: { t: end, type: 'pop', dur: 0.1 } } : {}) }, ...(p.reveal ? [{ style: 'big', text: '@name', at: W ? [2.45, 2, 0.6] : [0, 3.3, 0.6], size: W ? 1.2 : 0.8, max: W ? 3.1 : 2.7, enter: { t: +(end + 0.12).toFixed(2), type: 'stamp' } }] : [])],
-      sfx: [...cut.map((t) => ({ t, name: 'swoosh', gain: -14 })), ...(p.reveal ? [{ t: end, name: 'correct', gain: -7 }] : [])], out: 'cut' }; } },
-  rankcard: { need: ['brawler', 'rank', 'script'], doc: '맵이 어두워지고 캐릭터 뒤로 큰 민트 순위 숫자가 밀려 들어옴. script 한 줄이 자막 한 구절, {이름}과 {순위}는 자동. source를 쓰면 출처 라벨', make: (p, W) => {
-    const C = phrases(p), end = C.at(-1)?.end ?? 1.2, y = W ? 0.86 : 0.7;
-    return { duration: +(end + 0.25).toFixed(2), rays: false, camera: FLAT, drift: 0.035, st: { dimAt: 0.05 },
-      actors: [act(p, { at: W ? [-1.35, -0.75, 0] : [-0.34, 0.5, 0], height: p.height ?? (W ? 4.7 : 2.7), stand: false, shadow: false, enter: { t: 0.05, type: 'push', dur: 0.36, from: [W ? -6 : -3.4, 0, 0] }, ...(p.say === undefined ? { say: false } : say(p, 0.4, 'lead')) })],
-      events: [], captions: [...hold(C).map((c) => ({ ...c, y })), ...(p.source ? [{ text: '출처 : ' + p.source, t: C.at(-1)?.t ?? 0, end: 99, y: +(y + (W ? 0.075 : 0.054)).toFixed(3), size: W ? 46 : 56, plate: '#000000', color: '#14ff98' }] : [])],
-      texts: p.rank === undefined ? [] : [{ style: 'number', text: String(p.rank), at: W ? [2.3, 1.85, -1.2] : [0.8, 2.95, -1.2], size: W ? 4.6 : 2.4, max: W ? 4.6 : 1.8, enter: { t: 0.16, type: 'push', dur: 0.4, from: [W ? 7 : 3.4, 0, 0] } }], out: 'cut' }; } },
-  bigtitle: { need: ['title', 'value'], doc: '어두워진 맵 위에 흰 주제와 큰 민트 글자(TOP4 등). 순위 영상 첫 장면', make: (p, W) => ({
-    duration: 1.7, rays: false, camera: FLAT, drift: 0.05, st: { dimAt: -1 }, events: [], actors: [],
-    props: [{ type: 'trophy', at: [0, W ? 2.15 : 2.35, 0], scale: W ? 1.15 : 0.85, enter: { t: 0, type: 'pop', dur: 0.24 } }],
-    texts: [{ style: 'title', text: p.title || '', at: [0, W ? 1.55 : 1.8, 0.6], size: W ? 0.72 : 0.42, max: W ? 7 : 2.6, enter: { t: 0.06, type: 'pop', dur: 0.2 } }, { style: 'big', text: p.value || '', at: [0, W ? 0.55 : 1.12, 0.6], size: W ? 1.35 : 0.86, max: W ? 7 : 2.6, enter: { t: 0.2, type: 'stamp' } }], out: 'cut' }) },
-  fact: { need: ['brawler', 'script'], doc: '3D 맵 위에 캐릭터를 크게 세우고 한 구절씩 설명. 사건, 상식, 추억 이야기. script 한 줄이 자막 한 구절', make: (p, W) => {
-    const C = phrases(p), end = C.at(-1)?.end ?? 1.2, y = W ? 0.86 : 0.7, cut = C.filter((_, i) => i && i % 3 === 0).map((c) => c.t);
-    return { duration: +(end + 0.25).toFixed(2), rays: false, cuts: cut, drift: 0.06, camera: [...FLAT, ...cut.map((t, i) => ({ t, ...(i % 2 ? FLAT[0] : { pos: [W ? -0.3 : -0.12, W ? 2.1 : 1.95, W ? 8 : 8.7], look: [W ? -0.3 : -0.12, W ? 2.1 : 1.95, 0], fov: 30 }), t }))],
-      actors: [act(p, { at: [W ? -0.2 : 0.12, W ? -0.9 : 0.2, 0], height: p.height ?? (W ? 4.5 : 3.25), stand: false, shadow: false, actions: cut.map((t) => ({ t, type: 'squash', amount: 0.3 })), ...(p.say === undefined ? { say: false } : say(p, 0.3, 'lead')) })],
-      events: [], captions: hold(C).map((c) => ({ ...c, y })), texts: [], out: 'cut' }; } },
   blank: { need: [], doc: '빈 대지. 무엇이든 직접 올려 만드는 장면', make: () => ({ duration: 3, bg: 'solid', drift: 0, camera: [{ t: 0, shot: 'hero' }], actors: [], props: [], events: [], texts: [], out: 'cut' }) },
   popup: { need: ['brawler'], doc: '바닥에 놓인 책이 펼쳐지며 배경과 캐릭터가 일어섬. 순위 공개, 소개. title은 책 표지 글', make: (p, W) => ({
     duration: 3.6, rays: false, st: { set: false }, camera: [{ t: 0, pos: [0, 5.0, 7.2], look: [0, 0.35, 0.1], fov: 38 }, { t: 0.5, dur: 0.85, pos: [0.3, 1.95, 7.7], look: [0, 1.72, 0], fov: 39, ease: 'inOut' }],

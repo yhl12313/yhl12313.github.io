@@ -1,4 +1,4 @@
-// Paper theatre and poster sets, and the paper props of the newer templates. All shapes are cut in code.
+// The paper theatre set, and the paper props of the newer templates. All shapes are cut in code.
 import * as THREE from 'three';
 import { rng, clamp, lerp, E } from './util.js';
 const tex = (w, h, draw) => { const c = new OffscreenCanvas(w, h); draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
@@ -49,20 +49,6 @@ export function buildPaperStage(kit, sc, seed) {
   return { group: g, fog: new THREE.Fog(T.base, 60, 90), T, bgU: {}, update(t) { for (const [o, p] of sway) o.rotation.z = Math.sin(t * 1.5 + p) * 0.05; const d = darkness(sc, t); L.sun.intensity = SUN * lum * (1 - d * 0.97); L.hemi.intensity = HEMI * lum * (1 - d * 0.9); bg.material.uniforms.c.value.copy(base).multiplyScalar(1 - d * 0.92); } };
 }
 
-export function buildPosterStage(kit, sc, seed) {
-  const T = sc.pal, st = sc.st || {}, g = new THREE.Group(), kind = { disc: 0, stripe: 1, slope: 2 }[st.scene] ?? seed % 3, bg = bgPlane(T.base), base = new THREE.Color(T.base), basic = (c) => new THREE.MeshBasicMaterial({ color: c }), parts = []; g.add(bg);
-  if (st.set !== false) {
-    if (kind === 0) { const m = new THREE.Mesh(new THREE.CircleGeometry(sc.wide ? 2.5 : 1.62, 90), basic(T.l[1])); m.position.set(sc.wide ? 2.2 : 0.32, 1.72, -2.4); parts.push([m, 'grow', 0]); }
-    else if (kind === 1) for (let i = 0; i < 7; i++) { const m = new THREE.Mesh(new THREE.PlaneGeometry(sc.wide ? 13 : 6, 0.27), basic(i % 2 ? T.l[1] : T.l[0])); m.position.set(0, -0.72 + i * 0.4, -2.4); parts.push([m, 'bar', i]); }
-    else { const m = new THREE.Mesh(new THREE.ShapeGeometry(poly(sc.wide ? [[-6.4, -1.8], [6.4, -1.8], [6.4, 3.4], [-6.4, 0.1]] : [[-2.6, -1.8], [2.6, -1.8], [2.6, 2.6], [-2.6, 0.5]])), basic(T.l[1])); m.position.z = -2.4; parts.push([m, 'up', 0]); }
-    // Halftone fade at the foot of the sheet, as printed.
-    const dots = []; for (let y = 0; y < 16; y++) for (let x = 0; x < (sc.wide ? 100 : 40); x++) dots.push([(x + (y % 2) / 2) * 0.13 - (sc.wide ? 6.5 : 2.6), y * 0.115 - 1.45, 0.062 * (1 - y / 16)]); const im = new THREE.InstancedMesh(new THREE.CircleGeometry(1, 16), basic(T.l[2]), dots.length), M = new THREE.Matrix4(); dots.forEach(([x, y, r], i) => im.setMatrixAt(i, M.makeScale(r, r, 1).setPosition(x, y, -2.2))); im.frustumCulled = false; parts.push([im, 'dot', 0]);
-    for (const [m] of parts) { m.material.userData.c = m.material.color.clone(); g.add(m); }
-  }
-  const L = lights(g);
-  return { group: g, fog: new THREE.Fog(T.base, 60, 90), T, bgU: {}, update(t) { const dim = 1 - darkness(sc, t) * 0.94; bg.material.uniforms.c.value.copy(base).multiplyScalar(dim); for (const [m, k, i] of parts) { const u = E.expo(clamp((t - i * 0.03) / 0.5)); if (k === 'grow') m.scale.setScalar(Math.max(1e-3, u)); else if (k === 'bar') m.position.x = (1 - u) * (i % 2 ? 13 : -13); else if (k === 'up') m.position.y = -(1 - u) * 4; m.material.color.copy(m.material.userData.c).multiplyScalar(dim); } L.sun.intensity = SUN * dim; L.hemi.intensity = HEMI * dim; } };
-}
-export const POSTER_SETS = { disc: '원', stripe: '줄무늬', slope: '사선' };
 
 // ---- props of the paper templates ------------------------------------------------------------
 const pal = (sc) => sc.pal || { base: '#ffd23f', l: ['#ffe58a', '#f9b410', '#ee8a00'], ink: '#1c1810', pop: '#e5381f', paper: '#fffdf4' };
@@ -98,10 +84,10 @@ export const PAPER_PROPS = {
   // Height chart behind a line-up.
   chart({ G, sc, spec }) {
     const T = pal(sc), w = spec.w ?? 4.4, h = 4.6, ink = T.dark ? '#17171b' : T.ink, side = spec.w ? 330 : 215, t = tex(Math.round(w * 243.2), 1120, (g, W1, H1) => { g.fillStyle = T.paper; g.fillRect(0, 0, W1, H1); for (let i = 0; i <= 9; i++) { const y = H1 - (i / 9.2) * H1 - 6; g.fillStyle = ink; g.globalAlpha = i % 2 ? 0.22 : 0.9; g.fillRect(0, y, W1, i % 2 ? 3 : 6); g.globalAlpha = 1; if (i && !(i % 2)) { write(g, String(60 + i * 20), side, y - 34, 46, ink, 'left'); write(g, String(60 + i * 20), W1 - side, y - 34, 46, ink, 'right'); } } });
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), sc.look === 'poster' ? new THREE.MeshBasicMaterial({ map: t }) : new THREE.MeshStandardMaterial({ map: t, roughness: 1 })); m.position.y = h / 2; m.receiveShadow = true; G.add(m);
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: t, roughness: 1 })); m.position.y = h / 2; m.receiveShadow = true; G.add(m);
   },
   // Flat sheet: colour halves, ranking rows, bands.
-  panel({ G, spec, sc }) { const T = pal(sc), c = { base: T.base, l0: T.l[0], l1: T.l[1], l2: T.l[2], paper: T.paper, pop: T.pop, ink: T.ink }[spec.tone] || T.paper, s = spec.torn ? torn(spec.w, spec.h, rng(spec.seed ?? 4), 0.12, spec.torn) : rect(spec.w, spec.h), m = sc.look === 'poster' ? new THREE.Mesh(new THREE.ShapeGeometry(s), new THREE.MeshBasicMaterial({ color: spec.color || c, side: THREE.DoubleSide })) : paperKit(9).sheet(s, spec.color || c); m.position.y = spec.h / 2; G.add(m); },
+  panel({ G, spec, sc }) { const T = pal(sc), c = { base: T.base, l0: T.l[0], l1: T.l[1], l2: T.l[2], paper: T.paper, pop: T.pop, ink: T.ink }[spec.tone] || T.paper, s = spec.torn ? torn(spec.w, spec.h, rng(spec.seed ?? 4), 0.12, spec.torn) : rect(spec.w, spec.h), m = paperKit(9).sheet(s, spec.color || c); m.position.y = spec.h / 2; G.add(m); },
   // A ring that hops from suspect to suspect and stops on one.
   ring({ G, spec, sc }) { const m = new THREE.Mesh(new THREE.TorusGeometry(spec.r ?? 0.62, 0.045, 12, 60), new THREE.MeshBasicMaterial({ color: spec.color || pal(sc).pop })), s = spec.stops || [[0, 0, 0]]; G.add(m); return (t) => { let i = 0; while (i < s.length - 1 && t >= s[i + 1][0]) i++; const a = s[i], b = s[i - 1] || a, u = E.expo(clamp((t - a[0]) / 0.2)); m.position.set(lerp(b[1], a[1], u), lerp(b[2], a[2], u), 0); m.scale.setScalar(i === s.length - 1 ? 1 + 0.06 * Math.sin((t - a[0]) * 14) : 1); }; },
 };
