@@ -141,6 +141,7 @@ export function guide({ topic } = {}) {
   const L = (o) => Object.entries(o).map(([k, v]) => `${k}(${v.ko || v})`).join(', '), pairs = (a) => a.filter((x) => x[0]).map(([k, v]) => `${k}(${v})`).join(', ');
   const G = {
     start: `새 방문은 빈 대지(blank 장면 하나)로 시작합니다. 순서: guide → search로 브롤러 key 확인 → edit으로 장면 추가 → snapshot으로 눈으로 확인 → 고치기 → export.
+캐릭터의 그림, 동작, 목소리는 사이트가 공식 팬 키트에서 직접 불러옵니다. 파일을 요구하지 말고 템플릿에 브롤러 이름만 넣으세요. 글자만으로 만들지 마세요.
 한 화면은 9:16, 장면 2~4초가 알맞습니다. edit은 명령 여러 개를 한 번에 보내세요. 하나라도 틀리면 전부 취소됩니다.
 원작 느낌에서 벗어나려면 style은 paper나 poster를 쓰고 map은 요청받았을 때만 쓰세요. 장면마다 tone은 캐릭터 색에 맞춰 자동으로 정해집니다.`,
     ops: `{op:'new_project', title}  빈 대지로. 지금 작업은 '내 작업'에 남음

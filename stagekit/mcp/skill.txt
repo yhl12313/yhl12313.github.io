@@ -6,53 +6,56 @@ description: "Makes and edits Brawl Stars fan Shorts in STAGEKIT, the web studio
 
 # STAGEKIT
 
-STAGEKIT은 브롤스타즈 팬 쇼츠를 만드는 웹 편집기다. 사용자는 브라우저에서 대지를 보고 있고, 나는 `stagekit_*` 도구로 같은 대지를 편집한다. 도구 이름 앞에 `mcp__stagekit__`이 붙어 보일 수 있다.
+STAGEKIT is a web editor for Brawl Stars fan Shorts. The user watches an artboard in the browser and the `stagekit_*` tools edit that same artboard. Tool names may appear with a prefix such as `mcp__stagekit__`. Reply in the user's language (usually Korean) and write on-screen text in Korean unless told otherwise.
 
-## 순서
+**Characters are built in.** The site loads official character animations, skins, portraits and voice lines from the Supercell Fan Kit by itself. Never ask the user for character files, never leave characters out because "no asset was provided", and never build a scene from text alone when it is about a brawler. Name the brawler in a template and the character appears, moves and speaks.
 
-1. `stagekit_open`. `connected: false`가 오면 사용자에게 브라우저에서 **허용**을 눌러 달라고 하고, 답을 받은 뒤 다시 부른다. 계속 새 탭을 열지 않는다.
-2. 상태를 본다. `empty: true`면 빈 대지다. 이미 작업이 있으면 그 위에 이어서 고친다. 새 영상을 원할 때만 `new_project`를 쓴다(이전 작업은 사이트의 ‘내 작업’에 남는다).
-3. 그 세션에서 처음이면 `stagekit_guide`를 읽는다. 템플릿, 속성, 명령 형식은 여기 적힌 것보다 guide가 항상 최신이다.
-4. 브롤러 이름이 확실하지 않으면 `stagekit_search kind:brawler`로 key를 찾는다.
-5. `stagekit_edit` 한 번에 장면을 모두 넣는다. 한 명령이라도 틀리면 전체가 취소되므로, 오류 문장을 읽고 고쳐서 다시 보낸다.
-6. `stagekit_snapshot`으로 전체를 한 장씩 본다. 이상한 장면은 `scene`을 지정해 흐름을 본다. 요소 id와 값은 `stagekit_state scene:n`에서 확인한다.
-7. 고칠 것을 고치고 다시 본다. 두세 번이면 충분하다.
-8. 저장은 사용자가 원할 때만 `stagekit_export`. 끝나지 않았으면 `stagekit_export_status`로 이어서 기다리고, 저장된 경로를 알려 준다.
+## Steps
 
-## 구성
+1. `stagekit_open`. If it returns `connected: false`, ask the user to press the allow button in the browser (and to allow the browser's own question about apps on this device), then call it again. Do not keep opening tabs.
+2. Read the returned state. `empty: true` means a blank artboard. If there is work on it, continue from there. Use `new_project` only when the user wants a new video; the old one stays in the site's own list.
+3. Read `stagekit_guide` once per session. It is generated from the live site, so it wins over anything written here.
+4. If a brawler name is uncertain, use `stagekit_search` with `kind: "brawler"`. Korean names work directly in `stagekit_edit`.
+5. Send all scenes in one `stagekit_edit`. If any step is wrong nothing changes; read the message, fix it, send it again.
+6. `stagekit_snapshot` with no arguments shows one frame per scene. Pass `scene` to see how one scene plays out. Get element ids and values from `stagekit_state` with `scene`.
+7. Fix what looks wrong and look again. Two or three rounds are enough.
+8. `stagekit_export` only when the user wants a file. If it is not finished, continue with `stagekit_export_status`, then report the saved path.
 
-- 한 영상은 15~35초. 장면은 2~4초이고, 첫 장면이 1초 안에 질문이나 반전을 던져야 한다.
-- 순위는 낮은 순위에서 1위로 간다. 1위는 `tear`나 `lightning`처럼 다른 방식으로 공개한다.
-- 같은 템플릿을 두 번 이어 쓰지 않는다. `popup`, `drop`, `cloud`를 섞는다.
-- 끝은 댓글을 부르는 `split`이나 `ending`.
-- 글자는 짧게. 이름표 6자, 제목 12자 안쪽이 읽힌다.
+## Building a short
+
+- Start from templates, not from `blank`. Use `blank` only for something no template covers.
+- 15 to 35 seconds in total, 2 to 4 seconds per scene. The first scene asks a question or teases within one second.
+- Rankings go from the lowest place up to first. Reveal first place differently, with `tear` or `lightning`.
+- Do not use the same template twice in a row. Mix `popup`, `drop` and `cloud`.
+- End with something to comment on: `split` or `ending`.
+- Keep text short: about 6 characters for a name, 12 for a title.
 
 ```json
-{"label": "순위 쇼츠 뼈대", "ops": [
-  {"op": "project", "set": {"title": "숨은 강캐 TOP 3", "style": "paper"}},
-  {"op": "add_scene", "template": "lineup", "params": {"brawlers": ["colt", "emz", "leon"], "answer": 3, "title": "1위는 누구?"}},
-  {"op": "add_scene", "template": "popup", "params": {"brawler": "shelly", "rank": 3, "title": "3위 공개"}},
+{"label": "TOP 3", "ops": [
+  {"op": "project", "set": {"title": "TOP 3", "style": "paper"}},
+  {"op": "add_scene", "template": "lineup", "params": {"brawlers": ["colt", "emz", "leon"], "answer": 3, "title": "Who is No.1?"}},
+  {"op": "add_scene", "template": "popup", "params": {"brawler": "shelly", "rank": 3, "title": "No.3"}},
   {"op": "add_scene", "template": "drop", "params": {"brawler": "colt", "rank": 2}},
-  {"op": "add_scene", "template": "tear", "params": {"brawler": "leon", "rank": 1, "clue": "1위"}},
-  {"op": "add_scene", "template": "split", "params": {"left": "leon", "right": "shelly", "title": "댓글로 골라 줘"}}
+  {"op": "add_scene", "template": "tear", "params": {"brawler": "leon", "rank": 1, "clue": "1"}},
+  {"op": "add_scene", "template": "split", "params": {"left": "leon", "right": "shelly", "title": "Pick one"}}
 ]}
 ```
 
-## 스타일
+## Style
 
-- `paper`(종이 극장)와 `poster`(포스터)를 쓴다. `map`(게임 맵)은 다른 채널 영상과 비슷해 보이므로 사용자가 원할 때만 쓴다.
-- 한 영상은 한 스타일로 간다. 색 조합은 캐릭터에 맞춰 자동으로 바뀌므로 대부분 그대로 둔다.
+- Use `paper` (cut-paper theatre, stop motion) or `poster` (one flat colour, huge type). `map` looks like many other channels, so use it only on request.
+- One style per video. Colours follow each character automatically; leave them alone unless asked.
 
-## 확인할 것
+## Check in the snapshot
 
-- 이름, 숫자, 얼굴이 서로 가리지 않는가. 화면 밖으로 잘리지 않는가.
-- 자막은 세로 0.8보다 위에 있는가(쇼츠 버튼에 가려진다).
-- `missing`에 이름이 있으면 그 소스를 아직 받지 못한 것이다. 잠시 뒤 다시 찍는다.
-- 순위나 승률 같은 사실은 사용자가 준 것만 쓴다. 없으면 묻거나 의견임을 드러낸다.
+- Names, numbers and faces do not cover each other, and nothing important is cut off.
+- Captions sit above 0.8 of the height, clear of the Shorts buttons.
+- `missing` lists sources still loading. Take the snapshot again after a moment.
+- Rankings, win rates and other facts come from the user. If they gave none, ask or present it as an opinion.
 
-## 지킬 것
+## Rules
 
-- 공식 음성이 없는 캐릭터의 목소리를 만들거나 흉내 내지 않는다. 무음으로 두고 알려 준다.
-- 공식 그림을 다른 도구로 변형하거나 생성하지 않는다.
-- 저장한 뒤 설명란에 비공식 고지문을 넣어야 한다고 알려 준다(사이트의 내보내기 창에 복사 버튼이 있다).
-- 사용자가 고른 파일만 `stagekit_add_file`로 넣는다.
+- Never create or imitate a character's voice. Brawlers without official lines stay silent; say so.
+- Never redraw or generate official artwork.
+- After an export, remind the user to put the unofficial-content notice in the video description. The site's export window has a copy button.
+- Use `stagekit_add_file` only for files the user chose.
