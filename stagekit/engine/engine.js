@@ -8,6 +8,8 @@ import { PROPS } from './props.js';
 import { buildActor, quality } from './actors.js';
 import { buildText, drawCaptions } from './text.js';
 import { buildFx, screenFx } from './fx.js';
+import { dress, floorTex } from './dress.js';
+import { worldOf } from './worlds.js';
 
 export const SHOTS = { hero: [[0, 1.4, 7.4], [0, 1.68, 0], 40], medium: [[0, 1.6, 5.4], [0, 1.6, 0], 40], close: [[0, 1.85, 3.7], [0, 1.8, 0], 40], face: [[0, 1.95, 2.6], [0, 1.9, 0], 40], wide: [[0, 2.9, 10.4], [0, 1.5, 0], 42], top: [[-1.6, 7.6, 8.2], [0, 0, -0.6], 40], low: [[0.6, 0.45, 6.1], [0, 1.9, 0], 42], prop: [[1.5, 2.05, 5.0], [0.15, 0.95, -0.4], 38], duo: [[0, 1.5, 8.6], [0, 1.75, 0], 40], left: [[-3.6, 1.7, 6.2], [0, 1.45, 0], 40], right: [[3.6, 1.7, 6.2], [0, 1.45, 0], 40], ground: [[0, 2.7, 5.6], [0, 0.2, -1], 40] };
 export const LOOK = { exposure: 1, contrast: 1, saturation: 1.1, temp: 0, vignette: 0.42, bloom: 0.42, grain: 0, chroma: 0, pixel: 0, halftone: 0, scan: 0, poster: 0, shake: 1, motion: 0.5 };
@@ -60,7 +62,8 @@ export function createEngine(canvas) {
 
   async function build(sc, idx) {
     sc = { ...sc }; if (sc.bg?.mode === 'image' && sc.bg.url) sc.bgTex = await loadTexture(sc.bg.url).catch(() => null);
-    const kit = makeKit(), seed = (story.seed + idx * 7919) >>> 0, scene = new THREE.Scene(), stage = (sc.bg?.mode === 'stage' && sc.look === 'paper' ? buildPaperStage : buildStage)(kit, sc, seed), hold = (t) => (sc.step ? Math.floor(t * sc.step + 1e-3) / sc.step : t); scene.add(stage.group); scene.fog = stage.fog;
+    if (sc.world && sc.look !== 'paper') sc.floorMap = floorTex(worldOf(sc.world, sc.worldFor), sc.palette?.ground);
+    const kit = makeKit(), seed = (story.seed + idx * 7919) >>> 0, scene = new THREE.Scene(), stage = (sc.bg?.mode === 'stage' && sc.look === 'paper' ? buildPaperStage : buildStage)(kit, sc, seed), hold = (t) => (sc.step ? Math.floor(t * sc.step + 1e-3) / sc.step : t); scene.add(stage.group); scene.fog = stage.fog; const decor = sc.world ? dress(kit, sc, stage, seed) : [];
     const cam = new THREE.PerspectiveCamera(40, W / H, 0.1, 80), actors = {}, props = [];
     for (const a of sc.actors) { a.seed = hash(a.id) % 100; a.boil = !!sc.step; const x = buildActor(kit, a, clips); actors[a.id] = x; scene.add(x.root); }
     for (const p of sc.props) {
@@ -76,7 +79,7 @@ export function createEngine(canvas) {
         // Wide frames keep the subject's height; the stage was composed for 9:16.
         cam.aspect = W / H; cam.fov = c.fov * zf; cam.position.set(c.pos[0] + s.shake[0], c.pos[1] + s.shake[1], c.pos[2]); cam.up.set(0, 1, 0); cam.lookAt(c.look[0] + s.shake[0] * 0.4, c.look[1] + s.shake[1] * 0.4, c.look[2]); cam.rotateZ(c.roll + s.shake[2]); cam.updateProjectionMatrix(); cam.updateMatrixWorld(true);
         // Paper look: everything on stage is held for whole poses, only the camera glides.
-        t = hold(t); ft = hold(ft); stage.update(t, cam); for (const a of Object.values(actors)) a.update(t, cam, ft);
+        t = hold(t); ft = hold(ft); stage.update(t, cam); for (const u of decor) u(t, cam); for (const a of Object.values(actors)) a.update(t, cam, ft);
         for (const { p, o, G, up } of props) { const x = xform(p, t); o.visible = x.vis; G.visible = true; if (!x.vis) continue; const k = p.scale ?? 1; o.position.set(...x.p); o.rotation.set((p.rx ?? 0) + x.rx, (p.ry ?? 0) + x.ry, (p.rz ?? 0) + x.rz); o.scale.set(k * x.sx, k * x.sy, k * x.sx); up?.(t, p, cam); }
         for (const q of texts) q.update(t, cam, actors); fx.update(t, cam); this.screen = { ...s, ...tr };
       },

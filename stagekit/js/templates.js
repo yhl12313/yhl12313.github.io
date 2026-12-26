@@ -1,5 +1,6 @@
 // Ready-made scenes. Each takes the author's params and returns a raw scene; anything in the raw format can be added on top.
 import { normSay } from './voices.js';
+import { worldOf } from '../engine/worlds.js';
 // Voice timing belongs to the template; the author may replace the line, the mood or switch it off with "say".
 const say = (p, t, mood, max) => (p.say === false ? { say: false } : p.say === undefined ? { say: [{ t, mood, max }], sayAuto: true, voiceSkin: p.voiceSkin } : { say: (Array.isArray(p.say) ? p.say : [p.say]).map((v) => ({ t, ...normSay(v) })), voiceSkin: p.voiceSkin });
 const rankMood = (p) => (p.rank === 1 ? 'lead' : 'start');
@@ -9,6 +10,7 @@ const nameText = (p, t) => (p.name === false ? [] : [{ style: 'name', text: p.na
 const rankText = (p, t, extra = {}) => (p.rank === undefined ? [] : [{ style: 'number', text: String(p.rank), enter: { t, type: 'zoom' }, ...extra }]);
 const REVEAL_CAM = (t) => [{ t: 0, shot: 'ground' }, { t, dur: 0.45, shot: 'hero', ease: 'out' }];
 
+export const arriveOf = (b) => { const [k, o] = worldOf('', b)?.enter || ['drop']; return [k, o || {}]; };
 export const TEMPLATES = {
   jackbox: { need: ['brawler'], doc: '깜짝 상자에서 튀어나옴. 광대, 장난, 반전 캐릭터', make: (p) => ({
     duration: 3.5, frame: { at: [0, 0, -1.1] }, rays: false, camera: [{ t: 0, shot: 'prop', dur: 0 }, { t: 0.82, dur: 0.3, shot: 'hero', ease: 'out' }],
@@ -37,6 +39,24 @@ export const TEMPLATES = {
     actors: [act(p, { at: [0, 0, 0], silhouette: 1.0, glow: p.glow || '#ffe24a', ...say(p, 1.2, rankMood(p)) })],
     events: [{ t: 0, type: 'dark', level: 0.75, dur: 0.01 }, { t: 0.42, type: 'lightning', at: [-1.6, 0, -2.5] }, { t: 1.0, type: 'lightning', at: [0, 0, -0.4] }, { t: 1.0, type: 'dark', level: 0, dur: 0.15 }, { t: 1.0, type: 'rays' }, { t: 1.0, type: 'sparks', at: [0, 0.4, 0.3] }, { t: 1.0, type: 'shockwave' }, { t: 1.0, type: 'embers', at: [0, 0.2, 0] }],
     texts: [...rankText(p, 1.55), ...nameText(p, 1.95)], out: 'zoomflash' }) },
+  blast: { need: ['brawler'], doc: '심지가 타들어 가다 폭발하고 그 속에서 튀어나옴. 폭탄, 화약, 불. prop으로 터질 물건을 고름', make: (p) => { const T = 1.15, prop = p.prop || 'dynamite', cols = p.colors; return {
+    duration: 3.8, rays: false, camera: [{ t: 0, pos: [0.5, 1.15, 4.6], look: [0, 0.8, -0.3], fov: 40 }, { t: 0.05, dur: 1.05, pos: [0.15, 1.05, 3.7], look: [0, 0.85, -0.3], fov: 40, ease: 'inOut' }, { t: T, dur: 0.34, shot: 'hero', ease: 'out' }],
+    props: [{ type: prop, at: [0, 0, -0.3], scale: 1.25, ...(prop === 'dynamite' ? { explode: T } : {}), ...(cols && prop !== 'dynamite' ? { color: cols[0] } : {}), enter: { t: 0, type: 'drop', height: 3, dur: 0.2 }, exit: { t: T, type: 'pop', dur: 0.03 }, actions: [{ t: 0.24, type: 'squash' }, { t: 0.7, type: 'tremble', dur: 0.45 }] }],
+    actors: [shift(act(p, { at: [0, 0, 0], enter: { t: T + 0.04, type: 'jump', from: [0, 0.3, -0.6], height: 1.5, dur: 0.5 }, actions: [{ t: T + 0.56, type: 'squash' }], ...say(p, T + 0.6, rankMood(p)) }), T)],
+    events: [{ t: 0.55, type: 'sparks', at: [0.3, 1.5, -0.2], density: 0.35, power: 0.5 }, { t: T, type: 'burst', at: [0, 1.5, -0.7], scale: 1.15, colors: cols && [cols[0], cols[1], '#fffbe0'] }, { t: T, type: 'explosion', at: [0, 0.8, -0.5] }, { t: T, type: 'flash', amount: 0.75 }, { t: T, type: 'shake', amount: 1.5 }, { t: T, type: 'shockwave' }, { t: T, type: 'debris', at: [0, 0.6, -0.2] }, { t: T + 0.02, type: 'gems', at: [0, 0.8, -0.2] }, { t: T + 0.1, type: 'rays' }, { t: T + 0.54, type: 'smoke', at: [0, 0.2, -0.5], count: 7 }],
+    texts: [...rankText(p, T + 0.85), ...nameText(p, T + 1.2)], out: 'zoomflash' }; } },
+  slash: { need: ['brawler'], doc: '어둠 속에서 칼날이 화면을 가르고 등장. 검객, 닌자, 빠른 캐릭터', make: (p) => ({
+    duration: 3.4, rays: false, camera: [{ t: 0, shot: 'low' }, { t: 0.78, dur: 0.3, shot: 'hero', ease: 'out' }],
+    actors: [act(p, { at: [0, 0, 0], silhouette: 0.78, glow: p.glow || p.color || '#ffffff', enter: { t: 0.1, type: 'fade', dur: 0.2 }, actions: [{ t: 0.8, type: 'jump', dur: 0.32 }], ...say(p, 1.1, rankMood(p)) })],
+    events: [{ t: 0, type: 'dark', level: 0.7, dur: 0.01 }, { t: 0.42, type: 'slash', angle: 0.62, color: p.color }, { t: 0.6, type: 'slash', angle: -0.55, color: p.color }, { t: 0.78, type: 'slash', angle: 0.06, scale: 1.5, color: p.color }, { t: 0.78, type: 'dark', level: 0, dur: 0.1 }, { t: 0.78, type: 'flash', amount: 0.6 }, { t: 0.78, type: 'shake', amount: 0.9 }, { t: 0.78, type: 'rays' }, { t: 0.8, type: 'debris', at: [0, 1.2, 0.1] }],
+    texts: [...rankText(p, 1.35), ...nameText(p, 1.75)], out: 'zoomflash' }) },
+  spot: { need: ['brawler'], doc: '암전된 무대에 조명이 켜지며 등장. 가수, 배우, 스타', make: (p) => ({
+    duration: 3.5, rays: false, camera: [{ t: 0, shot: 'medium' }, { t: 0.95, dur: 0.6, shot: 'hero', ease: 'out' }],
+    actors: [act(p, { at: [0, 0, 0], silhouette: 0.5, glow: p.glow || '#ffe8a0', enter: { t: 0.42, type: 'rise', dur: 0.36 }, actions: [{ t: 1.0, type: 'jump', dur: 0.36 }], ...say(p, 1.2, rankMood(p)) })],
+    events: [{ t: 0, type: 'dark', level: 0.82, dur: 0.01 }, { t: 0.42, type: 'spotlight', end: 1.15 }, { t: 1.0, type: 'dark', level: 0, dur: 0.18 }, { t: 1.0, type: 'rays' }, { t: 1.0, type: 'flash', amount: 0.45 }, { t: 1.0, type: 'debris', at: [0, 1.4, -0.4] }, { t: 1.02, type: 'gems', at: [0, 1.6, -0.4] }, { t: 1.36, type: 'shockwave' }],
+    texts: [...rankText(p, 1.5), ...nameText(p, 1.9)], out: 'zoomflash' }) },
+  // The entrance that suits the brawler: dynamite for Dynamike, a coffin-dark thunderbolt for Mortis, a jack-in-the-box for Chester.
+  arrive: { need: ['brawler'], doc: '캐릭터의 세계관에 맞는 등장을 자동으로 고름. 다이너마이크는 폭발, 모티스는 번개, 체스터는 깜짝 상자', make: (p, W) => { const [k, o] = arriveOf(p.brawler); return { ...TEMPLATES[k].make({ ...o, ...p }, W), as: k }; } },
   tease: { need: ['brawlers'], doc: '검은 실루엣이 차례로 떨어지고 물음표가 뜸. 퀴즈, 순위 예고, 도입부', make: (p, W) => {
     const B = p.brawlers, n = B.length, glow = ['#ff4a7a', '#4ad8ff', '#ffc53a', '#c05aff', '#4affa0', '#ff8a3a'];
     const back = n > 3 ? 2 : 0, spots = []; for (let i = 0; i < back; i++) spots.push([i ? -0.95 : 0.95, 0.95, -1.7, 1.55]); const front = n - back; const xs = front === 1 ? [0] : front === 2 ? [-0.75, 0.75] : front === 3 ? [0.86, -0.86, 0] : [-0.95, 0.95, -0.36, 0.36]; for (let i = 0; i < front; i++) spots.push([xs[i], 0, i === front - 1 && front % 2 ? 0.55 : -0.35, i === front - 1 && front % 2 ? 1.75 : 1.5]);

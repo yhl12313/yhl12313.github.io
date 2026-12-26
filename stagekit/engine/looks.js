@@ -33,7 +33,7 @@ export function textBase(look, style, T, onPlain) {
 export const captionBase = (look, T) => ({ font: LOOKS.paper.font, stroke: 0, color: T.dark ? '#17171b' : T.ink, hl: T.dark ? '#c93a12' : T.pop === '#ffe14d' || T.pop === '#ffd23f' ? '#d43a1c' : T.pop, plate: T.paper });
 export const actorBase = () => ({ outline: 0.042, outlineColor: '#fffdf6', soft: 0.4, stand: '#e9dfca' });
 
-const SOLO = ['drop', 'jackbox', 'freeze', 'cloud', 'lightning', 'stat'], SELF = ['popup', 'tear', 'lineup', 'split', 'ladder', 'blank'];
+const SOLO = ['blast', 'slash', 'spot', 'drop', 'jackbox', 'freeze', 'cloud', 'lightning', 'stat'], SELF = ['popup', 'tear', 'lineup', 'split', 'ladder', 'blank'];
 // Landscape: the figure takes one side, the lettering the other. Runs after the look has staged the scene.
 export function spread(sc, t, look) {
   const A = sc.actors[0]; if (!SOLO.includes(t) && t !== 'tear') return; const num = sc.texts.find((x) => x.style === 'number'), nm = sc.texts.find((x) => x.style === 'name'), st = sc.texts.find((x) => x.style === 'stat'), x0 = A.at[0], P = { paper: { x: 1.65, y: 0, h: 3.45, l: -2.25, num: [1.4, -0.62, 2.9, 2.8], nm: [3.5, 0.35, 0.95, 3.8] }, map: { x: 1.5, y: 0, h: 3.05, l: -2.3, num: [3.05, -1.5, 2.3, 3.4], nm: [1.05, 0.9, 1.05, 2.9] } }[look];
@@ -45,7 +45,7 @@ export function spread(sc, t, look) {
 }
 // Re-stage a scene made for the game map as paper theatre: fewer flashes, another layout, another order of appearance. Runs before the user's own changes.
 export function restage(sc, t) {
-  const solo = SOLO.includes(t), A = sc.actors[0], drop = ['flash', 'shockwave', 'smoke', 'rays', 'sparks', 'embers', 'splash']; sc.frame = undefined; sc.rays = false;
+  const solo = SOLO.includes(t), A = sc.actors[0], drop = t === 'blast' ? ['flash', 'rays'] : ['flash', 'shockwave', 'smoke', 'rays', 'sparks', 'embers', 'splash']; sc.frame = undefined; sc.rays = false;
   let n = 0; sc.events = sc.events.filter((e) => !drop.includes(e.type)).map((e) => (['debris', 'gems', 'confetti', 'bells', 'stars'].includes(e.type) ? { ...e, type: 'scraps', _was: n++ } : e.type === 'freeze' ? { t: e.t, type: 'snow', count: 60, _k: e._k, _base: e._base } : ['cloud', 'cloudring', 'cloudfloor'].includes(e.type) && !e.colors ? { ...e, colors: ['#fffdf6', '#ffffff', '#d9cfba'] } : e)).filter((e) => !(e._was > 0)); for (const e of sc.events) delete e._was;
   if (sc.out === 'zoomflash' || sc.out === 'whip') sc.out = 'sheet';
   sc.props = sc.props.filter((p) => p.type !== 'iceblock').map((p) => (solo && p.type === 'jackbox' ? { ...p, at: [p.at[0] + 0.42, 0, -0.5] } : p));
@@ -58,7 +58,7 @@ export function restage(sc, t) {
   // The figure and the number stand side by side.
   const num = sc.texts.find((x) => x.style === 'number'), nm = sc.texts.find((x) => x.style === 'name'), st = sc.texts.find((x) => x.style === 'stat'), at = A.enter?.t ?? 0.4; A.at = [num ? 0.42 : 0.1, 0, 0]; A.height = 2.55;
   for (const x of [num, nm]) if (x) { delete x.at; delete x.size; delete x.max; }
-  if (num) num.enter = { t: t === 'cloud' || t === 'lightning' ? at + 0.55 : 0.08, type: 'flip', dur: 0.4 }; if (nm) nm.enter = { t: at + 0.75, type: 'slap' };
+  if (num) num.enter = { t: ['cloud', 'lightning', 'blast', 'slash', 'spot'].includes(t) ? at + 0.55 : 0.08, type: 'flip', dur: 0.4 }; if (nm) nm.enter = { t: at + 0.75, type: 'slap' };
   if (t === 'freeze') { A.at = [0.55, 0, 0]; A.height = 2.15; }
   if (st) { A.height = 2.15; A.at = [0, 0, 0]; if (nm) { nm.strip = true; nm.at = [0.1, 0.5, 1]; } }
   const D = sc.duration; sc.camera = [{ t: 0, pos: [-1.15, 2.15, 7.15], look: [-0.05, 1.68, 0], fov: 40 }, { t: 0.01, dur: D * 0.92, pos: [0.42, 1.55, 7.15], look: [0, 1.68, 0], fov: 40, ease: 'out' }];

@@ -26,7 +26,7 @@ export function makeKit() {
       Object.assign(s.uniforms, U, { uC1: { value: new THREE.Color(o.checker?.[0] || '#000') }, uC2: { value: new THREE.Color(o.checker?.[1] || '#000') }, uPad: { value: new THREE.Color(o.pad || '#000') } });
       s.vertexShader = 'varying vec3 vBW;\n' + s.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\nvec4 bw=vec4(transformed,1.0);\n#ifdef USE_INSTANCING\nbw=instanceMatrix*bw;\n#endif\nvBW=(modelMatrix*bw).xyz;');
       s.fragmentShader = 'varying vec3 vBW;uniform vec4 uFz;uniform vec3 uIce,uC1,uC2,uPad;\nfloat bh(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}\nfloat bn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(bh(i),bh(i+vec2(1,0)),f.x),mix(bh(i+vec2(0,1)),bh(i+vec2(1,1)),f.x),f.y);}\n' +
-        s.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n' + (o.checker ? `
+        s.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n' + (o.checker && !o.map ? `
           vec2 ck=floor(vBW.xz/1.25); float cc=mod(ck.x+ck.y,2.); diffuseColor.rgb=mix(uC1,uC2,cc)*(0.94+0.12*bn(vBW.xz*3.));` : '') + `
           if(uFz.z>0.){ float bd=length(vBW.xz-uFz.xy)+(bn(vBW.xz*1.3)-.5)*1.6+(bn(vBW.xz*4.)-.5)*.4; float bk=smoothstep(uFz.z,uFz.z-.25,bd);
             vec3 ice=uIce;` + (o.checker ? `
@@ -35,7 +35,7 @@ export function makeKit() {
             ice=mix(ice,diffuseColor.rgb*1.1,.18);`) + `
             float rim=smoothstep(uFz.z-.7,uFz.z-.2,bd); diffuseColor.rgb=mix(diffuseColor.rgb,mix(ice,vec3(1.),rim*.8),bk); }`);
     };
-    m.customProgramCacheKey = () => 'bv' + (o.checker ? 1 : 0);
+    m.customProgramCacheKey = () => 'bv' + (o.checker ? 1 : 0) + (o.map ? 1 : 0);
     return m;
   }
   function mesh(geo, material, { outline = true, shadow = true } = {}) {
@@ -69,7 +69,7 @@ export function buildStage(kit, sc, seed) {
   const bg = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ uniforms: bgU, vertexShader: 'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,1.,1.);}', fragmentShader: bgFrag, depthTest: false, depthWrite: false, fog: false }));
   bg.frustumCulled = false; bg.renderOrder = -1000; g.add(bg);
 
-  const ground = new THREE.Mesh(new THREE.PlaneGeometry(80, 60), mat('#fff', { checker: T.ground, rough: 0.95 })); ground.rotation.x = -Math.PI / 2; ground.position.z = -12; ground.receiveShadow = true; ground.visible = ST.ground; g.add(ground);
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(80, 60), mat('#fff', { checker: T.ground, rough: 0.95, map: sc.floorMap || null })); ground.rotation.x = -Math.PI / 2; ground.position.z = -12; ground.receiveShadow = true; ground.visible = ST.ground; g.add(ground);
 
   if (plain && flat && !BG.key && !ST.ground) { const m = new THREE.Mesh(new THREE.PlaneGeometry(40, 30), new THREE.ShadowMaterial({ opacity: 0.16 })); m.rotation.x = -Math.PI / 2; m.receiveShadow = true; g.add(m); }
 
@@ -85,7 +85,7 @@ export function buildStage(kit, sc, seed) {
   const stump = (r, h) => { const s = cyl(r, r * 1.06, h, T.wood); s.position.y = h / 2; const top = cyl(r * 0.86, r * 0.86, 0.02, new THREE.Color(T.wood).lerp(new THREE.Color('#ffd9a8'), 0.45).getStyle(), { outline: false }); top.position.y = h / 2 + 0.005; s.add(top); return s; };
   const shroom = () => { const q = new THREE.Group(); const st = cyl(0.13, 0.17, 0.34, '#fff1e2'); st.position.y = 0.17; const cap = ball(0.36, T.cap); cap.scale.y = 0.72; cap.position.y = 0.44; q.add(st, cap); for (const [x, y, z] of [[0.12, 0.63, 0.2], [-0.16, 0.58, 0.22], [0.02, 0.5, 0.34]]) { const d = ball(0.055, '#fff', { outline: false }); d.position.set(x, y, z); q.add(d); } return q; };
   const cactus = () => { const q = new THREE.Group(); const b = cyl(0.2, 0.22, 1.2, T.cap); b.position.y = 0.6; const a = cyl(0.11, 0.11, 0.5, T.cap); a.position.set(0.32, 0.8, 0); const a2 = ball(0.2, T.cap); a2.position.y = 1.2; const l = cyl(0.1, 0.1, 0.3, T.cap); l.rotation.z = 1.57; l.position.set(0.22, 0.58, 0); q.add(b, a2, a, l); return q; };
-  if (sc.set !== 'open' && ST.set) {
+  if (sc.set !== 'open' && ST.set && !sc.world) {
     for (const [x, h, r] of [[-1.75, 0.95, 0.27], [-0.85, 0.5, 0.13], [0.55, 0.52, 0.13], [1.6, 0.9, 0.29], [-4.4, 0.8, 0.26]]) put(stump(r, h), x, -3.7);
     const dec = T.decor === 'cactus' ? cactus : shroom; put(dec(), 2.75, -2.6, 1.05); put(dec(), -3.0, 0.6, 1); put(dec(), -2.75, -3.2, 0.8);
     for (const [x, z] of [[3.1, -4.6], [4.15, -4.6], [5.2, -4.6], [-3.7, -4.9], [-4.75, -4.9], [-3.4, 3.6], [-4.45, 3.6], [4.4, 1.4], [4.4, 2.45]]) { const b = box(1, 0.72, 1, T.wall, { r: 0.13 }); b.position.y = 0.36; put(b, x, z); }

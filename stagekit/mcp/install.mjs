@@ -20,7 +20,8 @@ const skill = (base, text) => { const d = path.join(base, 'skills', 'stagekit');
 try {
   const hasClaude = fs.existsSync(CLAUDE) || claude(['--version']).status === 0, hasCodex = fs.existsSync(CODEX);
   if (remove) { if (hasClaude) { claude(['mcp', 'remove', 'stagekit', '-s', 'user']); skill(CLAUDE, null); } if (hasCodex) { codex(false); skill(CODEX, null); } fs.rmSync(DIR, { recursive: true, force: true }); say('STAGEKIT 연결을 모두 지웠습니다.'); process.exit(0); }
-  const [srv, me, raw] = await Promise.all(['server.mjs', 'install.mjs', 'skill.txt'].map(read)), sk = raw.replace(/\r/g, '').replace(/^SKILL\.md[^\n]*\n/, ''); // GitHub Pages eats front matter on the first line if (!srv.startsWith('#!') || !sk.startsWith('---')) throw new Error('받은 파일이 올바르지 않습니다');
+  const [srv, me, raw] = await Promise.all(['server.mjs', 'install.mjs', 'skill.txt'].map(read)), sk = raw.replace(/\r/g, '').replace(/^SKILL\.md[^\n]*\n/, ''); // GitHub Pages eats front matter on the first line
+  if (!srv.startsWith('#!') || !sk.startsWith('---')) throw new Error('받은 파일이 올바르지 않습니다');
   fs.mkdirSync(DIR, { recursive: true, mode: 0o700 }); fs.writeFileSync(SRV, srv); fs.writeFileSync(path.join(DIR, 'install.mjs'), me); say(`서버: ${SRV}`); let n = 0;
   if (hasClaude) { claude(['mcp', 'remove', 'stagekit', '-s', 'user']); const r = claude(['mcp', 'add', 'stagekit', '-s', 'user', '--', process.execPath, SRV]); skill(CLAUDE, sk); if (r.status === 0) { say('Claude Code: 연결 등록, 스킬 설치 완료'); n++; } else say(`Claude Code: 스킬만 설치했습니다. 직접 실행해 주세요:\n  claude mcp add stagekit -s user -- "${process.execPath}" "${SRV}"`); }
   if (hasCodex) { codex(true); skill(CODEX, sk); say('Codex: 연결 등록, 스킬 설치 완료 (이전 설정은 config.toml.before-stagekit)'); n++; }
