@@ -146,7 +146,7 @@ export function guide({ topic } = {}) {
     script: `대본을 영상으로 옮기는 법
 1. 대본에 나오는 브롤러를 찾고 search kind:'brawler'로 각자의 world, props, effects, entrance를 봅니다. 배경, 소품, 떠다니는 입자, 터지는 효과, 글자 색은 브롤러에 맞춰 자동으로 들어갑니다. 따로 넣지 마세요.
 2. 대본을 2~4초 장면으로 나눕니다. 문장마다 장면을 만들지 말고 볼거리가 바뀌는 곳에서 나눕니다.
-3. 줄마다 템플릿을 고릅니다. 소개나 등장은 arrive(그 브롤러다운 등장), 폭발 blast, 두 명의 대사는 talk, 싸움은 versus, 질문과 투표는 split이나 ending, 정답 맞히기는 lineup, tease, voicequiz, 반전 공개는 tear, 순위는 popup, drop, ladder.
+3. 줄마다 템플릿을 고릅니다. 소개나 등장은 arrive(그 브롤러다운 등장), 폭발 blast, 두 명의 대사는 talk, 싸움은 versus, 질문과 투표는 ending이나 versus(종이 스타일이면 split), 정답 맞히기는 lineup, tease, voicequiz, 반전 공개는 tear, 순위는 popup, drop, ladder.
 4. 대본의 말은 바꾸지 말고 captions로 넣습니다. 한 자막은 16자 안팎, 장면 안의 초(t, end)로 말의 순서에 맞춥니다. 인물의 대사는 talk의 lines나 bubble로 넣습니다.
 5. 대본에 적힌 행동은 장면에 직접 더합니다. 예: 다이너마이트를 던진다 → props {type:'dynamite', explode:1.2, enter:{t:0.4,type:'fly'}} + events explosion, burst, sticks를 t:1.2에. 웃는다 → actions jump, 놀란다 → actions shake + events zoom.
 6. 이야기의 장소가 정해져 있으면 장면 set의 world로 장소를 고정합니다. 예: 다이너마이크가 바다에 갔다 → world:'beach'.
@@ -157,7 +157,7 @@ project set {world}는 영상 전체, scene set {world}는 그 장면만. versus
     start: `새 방문은 빈 대지(blank 장면 하나)로 시작합니다. 순서: guide → search로 브롤러 key 확인 → edit으로 장면 추가 → snapshot으로 눈으로 확인 → 고치기 → export.
 캐릭터의 그림, 동작, 목소리는 사이트가 공식 팬 키트에서 직접 불러옵니다. 템플릿에 브롤러 이름만 넣으면 됩니다.
 한 화면은 9:16, 장면 2~4초가 알맞습니다. edit은 명령 여러 개를 한 번에 보내세요. 하나라도 틀리면 전부 취소됩니다.
-원작 느낌에서 벗어나려면 style은 paper를 쓰고 map은 요청받았을 때만 쓰세요. 배경, 소품, 효과, 색은 브롤러의 세계관에 맞춰 자동으로 정해집니다. 대본을 받았다면 script를, 장소를 바꾸려면 worlds를 읽으세요.`,
+style의 기본값은 map(3D 게임 맵)입니다. 그대로 두고, 종이 느낌을 요청받았을 때만 paper로 바꾸세요. map에서는 입체 공간이 보이는 arrive, drop, blast, versus, talk, ending을 먼저 쓰세요. split, popup, ladder는 종이 무대라 3D 공간이 가려집니다. 배경, 소품, 효과, 색은 브롤러의 세계관에 맞춰 자동으로 정해집니다. 대본을 받았다면 script를, 장소를 바꾸려면 worlds를 읽으세요.`,
     ops: `{op:'new_project', title}  빈 대지로. 지금 작업은 '내 작업'에 남음
 {op:'open_project', id}  state의 recent에 있는 작업 열기
 {op:'project', set:{title, style, world, tone, size:'1080x1920', step:false, font, 'look.saturation':1.1, 'audio.voice':true, 'audio.sfx':true, 'audio.music':{src,name,gain,start}}}

@@ -25,5 +25,5 @@ try {
   fs.mkdirSync(DIR, { recursive: true, mode: 0o700 }); fs.writeFileSync(SRV, srv); fs.writeFileSync(path.join(DIR, 'install.mjs'), me); say(`서버: ${SRV}`); let n = 0;
   if (hasClaude) { claude(['mcp', 'remove', 'stagekit', '-s', 'user']); const r = claude(['mcp', 'add', 'stagekit', '-s', 'user', '--', process.execPath, SRV]); skill(CLAUDE, sk); if (r.status === 0) { say('Claude Code: 연결 등록, 스킬 설치 완료'); n++; } else say(`Claude Code: 스킬만 설치했습니다. 직접 실행해 주세요:\n  claude mcp add stagekit -s user -- "${process.execPath}" "${SRV}"`); }
   if (hasCodex) { codex(true); skill(CODEX, sk); say('Codex: 연결 등록, 스킬 설치 완료 (이전 설정은 config.toml.before-stagekit)'); n++; }
-  say(n ? '\n이제 Claude Code나 Codex를 새로 열고 말해 보세요:\n  STAGEKIT 열어서 쉘리 3위, 콜트 2위, 레온 1위 순위 쇼츠를 종이 극장 스타일로 만들어 줘' : '\nClaude Code나 Codex를 찾지 못했습니다. 설치한 뒤 이 명령을 다시 실행해 주세요.');
+  say(n ? '\n이제 Claude Code나 Codex를 새로 열고 말해 보세요:\n  STAGEKIT 열어서 쉘리 3위, 콜트 2위, 레온 1위 순위 쇼츠를 만들어 줘' : '\nClaude Code나 Codex를 찾지 못했습니다. 설치한 뒤 이 명령을 다시 실행해 주세요.');
 } catch (e) { console.error(`설치하지 못했습니다: ${e.message}`); process.exitCode = 1; }

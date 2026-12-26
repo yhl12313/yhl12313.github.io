@@ -32,7 +32,7 @@ export const TEMPLATES = {
   drop: { need: ['brawler'], doc: '하늘에서 떨어져 착지. 강함, 임팩트. 모든 캐릭터에 무난', make: (p) => ({
     duration: 3.2, frame: p.frame === false ? undefined : { at: [0, 0, -1.4] }, rays: false, camera: REVEAL_CAM(0.35),
     actors: [act(p, { at: [0, 0, 0], enter: { t: 0.42, type: 'drop', dur: 0.26 }, ...say(p, 0.82, rankMood(p)) })],
-    events: [{ t: 0.68, type: 'rays', dur: 0.12 }, { t: 0.68, type: 'flash', amount: 0.6 }, { t: 0.68, type: 'shake', amount: 1.3 }, { t: 0.68, type: 'debris', at: [0, 0.2, 0.2] }, { t: 0.68, type: 'gems', at: [0, 0.6, 0] }, { t: 0.68, type: 'shockwave' }, { t: 0.68, type: 'smoke', at: [0, 0.2, 0.2] }],
+    events: [{ t: 0.68, type: 'rays', dur: 0.12 }, { t: 0.68, type: 'flash', amount: 0.6 }, { t: 0.68, type: 'shake', amount: 1.3 }, { t: 0.68, type: 'debris', at: [0, 0.2, 0.2] }, { t: 0.68, type: 'gems', at: [0, 0.6, 0] }, { t: 0.68, type: 'shockwave' }, { t: 0.68, type: 'smoke', at: [0, 0.2, -0.45], count: 8 }],
     texts: [...rankText(p, 1.3), ...nameText(p, 1.7)], out: 'zoomflash' }) },
   lightning: { need: ['brawler'], doc: '암전 뒤 번개와 함께 실루엣이 드러남. 전설, 최강, 공포', make: (p) => ({
     duration: 3.4, camera: [{ t: 0, shot: 'low' }, { t: 1.0, dur: 0.35, shot: 'hero', ease: 'out' }], theme: p.theme || 'dark', rays: false,

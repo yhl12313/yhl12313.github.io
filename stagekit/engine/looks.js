@@ -1,7 +1,7 @@
 // A "look" decides how the same project is staged: set, lettering, layout, rhythm and scene changes. 'map' is the original game-map stage.
 export const LOOKS = {
-  paper: { ko: '종이 극장', note: '오려 붙인 종이 무대. 끊어지는 스톱모션', step: 12, font: 'BlackHanSans', post: { vignette: 0.12, bloom: 0, saturation: 1.04, grain: 0.05, shake: 0.35 } },
   map: { ko: '게임 맵', note: '빛줄기와 입체 글자가 있는 3D 맵', step: 0, font: '', post: {} },
+  paper: { ko: '종이 극장', note: '오려 붙인 종이 무대. 끊어지는 스톱모션', step: 12, font: 'BlackHanSans', post: { vignette: 0.12, bloom: 0, saturation: 1.04, grain: 0.05, shake: 0.35 } },
 };
 export const LOOK_KEYS = Object.keys(LOOKS);
 // Colour worlds. base: backdrop, l: three layers from light to dark, ink: lettering, pop: accent, paper: sheet.

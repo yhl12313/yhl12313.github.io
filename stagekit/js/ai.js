@@ -41,7 +41,7 @@ const copy = async (t) => { try { await navigator.clipboard.writeText(t); toast(
 const cmd = (t) => h('div.cmd', {}, t, iconBtn('copy', '복사', () => copy(t), { size: 16 }));
 let os = /Win/i.test(navigator.platform) ? 'win' : 'nix';
 const install = () => (os === 'win' ? `curl.exe -fsSL ${HERE}install.mjs -o "$env:TEMP\\stagekit-install.mjs"; node "$env:TEMP\\stagekit-install.mjs"` : `curl -fsSL ${HERE}install.mjs -o /tmp/stagekit-install.mjs && node /tmp/stagekit-install.mjs`);
-const ASK = ['STAGEKIT 열어서 쉘리 3위, 콜트 2위, 레온 1위 순위 쇼츠를 종이 극장 스타일로 만들어 줘', '지금 대지에 엠즈를 찾는 용의자 퀴즈 장면을 추가하고 화면을 확인해 줘', '두 번째 장면 이름표를 키우고 MP4로 저장해 줘'];
+const ASK = ['STAGEKIT 열어서 쉘리 3위, 콜트 2위, 레온 1위 순위 쇼츠를 만들어 줘', '지금 대지에 엠즈를 찾는 용의자 퀴즈 장면을 추가하고 화면을 확인해 줘', '두 번째 장면 이름표를 키우고 MP4로 저장해 줘'];
 function open() {
   const body = h('div'), d = modal('AI로 편집하기', body); dlg = { draw: () => body.replaceChildren(...view().filter(Boolean)) }; d.addEventListener('close', () => { dlg = null; }); dlg.draw();
   function view() {

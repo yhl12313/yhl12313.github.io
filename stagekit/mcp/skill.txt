@@ -48,18 +48,18 @@ The user pastes a script and expects a video that fits it. Read `stagekit_guide`
 - Start from templates, not from `blank`. Use `blank` only for something no template covers.
 - 15 to 35 seconds in total, 2 to 4 seconds per scene. The first scene asks a question or teases within one second.
 - Rankings go from the lowest place up to first. Reveal first place differently, with `tear` or `lightning`.
-- Do not use the same template twice in a row. Mix `popup`, `drop` and `cloud`.
-- End with something to comment on: `split` or `ending`.
+- Do not use the same template twice in a row. Mix `arrive`, `drop` and `cloud`.
+- End with something to comment on: `ending` or `versus`.
 - Keep text short: about 6 characters for a name, 12 for a title.
 
 ```json
 {"label": "TOP 3", "ops": [
-  {"op": "project", "set": {"title": "TOP 3", "style": "paper"}},
+  {"op": "project", "set": {"title": "TOP 3", "style": "map"}},
   {"op": "add_scene", "template": "lineup", "params": {"brawlers": ["colt", "emz", "leon"], "answer": 3, "title": "Who is No.1?"}},
-  {"op": "add_scene", "template": "popup", "params": {"brawler": "shelly", "rank": 3, "title": "No.3"}},
+  {"op": "add_scene", "template": "arrive", "params": {"brawler": "shelly", "rank": 3}},
   {"op": "add_scene", "template": "drop", "params": {"brawler": "colt", "rank": 2}},
   {"op": "add_scene", "template": "tear", "params": {"brawler": "leon", "rank": 1, "clue": "1"}},
-  {"op": "add_scene", "template": "split", "params": {"left": "leon", "right": "shelly", "title": "Pick one"}}
+  {"op": "add_scene", "template": "ending", "params": {"brawlers": ["leon", "colt", "shelly"], "title": "Pick one"}}
 ]}
 ```
 
@@ -69,7 +69,8 @@ The user pastes a script and expects a video that fits it. Read `stagekit_guide`
 
 ## Style
 
-- Use `paper` (cut-paper theatre, stop motion). `map` looks like many other channels, so use it only on request.
+- The default is `map` (3D game map); keep it. Switch to `paper` (cut-paper theatre, stop motion) only on request.
+- In `map`, prefer `arrive`, `drop`, `blast`, `versus`, `talk` and `ending`, which show the 3D space. `split`, `popup` and `ladder` are paper sets that cover it.
 - One style per video. Backdrop, props, effects and colours follow each character automatically; leave them alone unless asked. `world: "off"` switches this off.
 
 ## Check in the snapshot
