@@ -9,8 +9,8 @@ export const original = (a) => a.generic_url.split('?')[0];
 export const sized = (url, q) => (/\.gif$/i.test(url) ? url : `${url}?${q}`);
 const slim = (a) => ({ id: a.id, title: a.title.trim(), url: original(a), w: a.width, h: a.height, ext: a.ext });
 
-export let BRAWLERS = {}, COLORS = {}; const json = async (f) => (await fetch(new URL('../data/' + f, import.meta.url))).json();
-export async function loadBrawlers() { [BRAWLERS, COLORS] = await Promise.all([json('brawlers.json'), json('colors.json').catch(() => ({}))]); return BRAWLERS; }
+export let BRAWLERS = {}, COLORS = {}; let STILLS = {}; const json = async (f) => (await fetch(new URL('../data/' + f, import.meta.url))).json();
+export async function loadBrawlers() { [BRAWLERS, COLORS, STILLS] = await Promise.all([json('brawlers.json'), json('colors.json').catch(() => ({})), json('stills.json').catch(() => ({}))]); return BRAWLERS; }
 export const nameOf = (k) => BRAWLERS[k]?.ko || k;
 // Lists are refreshed once a day; asset addresses on the CDN are permanent, view tokens are not and are always fetched fresh.
 const lists = new Map();
@@ -21,8 +21,12 @@ export const animations = () => list('Animations');
 export async function animationOf(key, kind) { const b = BRAWLERS[key], want = (b.anim || [key]).flatMap((k) => [norm(k + kind)]); return (await animations()).find((a) => want.includes(norm(a.title))) || null; }
 export const skinsOf = (key) => list('Skins', key, { brawler59: BRAWLERS[key].fankit }).then((l) => l.filter((a) => /png/i.test(a.ext)));
 export const pinsOf = (key) => list('Pins', key, { brawler59: BRAWLERS[key].fankit });
+// The default look, checked by eye: some Fan Kit files called "default" are other skins, pins or turrets. { s: standing, w: win, l: lose } = [title, file, standing height], or { at } = a moment of the win animation.
+const CDN = 'https://media.ffycdn.net/eu/supercell/';
+function poseOf(key, what) { const p = STILLS[key]?.[what === 'win' ? 'w' : what === 'lose' ? 'l' : 's'] || STILLS[key]?.s; return p && { title: p[0], url: CDN + p[1], ref: p[2] }; }
+// Brawlers newer than that list: go by the name.
 export async function stillOf(key) {
-  const l = await skinsOf(key), score = (a) => { const t = a.title.toLowerCase(); return /_default_happy/.test(t) ? 0 : /_default(_\d+)?$/.test(t) ? 1 : /_default/.test(t) && !/sad/.test(t) ? 2 : 9; }, s = l.filter((a) => score(a) < 9).sort((x, y) => score(x) - score(y) || y.h - x.h)[0]; if (s) return s;
+  const own = [norm(key), norm(BRAWLERS[key].fankit)], l = (await skinsOf(key)).filter((a) => own.some((o) => norm(a.title).startsWith(o))), score = (a) => { const t = a.title.toLowerCase(); return /_default(_\d+)?$/.test(t) ? 0 : /_default_happy/.test(t) ? 1 : /_default/.test(t) && !/sad|pin/.test(t) ? 2 : 9; }, s = l.filter((a) => score(a) < 9).sort((x, y) => score(x) - score(y) || y.h - x.h)[0]; if (s) return s;
   const p = await list('Brawler Portraits', key, { brawler59: BRAWLERS[key].fankit }); return p[0] || l[0] || null;
 }
 let faces; // brawler key -> small portrait address
@@ -30,28 +34,37 @@ export const portraits = () => (faces ??= list('Brawler Portraits').then((l) => 
 
 // ---- worker ----------------------------------------------------------------
 let W, seq = 0; const wait = new Map();
-function job(type, args, onProgress) { if (!W) { W = new Worker(new URL('./clip-worker.js', import.meta.url)); W.onmessage = ({ data: d }) => { const w = wait.get(d.id); if (!w) return; if (d.progress) return w.p?.(d.progress); wait.delete(d.id); d.error ? w.j(new Error(d.error)) : w.r(d.ok); }; } return new Promise((r, j) => { const id = ++seq; wait.set(id, { r, j, p: onProgress }); W.postMessage({ id, type, args }); }); }
+function job(type, args, onProgress, started) { if (!W) { W = new Worker(new URL('./clip-worker.js', import.meta.url)); W.onmessage = ({ data: d }) => { const w = wait.get(d.id); if (!w) return; if (d.progress) return w.p?.(d.progress); wait.delete(d.id); d.error ? w.j(Object.assign(new Error(d.error), { stopped: d.stopped })) : w.r(d.ok); }; } return new Promise((r, j) => { const id = ++seq; started?.(() => W.postMessage({ type: 'cancel', args: id })); wait.set(id, { r, j, p: onProgress }); W.postMessage({ id, type, args }); }); }
 
 // ---- clips: "<brawler>/win", "/lose", "/still", "/skin:TITLE", "/pin:TITLE", "file:ID" ---------------------
 export const clips = {}; const loading = new Map(), VER = 4; let uid = 0; const put = (id, c) => (clips[id] = { ...c, uid: ++uid });
 export const clipState = (id) => (loading.has(id) ? 'loading' : clips[id] ? 'ready' : 'none');
+// Pictures and trims made before this version are made again; animation frames already on the device stay.
+const MADE = 6, RETRIM = ['melodie/win'], fresh = (id, c) => c && ((c.anim && !RETRIM.includes(id)) || c.v >= MADE);
+const momentOf = (c, at, title) => ({ ...c, frames: 1, fps: 1, duration: 1, kind: 'still', anim: false, blobs: [c.blobs[Math.min(c.frames - 1, Math.floor(c.frames * at))]], title, of: true });
 export function loadClip(id, onProgress) {
   if (clips[id]) return Promise.resolve(clips[id]); if (loading.has(id)) return loading.get(id);
   const p = (async () => {
-    const hit = (await db.get('clips', `hd:${VER}:${id}`)) || (await db.get('clips', `sd:${VER}:${id}`)); if (hit) return put(id, hit); let c;
+    const sd = await db.get('clips', `sd:${VER}:${id}`), big = await db.get('clips', `hd:${VER}:${id}`); if (fresh(id, big)) { if (big.v >= MADE || !sd) return put(id, big); const m = await job('align', { sd, hd: big }).catch(() => ({})), r = m.body?.refHeight; if (r && Math.abs(r / big.refHeight - 1) < 0.12) { Object.assign(big, m.body, { v: MADE }); db.set('clips', `hd:${VER}:${id}`, big); return put(id, big); } await db.del('clips', `hd:${VER}:${id}`); /* measured wrongly before: fetch it again */ } if (fresh(id, sd)) return put(id, sd); let c;
     if (id.startsWith('file:')) { const f = await db.get('files', id.slice(5)); if (!f) throw new Error('이 브라우저에 등록되지 않은 이미지입니다'); c = await job(/gif/.test(f.blob.type) ? 'gif' : 'image', { blob: f.blob }, onProgress); }
     else {
       const [key, what] = [id.slice(0, id.indexOf('/')), id.slice(id.indexOf('/') + 1)]; if (!BRAWLERS[key]) throw new Error(`알 수 없는 브롤러: ${key}`); let a = null;
       if (what === 'win' || what === 'lose') { a = await animationOf(key, what); if (a) c = { ...(await job('gif', { url: a.url }, onProgress)), title: a.title, anim: true }; }
-      if (!c) { if (what.startsWith('skin:')) a = (await skinsOf(key)).find((x) => x.title === what.slice(5)); else if (what.startsWith('pin:')) a = (await pinsOf(key)).find((x) => x.title === what.slice(4)); else a = await stillOf(key); if (!a) throw new Error(`${nameOf(key)}의 이미지를 팬 키트에서 찾지 못했습니다`); c = { ...(await job('image', { url: a.h > 1500 ? sized(a.url, 'height=1500&format=png') : a.url }, onProgress)), title: a.title, fallback: what === 'win' || what === 'lose' }; }
+      const named = /^(skin|pin):/.test(what), at = STILLS[key]?.at; if (!c && !named && at !== undefined && (await animationOf(key, 'win'))) return put(id, { ...momentOf(await loadClip(`${key}/win`, onProgress), at, `${key}_win`), fallback: what !== 'still' });
+      if (!c && !named) { const p = poseOf(key, what); if (p) c = await job('image', { url: p.url, ref: p.ref }, onProgress).then((x) => ({ ...x, title: p.title, fallback: what !== 'still' })).catch(() => null); }
+      if (!c) { if (what.startsWith('skin:')) a = (await skinsOf(key)).find((x) => x.title === what.slice(5)); else if (what.startsWith('pin:')) a = (await pinsOf(key)).find((x) => x.title === what.slice(4)); else a = await stillOf(key); if (!a) throw new Error(`${nameOf(key)}의 이미지를 팬 키트에서 찾지 못했습니다`); c = { ...(await job('image', { url: a.url }, onProgress)), title: a.title, fallback: what === 'win' || what === 'lose' }; }
     }
-    db.set('clips', `sd:${VER}:${id}`, c); return put(id, c);
+    c.v = MADE; db.set('clips', `sd:${VER}:${id}`, c); return put(id, c);
   })().finally(() => loading.delete(id)); loading.set(id, p); return p;
 }
 // The original PNG sequence (17-75 MB). Replaces the GIF frames in place once processed.
-const hd = new Map();
-export function loadHD(id, onProgress) {
-  if (clips[id]?.hd || (clips[id] && !clips[id].anim)) return Promise.resolve(false); if (hd.has(id)) { if (onProgress) hd.get(id).subs.push(onProgress); return hd.get(id).p; } const subs = onProgress ? [onProgress] : [];
-  const p = (async () => { const [key, kind] = id.split('/'), a = await animationOf(key, kind); if (!a) return false; const fresh = (await search(DOC.art, { 'asset-type18': 'Animations', q: a.title }, 1, 50)).list.find((x) => x.id === a.id); if (!fresh) return false; const d = (await (await get(`${B}/api/viewer/data/${fresh.token}?document_id=${DOC.art}`)).json()).asset, z = (d.attachments || []).find((x) => /zip/i.test(x.ext)); if (!z) return false; const c = { ...(await job('zip', { url: z.link, size: z.filesize * 1000 }, (q) => subs.forEach((f) => f(q)))), title: a.title, anim: true }, sd = clips[id] || (await db.get('clips', `sd:${VER}:${id}`)); if (sd) { const m = await job('align', { sd, hd: c }); if (m.offset >= 0) { c.blobs = c.blobs.slice(m.offset, m.offset + sd.frames); c.frames = c.blobs.length; } c.duration = sd.duration; c.fps = c.frames / sd.duration; } /* same poses at the same time as the preview */ await db.set('clips', `hd:${VER}:${id}`, c); put(id, c); return true; })().finally(() => hd.delete(id)); hd.set(id, { p, subs }); return p;
+const hd = new Map(), noHD = new Set(), huge = new Map(), LIMIT = 200e6, baseOf = (id) => (clips[id]?.of ? `${id.split('/')[0]}/win` : id);
+export const needsHD = (id) => !!clips[id] && !clips[id].hd && (clips[id].anim || !!clips[id].of) && !noHD.has(baseOf(id)) && !huge.has(baseOf(id));
+export const hugeHD = (id) => (clips[id] && !clips[id].hd && huge.get(baseOf(id))) || 0; // too large to fetch without asking
+export const stopHD = (id) => hd.get(baseOf(id))?.stop?.();
+export function loadHD(id, onProgress, any) {
+  if (clips[id]?.of) return (async () => { const b = baseOf(id); await loadClip(b); await loadHD(b, onProgress, any); if (!clips[b].hd) return false; const { fallback, title } = clips[id]; put(id, { ...momentOf(clips[b], STILLS[id.split('/')[0]].at, title), fallback }); return true; })();
+  if (clips[id]?.hd || (clips[id] && !clips[id].anim)) return Promise.resolve(false); if (hd.has(id)) { if (onProgress) hd.get(id).subs.push(onProgress); return hd.get(id).p; } const subs = onProgress ? [onProgress] : [], me = { subs, stop: null };
+  me.p = (async () => { const [key, kind] = id.split('/'), a = await animationOf(key, kind); if (!a) { noHD.add(id); return false; } const asset = (await search(DOC.art, { 'asset-type18': 'Animations', q: a.title }, 1, 50)).list.find((x) => x.id === a.id); if (!asset) { noHD.add(id); return false; } const d = (await (await get(`${B}/api/viewer/data/${asset.token}?document_id=${DOC.art}`)).json()).asset, z = (d.attachments || []).find((x) => /zip/i.test(x.ext)); if (!z) { noHD.add(id); return false; } if (z.filesize * 1000 > LIMIT && !any) { huge.set(id, z.filesize * 1000); return false; } const sd = clips[id] || (await db.get('clips', `sd:${VER}:${id}`)), c = { ...(await job('zip', { url: z.link, size: z.filesize * 1000, sd }, (q) => subs.forEach((f) => f(q)), (stop) => { me.stop = stop; })), title: a.title, anim: true, v: MADE }; if (c.differs) { noHD.add(id); return false; } if (sd) { const m = await job('align', { sd, hd: c, sized: true }); if (m.offset >= 0) { c.blobs = c.blobs.slice(m.offset, m.offset + sd.frames); c.frames = c.blobs.length; } c.duration = sd.duration; c.fps = c.frames / sd.duration; } /* same poses at the same time as the preview */ await db.set('clips', `hd:${VER}:${id}`, c); put(id, c); return true; })().finally(() => hd.delete(id)); hd.set(id, me); return me.p;
 }
 export async function officialFont(re, onProgress) { const page = await (await get(`${B}/api/document/page/-/2002`)).json(), found = []; (function walk(o) { if (o && typeof o === 'object') { if (o.token && o.ext === 'zip') found.push(o); Object.values(o).forEach(walk); } })(page); const a = found.find((x) => re.test(x.title || x.filename || '')); if (!a) throw new Error('팬 키트에서 글꼴을 찾지 못했습니다'); return job('font', { url: `${B}/api/attachment/download/${a.token}` }, onProgress); }

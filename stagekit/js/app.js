@@ -67,13 +67,23 @@ export const localTime = () => +(Math.max(0, Math.min(cscene().duration - 0.05, 
 
 // ---- sources -------------------------------------------------------------------
 const failed = new Set(); let clipT;
-function wantClips() { const L = app.story.clips.filter((c) => !fk.clips[c] && fk.clipState(c) === 'none' && !failed.has(c)), cur = cscene()?.actors.flatMap((a) => a.play.map((p) => p.clip)) || []; L.sort((a, b) => cur.includes(b) - cur.includes(a)); for (const id of L.slice(0, 3)) { app.progress.set(id, { stage: 'download', done: 0 }); status(); fk.loadClip(id, (p) => { app.progress.set(id, p); status(); }).then(() => { dirty = true; }).catch((e) => { failed.add(id); toast(e.message, 'bad'); }).finally(() => { app.progress.delete(id); status(); clearTimeout(clipT); clipT = setTimeout(() => { wantClips(); if (app.sel?.sect === 'actors') renderInspector(); }, 30); }); } }
-export const retryClips = () => { failed.clear(); wantClips(); };
+function wantClips() { const L = app.story.clips.filter((c) => !fk.clips[c] && fk.clipState(c) === 'none' && !failed.has(c)), cur = cscene()?.actors.flatMap((a) => a.play.map((p) => p.clip)) || []; L.sort((a, b) => cur.includes(b) - cur.includes(a)); for (const id of L.slice(0, 3)) { app.progress.set(id, { stage: 'download', done: 0 }); status(); fk.loadClip(id, (p) => { app.progress.set(id, p); status(); }).then(() => { dirty = true; }).catch((e) => { failed.add(id); toast(e.message, 'bad'); }).finally(() => { app.progress.delete(id); status(); clearTimeout(clipT); clipT = setTimeout(() => { wantClips(); if (app.sel?.sect === 'actors') renderInspector(); }, 30); }); } wantHD(); }
+// Originals (17-75 MB each) follow on their own, one at a time, the scene on screen first. A character that left the video stops downloading.
+let hdNow = null, hdT; const hdBad = new Set(), saver = () => !!navigator.connection?.saveData;
+export const hdState = (id) => (hdNow === id ? 'now' : saver() || hdBad.has(id) ? 'off' : 'wait');
+function wantHD() { clearTimeout(hdT); if (saver()) return; hdT = setTimeout(() => {
+  const L = app.story.clips; if (hdNow) { if (!L.includes(hdNow)) fk.stopHD(hdNow); return; } if (app.busy || app.progress.size) return wantHD();
+  const cur = cscene()?.actors.flatMap((a) => a.play.map((p) => p.clip)) || [], id = L.filter((c) => fk.needsHD(c) && !hdBad.has(c)).sort((a, b) => cur.includes(b) - cur.includes(a))[0]; if (!id) return;
+  const panel = () => { if (app.sel?.sect === 'actors') renderInspector(); }; hdNow = id; app.hd = { id, p: { stage: 'download', done: 0 } }; status(); panel();
+  fk.loadHD(id, (p) => { app.hd = { id, p }; status(); }).catch((e) => { if (e.stopped) return; hdBad.add(id); toast(`${clipName(id)} 원본을 받지 못해 가벼운 화질로 보입니다`, 'bad'); }).finally(() => { hdNow = app.hd = null; dirty = true; status(); panel(); wantHD(); });
+}, 700); }
+export const retryClips = () => { failed.clear(); hdBad.clear(); wantClips(); };
 const askedV = new Set(); function wantVoices() { for (const c of app.story.voices) if (!askedV.has(c.url)) { askedV.add(c.url); au.loadVoice(c.url).then(() => change(() => {})).catch(() => {}); } }
 const askedF = new Set(); function wantFonts() { const used = new Set([app.P.font, ...app.story.scenes.flatMap((s) => [...s.texts, ...s.captions].map((t) => t.font)), ...app.story.scenes.map((s) => LOOKS[s.look].font)]); for (const id of used) if (OFFICIAL.some((o) => o.id === id) && !fonts.find((f) => f.id === id)?.ready && !askedF.has(id)) { askedF.add(id); ensureFont(id).then(() => fontsChanged()).catch((e) => { askedF.delete(id); toast(e.message, 'bad'); }); } }
 export const missingFonts = () => [...new Set([app.P.font, ...app.story.scenes.flatMap((s) => [...s.texts, ...s.captions].map((t) => t.font))].filter((id) => id && !fonts.some((f) => f.id === id)))].map((x) => x.replace(/^U-/, ''));
 export function fontsChanged() { engine.fontsChanged(); ref = true; refresh(); }
-function status() { const e = $('#status'), L = [...app.progress.entries()]; if (!L.length) { e.hidden = true; return; } e.hidden = false; const [id, p] = L[0], [k, w] = id.split('/'), nm = id.startsWith('file:') ? '내 이미지' : `${fk.nameOf(k)} ${w === 'win' ? '승리' : w === 'lose' ? '패배' : ''}`; e.textContent = `${nm} ${p.stage === 'frames' ? `프레임 정리 ${Math.round((p.done / p.total) * 100)}%` : `받는 중 ${(p.done / 1e6).toFixed(1)}MB`}${L.length > 1 ? ` 외 ${L.length - 1}개` : ''}`; }
+const clipName = (id) => { const [k, w] = id.split('/'); return id.startsWith('file:') ? '내 이미지' : `${fk.nameOf(k)}${w === 'win' ? ' 승리' : w === 'lose' ? ' 패배' : ''}`; };
+function status() { const e = $('#status'), L = [...app.progress.entries()], big = !L.length && app.hd; if (big) L.push([app.hd.id, app.hd.p]); if (!L.length) { e.hidden = true; return; } e.hidden = false; const [id, p] = L[0]; e.textContent = `${clipName(id)} ${big ? '고화질 원본 ' : ''}${p.stage === 'frames' ? `프레임 정리 ${Math.round((p.done / p.total) * 100)}%` : `받는 중 ${(p.done / 1e6).toFixed(big ? 0 : 1)}${big && p.total ? `/${(p.total / 1e6).toFixed(0)}` : ''}MB`}${L.length > 1 ? ` 외 ${L.length - 1}개` : ''}`; }
 
 // ---- playback --------------------------------------------------------------------
 let mixing = null; export async function getSound() { const key = soundKey; if (sound?.key === key) return sound; if (mixing?.key === key) return mixing.p; const p = au.mix(app.story, app.P.audio).then((m) => { const s = { ...m, key, buffer: au.toBuffer(m) }; if (key === soundKey) sound = s; if (m.fail.length) toast(m.fail[0], 'bad'); return s; }).finally(() => { if (mixing?.key === key) mixing = null; }); mixing = { key, p }; return p; }
@@ -87,11 +97,11 @@ function follow() { if (!app.story) return; const [i] = engine.where(app.T); if 
 function playButton() { const b = $('#play'); b.replaceChildren(icon(app.playing ? 'pause' : 'play', 20)); b.setAttribute('aria-label', app.playing ? '일시정지' : '재생'); }
 
 // ---- draw loop ---------------------------------------------------------------------
-let scale = 1, slow = 0, last = 0;
-export function resize() { if (app.busy || !app.P) return; const box = $('#view'), [w, ht] = app.P.size, W = box.clientWidth - 24, H = box.clientHeight - 24; if (W < 40 || H < 40) return; const k = Math.min(W / w, H / ht), c = $('#frame'); c.style.width = `${Math.round(w * k)}px`; c.style.height = `${Math.round(ht * k)}px`; const dpr = Math.min(2, devicePixelRatio || 1), q = Math.min(1, k * dpr, 900 / Math.min(w, ht)) * scale, a = Math.max(2, Math.round((w * q) / 2) * 2), b = Math.max(2, Math.round((ht * q) / 2) * 2); engine.resize(a, b); engine.setQuality(Math.round(Math.max(420, b * 0.62))); dirty = true; }
+let scale = 1, slow = 0, last = 0, moving = false;
+export function resize() { if (app.busy || !app.P) return; const box = $('#view'), [w, ht] = app.P.size, W = box.clientWidth - 24, H = box.clientHeight - 24; if (W < 40 || H < 40) return; const k = Math.min(W / w, H / ht), c = $('#frame'); c.style.width = `${Math.round(w * k)}px`; c.style.height = `${Math.round(ht * k)}px`; const q = Math.min(1, k * 2) * (app.playing ? scale : 1), a = Math.max(2, Math.round((w * q) / 2) * 2), b = Math.max(2, Math.round((ht * q) / 2) * 2); engine.resize(a, b); engine.setQuality(app.playing ? Math.max(640, b) : 0); dirty = true; } // drawn at twice the size it is shown; a still picture uses every pixel of the original
 async function loop() {
   for (;;) {
-    await new Promise((r) => (document.hidden ? setTimeout(r, 300) : requestAnimationFrame(r))); if (app.busy || !app.story) continue;
+    await new Promise((r) => (document.hidden ? setTimeout(r, 300) : requestAnimationFrame(r))); if (app.busy || !app.story) continue; if (moving !== app.playing) { moving = app.playing; slow = 0; resize(); }
     if (app.playing) { let t = clock(); const s = cscene(), end = app.loopScene ? s.start + s.duration : app.story.duration; if (t >= end - 0.004) { t = app.loopScene ? s.start : 0; app.T = t; startT = t; if (sound) startAt = au.playFrom(sound.buffer, t); } app.T = t; follow(); dirty = true; tickTimeline(); }
     if (!dirty) continue; dirty = false; const a = performance.now(); try { await engine.draw(app.T); } catch (e) { console.error(e); if (performance.now() - last > 5000) { last = performance.now(); toast(`화면을 그리지 못했습니다: ${e.message}`, 'bad'); } } if (!app.playing) tickTimeline(); overlay();
     if (app.playing) { const d = performance.now() - a; slow = d > 30 ? slow + 1 : Math.max(0, slow - 0.5); if (slow > 14 && scale > 0.5) { scale *= 0.8; slow = 0; resize(); } }
@@ -179,5 +189,5 @@ async function boot() {
   initKeys(takeFiles);
   addEventListener('dragover', (e) => e.preventDefault()); addEventListener('drop', (e) => { e.preventDefault(); const L = [...e.dataTransfer.files]; if (L.length && !app.busy) takeFiles(L); }); addEventListener('beforeunload', (e) => { if (app.busy) e.preventDefault(); });
 }
-window.STAGEKIT = { app, getEngine, seek, play, stop, change, refresh, getSound, select, load, clip: (c) => !!fk.clips[c], ready: () => !!app.story && !app.progress.size && fonts.some((f) => f.ready) && app.story.scenes.every((s) => !LOOKS[s.look].font || fonts.find((f) => f.id === LOOKS[s.look].font)?.ready) };
+window.STAGEKIT = { app, getEngine, seek, play, stop, change, refresh, getSound, select, load, clip: (c) => !!fk.clips[c], original: () => app.story.clips.every((c) => fk.clips[c] && !fk.needsHD(c)), ready: () => !!app.story && !app.progress.size && fonts.some((f) => f.ready) && app.story.scenes.every((s) => !LOOKS[s.look].font || fonts.find((f) => f.id === LOOKS[s.look].font)?.ready) };
 boot().catch((e) => { console.error(e); const b = $('#boot'); if (b) b.textContent = `시작하지 못했습니다: ${e.message}`; });
