@@ -62,7 +62,7 @@ void main(){ vec2 d=vUv-c; d.x*=asp; float r=length(d); float a=atan(d.y,d.x)+ro
 
 export function buildStage(kit, sc, seed) {
   const ST = { rayN: 11, spin: 1, glow: 1, light: 1, set: true, ground: true, grass: 1, fog: 1, ...(sc.st || {}) };
-  const T = { ...THEMES[sc.theme || 'purple'], ...(sc.palette || {}) }, R = rng(seed), g = new THREE.Group(), { mat, box, cyl, ball } = kit;
+  const plain = (sc.look && sc.look !== 'map') || sc._t === 'blank', T = { ...THEMES[sc.theme || 'purple'], ...(plain ? { sun: '#ffffff', amb: '#d6d2cd', sky: sc.bg?.c1 || '#ffffff' } : {}), ...(sc.palette || {}) }, R = rng(seed), g = new THREE.Group(), { mat, box, cyl, ball } = kit;
   const col = (c) => new THREE.Color(c);
   const bgU = { sky: { value: col(T.sky) }, ra: { value: col(T.rays[0]) }, rb: { value: col(T.rays[1]) }, gl: { value: col(T.glow) }, c: { value: new THREE.Vector2(0.5, 0.62) }, amt: { value: 0 }, rot: { value: 0 }, asp: { value: 9 / 16 }, dark: { value: 0 }, mode: { value: 0 }, b1: { value: col('#000') }, b2: { value: col('#000') }, ang: { value: 0 }, rayN: { value: ST.rayN }, rayK: { value: ST.glow }, img: { value: null }, imgA: { value: 1 }, dim: { value: 0 }, zoomI: { value: 1 } };
   const BG = sc.bg || { mode: 'stage' }, flat = BG.mode !== 'stage'; if (BG.mode === 'solid' || BG.mode === 'gradient') { bgU.mode.value = 1; bgU.b1.value = col(BG.c1); bgU.b2.value = col(BG.mode === 'solid' ? BG.c1 : BG.c2); bgU.ang.value = ((BG.angle ?? 0) * Math.PI) / 180; } else if (BG.mode === 'image' && sc.bgTex) { bgU.mode.value = 2; bgU.img.value = sc.bgTex; bgU.imgA.value = sc.bgTex.image.width / sc.bgTex.image.height; bgU.dim.value = BG.dim ?? 0; bgU.zoomI.value = BG.zoom ?? 1; }
@@ -70,6 +70,8 @@ export function buildStage(kit, sc, seed) {
   bg.frustumCulled = false; bg.renderOrder = -1000; g.add(bg);
 
   const ground = new THREE.Mesh(new THREE.PlaneGeometry(80, 60), mat('#fff', { checker: T.ground, rough: 0.95 })); ground.rotation.x = -Math.PI / 2; ground.position.z = -12; ground.receiveShadow = true; ground.visible = ST.ground; g.add(ground);
+
+  if (plain && flat && !BG.key && !ST.ground) { const m = new THREE.Mesh(new THREE.PlaneGeometry(40, 30), new THREE.ShadowMaterial({ opacity: 0.16 })); m.rotation.x = -Math.PI / 2; m.receiveShadow = true; g.add(m); }
 
   // Grass: instanced blades in rows.
   const patches = sc.set === 'open' ? [[-11, 11, -7.6, -6.4]] : [[-9, 9, -5.4, -4.2], [-7.5, -3.6, 1.2, 3.2], [3.8, 7.5, -2.2, 0.2], [4.4, 9, 4.4, 6]];

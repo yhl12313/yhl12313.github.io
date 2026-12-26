@@ -5,7 +5,8 @@ import { db } from './store.js';
 import * as fk from './fankit.js';
 import { loadVoices } from './voices.js';
 import { initFonts, ensureFont, fonts, setBase, OFFICIAL } from './fonts.js';
-import { compile, newProject, newScene, setPath, getPath, decode, check, uid } from './compile.js';
+import { compile, newProject, newScene, setPath, getPath, decode, check, uid, isEmpty, LOOKS } from './compile.js';
+import { initAI, aiButton } from './ai.js';
 import * as au from './audio.js';
 import { LIB, renderLibrary, registerFonts, loadExtraFonts, refreshFiles, use } from './library.js';
 import { renderInspector } from './inspector.js';
@@ -23,13 +24,18 @@ export const getEngine = () => engine;
 export const scene = () => app.P.scenes[app.i], cscene = () => app.story.scenes[app.i];
 let histT, saveT, ref = false;
 export function change(fn, { panel = false } = {}) { fn(app.P); if (panel) ref = true; if (!need) { need = true; queueMicrotask(refresh); } clearTimeout(histT); histT = setTimeout(commit, 350); }
-export function commit() { clearTimeout(histT); const s = JSON.stringify(app.P); if (s === snap) return; dropUndo(); if (snap) { past.push(snap); if (past.length > 120) past.shift(); future = []; } snap = s; clearTimeout(saveT); saveT = setTimeout(() => db.set('projects', 'current', JSON.parse(snap)), 500); histButtons(); }
+export function commit() { clearTimeout(histT); const s = JSON.stringify(app.P); if (s === snap) return; dropUndo(); if (snap) { past.push(snap); if (past.length > 120) past.shift(); future = []; } snap = s; clearTimeout(saveT); saveT = setTimeout(() => store(snap), 500); histButtons(); }
+// Every piece of work is kept by itself. Automatic copies are pruned, ones the user saved never are.
+async function store(s) { const P = JSON.parse(s); await db.set('projects', 'current', P); try { sessionStorage.setItem('sk-open', '1'); } catch { /* private mode */ } if (isEmpty(P) || !P.id) return; const k = 'p:' + P.id, old = await db.get('projects', k); await db.set('projects', k, { ...P, at: Date.now(), auto: old ? !!old.auto : true }); if (old) return; const L = (await db.all('projects')).filter(([q, v]) => q.startsWith('p:') && v.auto).sort((a, b) => b[1].at - a[1].at); for (const [q] of L.slice(20)) db.del('projects', q); }
 // Fold the current state into the last step, so "add" and "put it where it was dropped" undo together.
-export function amend() { clearTimeout(histT); snap = JSON.stringify(app.P); clearTimeout(saveT); saveT = setTimeout(() => db.set('projects', 'current', JSON.parse(snap)), 500); }
+export function amend() { clearTimeout(histT); snap = JSON.stringify(app.P); clearTimeout(saveT); saveT = setTimeout(() => store(snap), 500); }
 function histButtons() { const u = $('#undo'), r = $('#redo'); if (u) { u.disabled = !past.length; r.disabled = !future.length; } }
-function restore(s) { snap = s; app.P = JSON.parse(s); app.i = Math.min(app.i, app.P.scenes.length - 1); ref = true; app.swap = null; dropUndo(); refresh(); histButtons(); titleSync(); db.set('projects', 'current', JSON.parse(s)); }
+function restore(s) { snap = s; app.P = JSON.parse(s); app.i = Math.min(app.i, app.P.scenes.length - 1); ref = true; app.swap = null; dropUndo(); refresh(); histButtons(); titleSync(); store(s); }
 export const undo = () => { commit(); if (!past.length) return; future.push(snap); restore(past.pop()); }, redo = () => { if (!future.length) return; past.push(snap); restore(future.pop()); };
 export function load(P, { fresh } = {}) { commit(); if (fresh) { past = []; future = []; snap = ''; } stop(); app.P = P; app.i = 0; app.sel = null; app.swap = null; app.T = 0; refresh(); goScene(0); commit(); titleSync(); }
+
+// Swap in a whole project as one undo step, staying on the same scene.
+export function replace(P) { commit(); if (app.playing) stop(); app.P = P; app.i = Math.min(app.i, P.scenes.length - 1); app.sel = null; app.swap = null; refresh(); goScene(app.i); commit(); titleSync(); }
 
 export function refresh() {
   need = false; const P = app.P; setBase(P.font && fonts.some((f) => f.id === P.font && f.ready) ? P.font : ''); app.story = compile(P); engine.setStory(app.story, P.look); if (app.T > app.story.duration) app.T = Math.max(0, app.story.duration - 0.01); if (app.sel && !find(app.sel)) app.sel = null; dirty = true; wantClips(); wantVoices(); wantFonts();
@@ -62,7 +68,7 @@ const failed = new Set(); let clipT;
 function wantClips() { const L = app.story.clips.filter((c) => !fk.clips[c] && fk.clipState(c) === 'none' && !failed.has(c)), cur = cscene()?.actors.flatMap((a) => a.play.map((p) => p.clip)) || []; L.sort((a, b) => cur.includes(b) - cur.includes(a)); for (const id of L.slice(0, 3)) { app.progress.set(id, { stage: 'download', done: 0 }); status(); fk.loadClip(id, (p) => { app.progress.set(id, p); status(); }).then(() => { dirty = true; }).catch((e) => { failed.add(id); toast(e.message, 'bad'); }).finally(() => { app.progress.delete(id); status(); clearTimeout(clipT); clipT = setTimeout(() => { wantClips(); if (app.sel?.sect === 'actors') renderInspector(); }, 30); }); } }
 export const retryClips = () => { failed.clear(); wantClips(); };
 const askedV = new Set(); function wantVoices() { for (const c of app.story.voices) if (!askedV.has(c.url)) { askedV.add(c.url); au.loadVoice(c.url).then(() => change(() => {})).catch(() => {}); } }
-const askedF = new Set(); function wantFonts() { const used = new Set([app.P.font, ...app.story.scenes.flatMap((s) => [...s.texts, ...s.captions].map((t) => t.font))]); for (const id of used) if (OFFICIAL.some((o) => o.id === id) && !fonts.find((f) => f.id === id)?.ready && !askedF.has(id)) { askedF.add(id); ensureFont(id).then(() => fontsChanged()).catch((e) => { askedF.delete(id); toast(e.message, 'bad'); }); } }
+const askedF = new Set(); function wantFonts() { const used = new Set([app.P.font, ...app.story.scenes.flatMap((s) => [...s.texts, ...s.captions].map((t) => t.font)), ...app.story.scenes.map((s) => LOOKS[s.look].font)]); for (const id of used) if (OFFICIAL.some((o) => o.id === id) && !fonts.find((f) => f.id === id)?.ready && !askedF.has(id)) { askedF.add(id); ensureFont(id).then(() => fontsChanged()).catch((e) => { askedF.delete(id); toast(e.message, 'bad'); }); } }
 export const missingFonts = () => [...new Set([app.P.font, ...app.story.scenes.flatMap((s) => [...s.texts, ...s.captions].map((t) => t.font))].filter((id) => id && !fonts.some((f) => f.id === id)))].map((x) => x.replace(/^U-/, ''));
 export function fontsChanged() { engine.fontsChanged(); ref = true; refresh(); }
 function status() { const e = $('#status'), L = [...app.progress.entries()]; if (!L.length) { e.hidden = true; return; } e.hidden = false; const [id, p] = L[0], [k, w] = id.split('/'), nm = id.startsWith('file:') ? '내 이미지' : `${fk.nameOf(k)} ${w === 'win' ? '승리' : w === 'lose' ? '패배' : ''}`; e.textContent = `${nm} ${p.stage === 'frames' ? `프레임 정리 ${Math.round((p.done / p.total) * 100)}%` : `받는 중 ${(p.done / 1e6).toFixed(1)}MB`}${L.length > 1 ? ` 외 ${L.length - 1}개` : ''}`; }
@@ -97,9 +103,15 @@ let boxE, hovE, octE, octKey = '', hov = null, dragging = false;
 const put = (e, b, k) => { e.hidden = !b; if (b) Object.assign(e.style, { left: `${b.x0 * k}px`, top: `${b.y0 * k}px`, width: `${(b.x1 - b.x0) * k}px`, height: `${(b.y1 - b.y0) * k}px` }); };
 function overlay() {
   const o = $('#overlay'), f = $('#frame'), k = f.clientWidth / engine.size[0]; if (!boxE) { boxE = h('div.box', {}, h('i.grip', { title: '끌어서 크기 조절' })); hovE = h('div.hover'); octE = h('div.octx', { role: 'toolbar', 'aria-label': '선택한 소스' }); o.append(h('div.safe', {}, h('span', {}, '쇼츠 화면 버튼이 가리는 영역(대략)')), hovE, boxE, octE); }
-  o.firstChild.hidden = !app.guide; const s = app.playing || app.busy ? null : app.sel, H = engine.hits(), of = (q) => q && H.find((x) => x.sect === q.sect && x.k === q.k), b = of(s), hb = !app.playing && hov && !(s && s.k === hov.k && s.sect === hov.sect) && of(hov); put(boxE, b, k); put(hovE, hb, k); octE.hidden = !b || dragging; if (octE.hidden) return;
+  o.firstChild.hidden = !app.guide; blankHint(); const s = app.playing || app.busy ? null : app.sel, H = engine.hits(), of = (q) => q && H.find((x) => x.sect === q.sect && x.k === q.k), b = of(s), hb = !app.playing && hov && !(s && s.k === hov.k && s.sect === hov.sect) && of(hov); put(boxE, b, k); put(hovE, hb, k); octE.hidden = !b || dragging; if (octE.hidden) return;
   const key = s.sect + s.k + app.i; if (key !== octKey) { octKey = key; const B = (ic, label, fn, cls = '', word) => h('button', { type: 'button', class: cls + (word ? '' : ' i'), title: label, 'aria-label': label, onclick: fn }, icon(ic, 17), word && h('span', {}, word)); octE.replaceChildren(...[canSwap(s) && B('swap', '교체 (R)', () => startSwap(app.sel), '', '교체'), (s.sect === 'texts' || s.sect === 'captions') && B('font', '서체 고르기', () => { app.lib = 'font'; app.libOpen = true; app.sheet = 'lib'; renderAll(); }, '', '서체'), B('copy', '복제 (Ctrl+D)', () => duplicate(app.sel)), B('trash', '삭제 (Delete)', () => remove(app.sel.sect, app.sel.k), 'del'), B('more', '더 보기', (e) => itemMenu(e.currentTarget))].filter(Boolean)); }
   const v = $('#view'), fx = f.offsetLeft, fy = f.offsetTop, w = octE.offsetWidth, ht = octE.offsetHeight, x = ((b.x0 + b.x1) / 2) * k - w / 2, up = b.y0 * k - ht - 10, dn = b.y1 * k + 14, y = up + fy >= 8 ? up : dn + fy + ht < v.clientHeight - 8 ? dn : Math.max(8 - fy, b.y0 * k + 10); octE.style.transform = `translate(${Math.round(Math.max(8 - fx, Math.min(v.clientWidth - fx - w - 8, x)))}px, ${Math.round(y)}px)`;
+}
+// What an empty artboard says. It disappears with the first thing placed on it and is never part of the video.
+let hintE, hintKey = '';
+function blankHint() {
+  const s = cscene(), on = !app.playing && !app.busy && s._t === 'blank' && !['actors', 'props', 'texts', 'captions', 'events'].some((k) => s.all[k].length) && !scene().o.scene?.['bg.mode'], key = on ? 'on' + (app.resume?.title || '') + (app.P.scenes.length > 1) : ''; if (key === hintKey) return; hintKey = key; hintE?.remove(); if (!on) return; const go = (lib) => () => { app.lib = lib; app.libOpen = true; app.sheet = 'lib'; renderAll(); };
+  hintE = h('div.blank', {}, h('p', {}, '빈 대지'), h('small', {}, '소스를 누르거나 여기로 끌어다 놓으세요'), h('div', {}, btn('캐릭터 놓기', go('char'), { icon: 'user', class: 'sm' }), btn('템플릿 보기', go('tpl'), { icon: 'scene', class: 'sm' })), app.resume && app.P.scenes.length < 2 && btn(`이어서 하기: ${app.resume.title.slice(0, 14)}`, () => { const r = app.resume; app.resume = null; load({ ...check(r), id: r.id }); toast('이전 작업을 열었습니다'); }, { icon: 'reset', class: 'sm quiet' })); hintE.addEventListener('pointerdown', (e) => e.stopPropagation()); $('#overlay').append(hintE);
 }
 const SIZE = { texts: 'size', captions: 'size', actors: 'height', props: 'scale' };
 const at = (e) => { const r = $('#frame').getBoundingClientRect(), k = engine.size[0] / r.width; return [(e.clientX - r.left) * k, (e.clientY - r.top) * k]; };
@@ -126,8 +138,8 @@ function initCanvas() {
   });
   const end = () => { dragging = false; dirty = true; if (d?.moved) { commit(); renderAll(); } d = null; }; f.addEventListener('pointerup', end); f.addEventListener('pointercancel', end);
 }
-import { STYLES, effectiveSize } from '../engine/text.js';
-export const defaultAt = (it, sect) => (sect === 'texts' ? STYLES[it.style || 'title'].at : [0, 0, 0]);
+import { styleOf, effectiveSize } from '../engine/text.js';
+export const defaultAt = (it, sect) => (sect === 'texts' ? styleOf(it).at : [0, 0, 0]);
 export const curSize = (s) => { const it = find(s); return s.sect === 'texts' ? effectiveSize(it) : s.sect === 'captions' ? it.size ?? 86 : s.sect === 'actors' ? it.height ?? 2.4 : it.scale ?? 1; };
 
 // ---- shell ----------------------------------------------------------------------------
@@ -142,7 +154,7 @@ const themeIcon = () => (document.documentElement.dataset.theme === 'dark' ? 'su
 function topBar() {
   const logo = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); logo.setAttribute('viewBox', '0 0 32 32'); logo.setAttribute('width', 26); logo.setAttribute('height', 26); logo.setAttribute('aria-hidden', 'true'); for (const [d, o] of [['M13 3h6l7 21H6z', 1], ['M6 24a10 3.5 0 0 0 20 0a10 3.5 0 0 0-20 0z', 0.35]]) { const p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); p.setAttribute('d', d); p.setAttribute('fill', 'currentColor'); p.setAttribute('opacity', o); logo.append(p); }
   const title = h('input', { id: 'title', type: 'text', maxlength: '80', 'aria-label': '영상 제목', placeholder: '영상 제목', oninput: (e) => change((P) => { P.title = e.target.value; }), onchange: commit, onkeydown: (e) => { if (e.key === 'Enter') e.target.blur(); } }), H = (k, l, fn) => { const b = iconBtn(k, l, fn); b.id = k; return b; };
-  $('#top').append(h('div.logo', {}, logo, h('strong', {}, 'STAGEKIT'), h('small', {}, '비공식 팬 도구')), title, iconBtn('folder', '프로젝트', (e) => projectMenu(e.currentTarget)), h('span.grow'), H('undo', '되돌리기 (Ctrl+Z)', undo), H('redo', '다시 실행 (Ctrl+Shift+Z)', redo), iconBtn(themeIcon(), '밝은 화면/어두운 화면', (e) => { const r = document.documentElement, v = r.dataset.theme === 'dark' ? 'light' : 'dark'; r.dataset.theme = v; try { localStorage.setItem('sk-theme', v); } catch { /* private mode */ } e.currentTarget.replaceChildren(icon(themeIcon())); }, { class: 'hide-m' }), btn('공유', share, { icon: 'share', class: 'hide-m' }), btn('내보내기', exportModal, { class: 'key' })); titleSync();
+  $('#top').append(h('div.logo', {}, logo, h('strong', {}, 'STAGEKIT'), h('small', {}, '비공식 팬 도구')), title, iconBtn('folder', '프로젝트', (e) => projectMenu(e.currentTarget)), h('span.grow'), H('undo', '되돌리기 (Ctrl+Z)', undo), H('redo', '다시 실행 (Ctrl+Shift+Z)', redo), iconBtn(themeIcon(), '밝은 화면/어두운 화면', (e) => { const r = document.documentElement, v = r.dataset.theme === 'dark' ? 'light' : 'dark'; r.dataset.theme = v; try { localStorage.setItem('sk-theme', v); } catch { /* private mode */ } e.currentTarget.replaceChildren(icon(themeIcon())); }, { class: 'hide-m' }), aiButton(), btn('공유', share, { icon: 'share', class: 'hide-m' }), btn('내보내기', exportModal, { class: 'key' })); titleSync();
 }
 const FONT = /\.(ttf|otf|ttc|otc|woff2?)$/i;
 async function takeFiles(L, pos) { const J = L.find((f) => /\.json$/i.test(f.name)); if (J) return openJSON(J); const F = L.filter((f) => FONT.test(f.name)), A = L.filter((f) => /^audio\//.test(f.type)); let n = F.length + A.length; if (F.length) { app.lib = 'font'; app.libOpen = true; await registerFonts(F); renderAll(); } for (const f of A) useItem({ sect: 'sfx', x: { src: await storeFile(f), title: f.name.replace(/\.\w+$/, '') } }); n += await addImageFiles(L, pos); refreshFiles(); if (!n && L.length) toast('이미지, 서체(TTF, OTF, TTC, WOFF), 소리, 프로젝트(JSON) 파일을 넣을 수 있습니다', 'bad'); }
@@ -151,9 +163,12 @@ async function boot() {
   try { engine = createEngine($('#c')); } catch (e) { $('#boot').textContent = 'WebGL2를 쓸 수 없는 브라우저입니다. 최신 Chrome이나 Edge에서 열어 주세요.'; return; }
   resolver.url = fileUrl; engine.setClips(fk.clips); await fk.loadBrawlers(); await loadVoices(); let P = null; const hash = location.hash.slice(1);
   if (hash.startsWith('p=')) { try { P = await decode(hash.slice(2)); app.shared = true; } catch (e) { toast('공유 링크를 읽지 못했습니다. 새 영상으로 시작합니다', 'bad'); } history.replaceState(null, '', location.pathname); }
-  if (!P) { const s = await db.get('projects', 'current'); if (s) try { P = { ...check(s), id: s.id }; } catch { /* start fresh */ } } app.P = P || newProject(); app.story = null;
+  // A reload keeps the open work. A new visit starts on an empty artboard and offers the last one.
+  let again = false; try { again = sessionStorage.getItem('sk-open') === '1'; } catch { /* private mode */ }
+  if (!P) { const s = await db.get('projects', 'current'); if (s?.scenes) try { const q = { ...check(s), id: s.id || uid() }; if (again) P = q; else if (!isEmpty(q)) { if (!(await db.get('projects', 'p:' + q.id))) await db.set('projects', 'p:' + q.id, { ...q, at: Date.now(), auto: true }); } } catch { /* start fresh */ } }
+  if (!P) app.resume = (await db.all('projects')).filter(([k]) => k.startsWith('p:')).sort((a, b) => b[1].at - a[1].at)[0]?.[1] || null; app.P = P || newProject(); app.lib = P ? 'char' : 'tpl'; app.story = null;
   $('#transport').append(iconBtn('first', '처음으로', () => seek(0)), h('button#play.playb', { type: 'button', 'aria-label': '재생', id: 'play', onclick: togglePlay }), h('span', { id: 'time' }), iconBtn('loop', '현재 장면만 반복', (e) => { app.loopScene = !app.loopScene; e.currentTarget.setAttribute('aria-pressed', app.loopScene); }, { on: false }), iconBtn('sound', '소리 켜기/끄기', (e) => { app.muted = !app.muted; au.setMuted(app.muted); e.currentTarget.setAttribute('aria-pressed', !app.muted); e.currentTarget.replaceChildren(icon(app.muted ? 'mute' : 'sound')); }, { on: true }), h('span.grow'), iconBtn('guide', '쇼츠 안전 영역 표시', (e) => { app.guide = !app.guide; e.currentTarget.setAttribute('aria-pressed', app.guide); redraw(); }, { on: false }));
-  topBar(); playButton(); initTimeline(); initCanvas(); refresh(); goScene(0); commit(); new ResizeObserver(() => { resize(); renderRail(); }).observe($('#view')); loop(); $('#boot').remove(); if (app.shared) setTimeout(() => { const m = missingFonts(); toast(m.length ? `공유받은 영상입니다. ‘${m[0]}’ 글꼴이 없어 기본 글꼴로 보입니다` : '공유받은 영상을 열었습니다'); }, 600);
+  topBar(); playButton(); initTimeline(); initCanvas(); refresh(); goScene(0); commit(); new ResizeObserver(() => { resize(); renderRail(); }).observe($('#view')); loop(); $('#boot').remove(); initAI(hash); if (app.shared) setTimeout(() => { const m = missingFonts(); toast(m.length ? `공유받은 영상입니다. ‘${m[0]}’ 글꼴이 없어 기본 글꼴로 보입니다` : '공유받은 영상을 열었습니다'); }, 600);
   initFonts(() => { fontsChanged(); renderLibrary(true); }).catch((e) => toast(e.message, 'bad'));
   $('#rail').addEventListener('keydown', (e) => { const n = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key]; if (!n) return; e.preventDefault(); const L = [...e.currentTarget.children].filter((b) => b.offsetParent), i = L.indexOf(document.activeElement); L[(i + n + L.length) % L.length]?.focus(); });
   addEventListener('keydown', (e) => {
@@ -167,5 +182,5 @@ async function boot() {
   addEventListener('paste', (e) => { if (/INPUT|TEXTAREA/.test(e.target.tagName) || document.querySelector('dialog[open]') || app.busy) return; const L = [...(e.clipboardData?.files || [])]; if (L.length) { e.preventDefault(); takeFiles(L); } else if (app.clip) { e.preventDefault(); pasteItem(); } });
   addEventListener('dragover', (e) => e.preventDefault()); addEventListener('drop', (e) => { e.preventDefault(); const L = [...e.dataTransfer.files]; if (L.length && !app.busy) takeFiles(L); }); addEventListener('beforeunload', (e) => { if (app.busy) e.preventDefault(); });
 }
-window.STAGEKIT = { app, getEngine, seek, play, stop, change, refresh, getSound, select, load, clip: (c) => !!fk.clips[c], ready: () => !!app.story && !app.progress.size && fonts.some((f) => f.ready) };
+window.STAGEKIT = { app, getEngine, seek, play, stop, change, refresh, getSound, select, load, clip: (c) => !!fk.clips[c], ready: () => !!app.story && !app.progress.size && fonts.some((f) => f.ready) && app.story.scenes.every((s) => !LOOKS[s.look].font || fonts.find((f) => f.id === LOOKS[s.look].font)?.ready) };
 boot().catch((e) => { console.error(e); const b = $('#boot'); if (b) b.textContent = `시작하지 못했습니다: ${e.message}`; });

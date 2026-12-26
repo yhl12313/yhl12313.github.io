@@ -1,6 +1,7 @@
 // Code-built props. Each builder returns a Group whose origin is on the ground; update(t, spec) is optional.
 import * as THREE from 'three';
 import { canvasTex } from './stage.js';
+import { PAPER_PROPS } from './papercraft.js';
 import { clamp, E, lerp, talkLevel } from './util.js';
 const Q = (txt, bg1, bg2, disc, ink) => canvasTex(512, 512, (g, w) => { const n = 5, s = w / n; for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { g.fillStyle = (i + j) % 2 ? bg1 : bg2; g.fillRect(i * s, j * s, s, s); } g.beginPath(); g.arc(w / 2, w / 2, w * 0.31, 0, 7); g.fillStyle = disc; g.fill(); g.lineWidth = 16; g.strokeStyle = '#1b0f2b'; g.stroke(); g.fillStyle = ink; g.strokeStyle = '#1b0f2b'; g.lineWidth = 26; g.lineJoin = 'round'; g.font = `${w * 0.44}px BrawlLatin, BrawlKo`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.strokeText(txt, w / 2, w * 0.53); g.fillText(txt, w / 2, w * 0.53); });
 const starShape = (r, k = 0.5, n = 5) => { const s = new THREE.Shape(); for (let i = 0; i < n * 2; i++) { const a = Math.PI / 2 + (i * Math.PI) / n, q = i % 2 ? r * k : r; s[i ? 'lineTo' : 'moveTo'](Math.cos(a) * q, Math.sin(a) * q); } s.closePath(); return s; };
@@ -10,6 +11,7 @@ export const heartGeo = (r) => { const s = new THREE.Shape(); s.moveTo(0, -r); s
 export const gemGeo = (r) => { const g = new THREE.OctahedronGeometry(r); g.scale(0.62, 1, 0.62); return g; };
 
 export const PROPS = {
+  ...PAPER_PROPS,
   jackbox({ kit, G, spec }) {
     const c1 = spec.color || '#d6117f', { box, cyl, ball, mat, mesh } = kit; const body = new THREE.Group();
     const inner = box(1.42, 1.3, 1.42, '#1b0f2b', { r: 0.06 }); inner.position.y = 0.65; body.add(inner);

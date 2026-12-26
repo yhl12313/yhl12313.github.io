@@ -7,8 +7,10 @@ export const OFFICIAL = [
   { id: 'BrawlKo', label: 'KoBrawl Gothic 60', re: /KoBrawl Gothic60/i, note: '팬 키트 · 한글', base: true },
   { id: 'BrawlKo40', label: 'KoBrawl Gothic 40', re: /KoBrawl Gothic40/i, note: '팬 키트 · 한글(가는 굵기)' },
   { id: 'BrawlNougat', label: 'Nougat ExtraBlack', re: /nougat/i, note: '팬 키트 · 영문/숫자' },
+  { id: 'BlackHanSans', label: '검은고딕', url: 'fonts/BlackHanSans-Regular.ttf', note: '종이 극장 기본' },
+  { id: 'GasoekOne', label: '가석 One', url: 'fonts/GasoekOne-Regular.ttf', note: '포스터 기본' },
 ];
-export const fonts = []; // {id, label, note, user, ready, variable:[min,max]|null, korean}
+export const fonts = OFFICIAL.map((o) => ({ ...o, ready: false })); // {id, label, note, user, ready, variable:[min,max]|null, korean}
 const loaded = new Map();
 
 // Family name and weight range straight from the font tables (TTF/OTF; WOFF files fall back to the file name).
@@ -28,12 +30,13 @@ function hasKorean(id, buf) {
 async function face(id, blob, variable) { if (loaded.has(id)) return; const f = new FontFace(id, await blob.arrayBuffer(), variable ? { weight: `${variable[0]} ${variable[1]}` } : {}); await f.load(); document.fonts.add(f); loaded.set(id, f); }
 
 export async function initFonts(onReady) {
-  for (const o of OFFICIAL) fonts.push({ ...o, ready: false });
   for (const [id, f] of await db.all('fonts')) if (!f.official) { try { await face(id, f.blob, f.variable); fonts.push({ id, label: f.label, user: true, ready: true, variable: f.variable, korean: f.korean, size: f.blob.size }); } catch { /* unreadable file: leave it out */ } }
   await Promise.all(OFFICIAL.filter((o) => o.base).map((o) => ensureFont(o.id).catch(() => null))); onReady?.();
 }
-export async function ensureFont(id) {
-  const o = OFFICIAL.find((x) => x.id === id), f = fonts.find((x) => x.id === id); if (!o || f?.ready) return !!f; const c = await db.get('fonts', 'official:' + id), blob = c?.blob || (await officialFont(o.re)).blob; if (!c) db.set('fonts', 'official:' + id, { official: true, blob }); await face(id, blob); f.ready = true; f.korean = hasKorean(id, await blob.arrayBuffer()); return true;
+const asking = new Map();
+export function ensureFont(id) { if (!asking.has(id)) asking.set(id, fetchFont(id).finally(() => asking.delete(id))); return asking.get(id); }
+async function fetchFont(id) {
+  const o = OFFICIAL.find((x) => x.id === id), f = fonts.find((x) => x.id === id); if (!o || f?.ready) return !!f; const c = await db.get('fonts', 'official:' + id), blob = o.url ? await (await fetch(new URL('../' + o.url, import.meta.url))).blob() : c?.blob || (await officialFont(o.re)).blob; if (!c && !o.url) db.set('fonts', 'official:' + id, { official: true, blob }); await face(id, blob); f.ready = true; f.korean = hasKorean(id, await blob.arrayBuffer()); return true;
 }
 // A .ttc holds several fonts that share tables. Browsers refuse it, so each member is written out as its own file.
 function unpack(buf) {
@@ -50,5 +53,5 @@ export async function addFont(file) {
   } return out;
 }
 export async function removeFont(id) { const i = fonts.findIndex((x) => x.id === id); if (i < 0) return null; const [f] = fonts.splice(i, 1), rec = await db.get('fonts', id); document.fonts.delete(loaded.get(id)); loaded.delete(id); await db.del('fonts', id); return rec && { f, rec }; }
-export async function restoreFont({ f, rec }) { await face(f.id, rec.blob, f.variable); await db.set('fonts', f.id, rec); fonts.push(f); }export const setBase = (id) => { fontState.base = `${id ? `"${id}", ` : ''}BrawlLatin, BrawlKo, "Pretendard Variable", sans-serif`; };
+export async function restoreFont({ f, rec }) { await face(f.id, rec.blob, f.variable); await db.set('fonts', f.id, rec); fonts.push(f); }export const setBase = (id) => { fontState.user = id ? `"${id}", ` : ''; };
 setBase('');

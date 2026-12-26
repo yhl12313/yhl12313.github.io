@@ -18,11 +18,11 @@ export function useItem(item, pos) {
   if (app.busy) return; if (app.swap) { if (app.swap.sect === item.sect) return replaceWith(app.swap.k, item); app.swap = null; }
   const { sect } = item, s = scene(), c = cscene(), x = structuredClone(item.x), n = s.a[sect]?.length || 0; let k;
   if (sect === 'actors') {
-    if (['tease', 'ending'].includes(s.t) && s.p.brawlers.length < 6 && !pos) { change(() => s.p.brawlers.push(x.brawler)); refresh(); k = (s.t === 'tease' ? 's' : 'e') + (s.p.brawlers.length - 1); select('actors', k); commit(); reveal((find(app.sel).enter?.t ?? 0) + 0.5); }
-    else { k = add('actors', { clip: 'win', at: POS[n % POS.length], height: 2, enter: { t: before(), type: 'pop' }, ...x }); reveal(before() + 0.4); }
+    const pre = { tease: 's', ending: 'e', lineup: 'l', ladder: 'r' }[s.t]; if (pre && s.p.brawlers.length < (pre === 'l' || pre === 'r' ? 5 : 6) && !pos) { change(() => s.p.brawlers.push(x.brawler)); refresh(); k = pre + (s.p.brawlers.length - 1); select('actors', k); commit(); reveal((find(app.sel).enter?.t ?? 0) + 0.5); }
+    else { k = add('actors', { clip: 'win', at: c.all.actors.length ? POS[n % POS.length] : [0, 0, 0], height: c.all.actors.length ? 2 : 2.4, enter: { t: before(), type: { paper: 'flip', poster: 'push' }[c.look] || 'pop' }, ...x }); reveal(before() + 0.4); }
   } else if (sect === 'texts') {
     if (x.style === 'bubble') { const a = c.actors[0]; if (!a) return toast('말풍선을 달 캐릭터를 먼저 추가하세요', 'bad'); x.on = (app.sel?.sect === 'actors' && find(app.sel)?.id) || a.id; }
-    x.enter = { type: 'stamp', ...x.enter, t: before() }; k = add(sect, x); reveal(x.enter.t + 0.4);
+    x.enter = { type: { paper: 'slap', poster: 'push' }[c.look] || 'stamp', ...x.enter, t: before() }; if (x.enter.type === 'push') x.enter.from = [0, -3, 0]; k = add(sect, x); reveal(x.enter.t + 0.4);
   } else if (sect === 'captions') { x.t = before(); x.end = c.duration; k = add(sect, x); reveal(x.t + 0.3); }
   else if (sect === 'props') { x.enter = { type: 'pop', ...x.enter, t: before() }; x.at ??= [[0.95, 1.6, 0.4], [-0.95, 1.6, 0.4], [0.95, 2.6, 0.4], [-0.95, 2.6, 0.4]][n % 4]; k = add(sect, x); reveal(x.enter.t + 0.45); }
   else if (sect === 'events') { x.t = ['snow', 'rain'].includes(x.type) ? 0 : localTime(); k = add(sect, x); reveal(x.t + 0.18); toast(`${x.t.toFixed(1)}초에 ‘${labelOf(sect, x)}’ 추가`, '', UNDO); }
@@ -70,7 +70,7 @@ export function itemMenu(at, s = app.sel) {
   menu(at, [canSwap(s) && { icon: 'swap', label: '교체', kbd: 'R', fn: () => startSwap(s) }, { icon: 'copy', label: '복제', kbd: 'Ctrl D', fn: () => duplicate(s) }, { icon: 'paste', label: '복사', kbd: 'Ctrl C', fn: () => copyItem(s) }, !flat && '-', !flat && { icon: 'front', label: '앞으로 가져오기', kbd: ']', fn: () => order(1, s) }, !flat && { icon: 'back', label: '뒤로 보내기', kbd: '[', fn: () => order(-1, s) }, '-', { icon: x.off ? 'eye' : 'eyeoff', label: x.off ? '다시 보이기' : '숨기기', kbd: 'H', fn: () => hide(s) }, { icon: 'trash', label: '삭제', kbd: 'Delete', del: true, fn: () => remove(s.sect, s.k) }]);
 }
 const go = (lib) => () => { app.lib = lib; app.libOpen = true; app.sheet = 'lib'; app.swap = null; renderAll(); };
-export const canvasMenu = (at) => menu(at, [{ icon: 'paste', label: '붙여넣기', kbd: 'Ctrl V', disabled: !app.clip, fn: pasteItem }, '-', { icon: 'user', label: '캐릭터 추가', fn: go('char') }, { icon: 'image', label: '이미지·소품 추가', fn: go('image') }, { icon: 'text', label: '글자 추가', fn: go('text') }, { icon: 'fx', label: '효과 추가', fn: go('fx') }, { icon: 'bg', label: '배경 바꾸기', fn: go('bg') }]);
+export const canvasMenu = (at) => menu(at, [{ icon: 'brush', label: '스타일 바꾸기', fn: go('style') }, { icon: 'paste', label: '붙여넣기', kbd: 'Ctrl V', disabled: !app.clip, fn: pasteItem }, '-', { icon: 'user', label: '캐릭터 추가', fn: go('char') }, { icon: 'image', label: '이미지·소품 추가', fn: go('image') }, { icon: 'text', label: '글자 추가', fn: go('text') }, { icon: 'fx', label: '효과 추가', fn: go('fx') }, { icon: 'bg', label: '배경 바꾸기', fn: go('bg') }]);
 
 export async function addImageFiles(files, pos) { let n = 0; for (const f of files) { if (!/^image\//.test(f.type)) continue; const url = await storeFile(f); useItem({ sect: 'props', x: { type: 'image', url, name: f.name.replace(/\.\w+$/, ''), height: 1 } }, files.length === 1 ? pos : undefined); n++; } return n; }
 export const pickImages = async () => { const L = await pickFile('image/*', true); if (L.length) await addImageFiles(L); return L.length; };

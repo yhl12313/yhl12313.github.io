@@ -9,7 +9,8 @@ export const original = (a) => a.generic_url.split('?')[0];
 export const sized = (url, q) => (/\.gif$/i.test(url) ? url : `${url}?${q}`);
 const slim = (a) => ({ id: a.id, title: a.title.trim(), url: original(a), w: a.width, h: a.height, ext: a.ext });
 
-export let BRAWLERS = {}; export async function loadBrawlers() { BRAWLERS = await (await fetch(new URL('../data/brawlers.json', import.meta.url))).json(); return BRAWLERS; }
+export let BRAWLERS = {}, COLORS = {}; const json = async (f) => (await fetch(new URL('../data/' + f, import.meta.url))).json();
+export async function loadBrawlers() { [BRAWLERS, COLORS] = await Promise.all([json('brawlers.json'), json('colors.json').catch(() => ({}))]); return BRAWLERS; }
 export const nameOf = (k) => BRAWLERS[k]?.ko || k;
 // Lists are refreshed once a day; asset addresses on the CDN are permanent, view tokens are not and are always fetched fresh.
 const lists = new Map();
