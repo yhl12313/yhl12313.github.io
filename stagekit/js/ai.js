@@ -11,13 +11,13 @@ const call = (path, o = {}) => fetch(HUB + path, { ...o, cache: 'no-store', head
 
 const DO = { state: ops.state, edit: ops.edit, search: ops.search, snapshot: ops.snapshot, guide: ops.guide, undo: ops.undoAI, file: ops.addFile, export_status: ops.exportStatus, export: (p) => ops.exportVideo({ ...p, upload: async (blob, name) => { const r = await call(`/upload?name=${encodeURIComponent(name)}&path=${encodeURIComponent(p.path || '')}`, { method: 'POST', body: blob }); const j = await r.json(); if (!r.ok) throw new Error(j.error || '파일을 옮기지 못했습니다'); return j; } }) };
 // Chrome asks before a website may talk to programs on this computer. A refusal looks like any other network error, so ask the browser.
-async function blocked() { for (const name of ['loopback-network', 'local-network-access']) try { const p = await navigator.permissions.query({ name }); p.onchange = () => { tries = 0; dlg?.draw(); }; if (p.state === 'denied') return true; } catch { /* older browser */ } return false; }
+async function blocked() { for (const name of ['loopback-network', 'local-network-access']) try { const p = await navigator.permissions.query({ name }); p.onchange = () => { tries = 0; dlg?.draw(); }; return p.state === 'denied'; } catch { /* older browser */ } return false; }
 async function serve(q) { let out; try { const f = DO[q.method]; if (!f) throw new Error(`이 사이트는 '${q.method}'를 모릅니다. 새로고침해 보세요`); out = { id: q.id, result: await f(q.params || {}) }; } catch (e) { out = { id: q.id, error: e.message || String(e) }; } await call('/reply', { method: 'POST', body: JSON.stringify(out) }); }
 async function loop() {
   const me = (ctl = new AbortController()); tries = 0;
   while (st.on && ctl === me) {
     try {
-      const r = await call(`/poll?tab=${tab}&seen=${st.seen}`, { signal: me.signal }); if (r.status === 403) { st.on = false; mem.set(''); set('off'); toast('연결 열쇠가 바뀌었습니다. AI 도구에서 다시 열어 주세요', 'bad'); return; } if (!r.ok && r.status !== 204) throw new Error(r.status);
+      const r = await call(`/poll?tab=${tab}&seen=${st.seen}${st.state === 'on' ? '' : '&hi=1'}`, { signal: me.signal }); if (r.status === 403) { st.on = false; mem.set(''); set('off'); toast('연결 열쇠가 바뀌었습니다. AI 도구에서 다시 열어 주세요', 'bad'); return; } if (!r.ok && r.status !== 204) throw new Error(r.status);
       if (st.state !== 'on') { set('on'); toast('AI 도구와 연결했습니다', 'good'); } tries = 0; if (r.status === 200) { const q = await r.json(); st.who = q.who || st.who; draw(); await serve(q); }
     } catch (e) { if (me.signal.aborted) return; const no = await blocked(); if (no !== st.no) { st.no = no; st.state = ''; if (no) toast('브라우저가 이 컴퓨터의 AI 도구와 연결하는 것을 막았습니다. 주소창 왼쪽 아이콘에서 허용해 주세요', 'bad'); } set('wait'); tries++; await new Promise((r) => setTimeout(r, Math.min(10000, 1000 * 1.5 ** Math.min(tries, 6)))); }
   }

@@ -29,6 +29,7 @@ async function handle(q, r) {
   if (q.method === 'OPTIONS') { r.writeHead(204); return r.end(); } if (!same(q.headers['x-stagekit-key'])) return send(403, { error: 'key' });
   if (o && u.pathname === '/poll') {
     const id = u.searchParams.get('tab') || 'x', t = tabs.get(id) || { queue: [] }; tabs.set(id, t); t.res?.writeHead(204).end(); clearTimeout(t.timer); Object.assign(t, { res: r, busy: null, at: Date.now(), seen: +u.searchParams.get('seen') || 0 });
+    if (u.searchParams.get('hi') && !t.queue.length) { t.res = null; r.writeHead(204); return r.end(); } // first contact: answer at once so the page can say it is connected
     t.timer = setTimeout(() => { if (t.res === r) { t.res = null; t.at = Date.now(); r.writeHead(204); r.end(); } }, 25000); r.on('close', () => { if (t.res === r) { t.res = null; clearTimeout(t.timer); t.at = 0; } }); for (const [k, v] of tabs) if (!v.res && !v.busy && Date.now() - v.at > 60000) tabs.delete(k); return pump(t);
   }
   if (o && u.pathname === '/reply' && q.method === 'POST') { const j = JSON.parse(await body(q, 4e7)), w = waiting.get(j.id); if (w) { waiting.delete(j.id); clearTimeout(w.timer); w.t.busy = null; w.t.at = Date.now(); j.error ? w.rej(new Error(j.error)) : w.res(j.result); } return send(200, {}); }
