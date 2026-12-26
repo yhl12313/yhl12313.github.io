@@ -1,3 +1,4 @@
+SKILL.md for STAGEKIT starts below this line
 ---
 name: stagekit
 description: "Makes and edits Brawl Stars fan Shorts in STAGEKIT, the web studio at yhl12313.github.io/stagekit, through the stagekit MCP tools: ranking, quiz, versus, dialogue and reveal scenes on an artboard the user is watching, checked by snapshot and exported to MP4. Use when the user wants a Brawl Stars short built or changed in STAGEKIT, or says 스테이지킷, STAGEKIT, 대지에 장면 추가, 브롤 쇼츠 만들어줘, 순위 영상, 브롤러 퀴즈, 영상 사이트에서 편집, 지금 대지 고쳐줘."
