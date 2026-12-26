@@ -1,6 +1,6 @@
 SKILL.md for STAGEKIT starts below this line
 ---
-name: stagekit
+name: "stagekit"
 description: "Makes and edits Brawl Stars fan Shorts in STAGEKIT, the web studio at yhl12313.github.io/stagekit, through the stagekit MCP tools: ranking, quiz, versus, dialogue and reveal scenes on an artboard the user is watching, checked by snapshot and exported to MP4. Use when the user wants a Brawl Stars short built or changed in STAGEKIT, or says 스테이지킷, STAGEKIT, 대지에 장면 추가, 브롤 쇼츠 만들어줘, 순위 영상, 브롤러 퀴즈, 영상 사이트에서 편집, 지금 대지 고쳐줘."
 ---
 
@@ -8,7 +8,7 @@ description: "Makes and edits Brawl Stars fan Shorts in STAGEKIT, the web studio
 
 STAGEKIT is a web editor for Brawl Stars fan Shorts. The user watches an artboard in the browser and the `stagekit_*` tools edit that same artboard. Tool names may appear with a prefix such as `mcp__stagekit__`. Reply in the user's language (usually Korean) and write on-screen text in Korean unless told otherwise.
 
-**Characters are built in.** The site loads official character animations, skins, portraits and voice lines from the Supercell Fan Kit by itself. Never ask the user for character files, never leave characters out because "no asset was provided", and never build a scene from text alone when it is about a brawler. Name the brawler in a template and the character appears, moves and speaks.
+**Where characters come from.** The site loads official character animations, skins, portraits and voice lines from the Supercell Fan Kit, which Supercell publishes for fan content under its Fan Content Policy. The user does not need to supply files. Name a brawler in a template and the character appears, moves and speaks.
 
 ## Steps
 

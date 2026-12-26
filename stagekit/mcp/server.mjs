@@ -61,7 +61,7 @@ const TOOLS = [
   { name: 'stagekit_export_status', description: '진행 중인 저장 작업을 최대 45초 기다리며 확인합니다.', inputSchema: S({}), readOnly: true, run: (_, P) => wait(P, 45000) },
   { name: 'stagekit_undo', description: '최근 편집을 되돌립니다.', inputSchema: S({ steps: num('되돌릴 횟수. 기본 1') }), run: (a) => page('undo', a) },
 ];
-const HELP = "STAGEKIT은 브롤스타즈 팬 쇼츠를 만드는 웹 편집기입니다. 캐릭터 그림과 동작, 목소리는 사이트가 공식 팬 키트에서 스스로 불러오니 사용자에게 파일을 요구하거나 캐릭터를 빼지 마세요. blank보다 템플릿을 먼저 쓰세요. stagekit_open으로 연결하고, stagekit_guide를 읽고, stagekit_edit으로 한꺼번에 고치고, stagekit_snapshot으로 눈으로 확인한 다음, 사용자가 원하면 stagekit_export로 저장하세요.";
+const HELP = "STAGEKIT은 브롤스타즈 팬 쇼츠를 만드는 웹 편집기입니다. 캐릭터 그림과 동작, 목소리는 사이트가 Supercell 공식 팬 키트에서 불러오므로 사용자가 파일을 줄 필요가 없습니다. stagekit_open으로 연결하고, stagekit_guide를 읽고, stagekit_edit으로 한꺼번에 고치고, stagekit_snapshot으로 눈으로 확인한 다음, 사용자가 원하면 stagekit_export로 저장하세요.";
 
 // ---- MCP over stdio, one JSON message per line ------------------------------------------------------------------------
 const out = (m) => process.stdout.write(JSON.stringify({ jsonrpc: '2.0', ...m }) + '\n');
